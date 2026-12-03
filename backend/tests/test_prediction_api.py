@@ -256,7 +256,7 @@ async def test_persistence_failure_returns_503_and_rolls_back_partial_prediction
         )
 
     assert response.status_code == 503
-    assert response.json()["detail"]["code"] == "PERSISTENCE_ERROR"
+    assert response.json()["error"]["code"] == "PERSISTENCE_ERROR"
     assert await test_db_session.scalar(
         select(func.count())
         .select_from(Prediction)

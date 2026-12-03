@@ -37,9 +37,12 @@ docker compose ps
 curl.exe http://localhost:8000/health
 ```
 
-Поточний `/health` перевіряє лише доступність HTTP-застосунку; перевірка
-реального з'єднання FastAPI з PostgreSQL буде додана окремо разом із database
-engine/session.
+`/health` виконує `SELECT 1` у PostgreSQL. За робочого з'єднання він повертає
+`{"status":"healthy","database":"connected"}`, а без нього — `503`.
+
+Контракт Моделі 2, відтворюваний сценарій запуску, демо і його результати:
+[`docs/model2/`](../../docs/model2/RUNBOOK.md). Swagger UI:
+<http://localhost:8000/docs>.
 
 ## Запуск seed
 
