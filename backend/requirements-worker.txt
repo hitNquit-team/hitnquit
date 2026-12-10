@@ -2,6 +2,10 @@
 # packages plus the libraries that process documents and data.
 -r requirements.txt
 
+# Resume parsing (app/services/resume_parser)
+pypdf>=4.2.0
+python-docx>=1.1.0
+# Embeddings (app/services/embedding_service.py)
 sentence-transformers>=3.0.0
 # scripts/seed_db.py
 pandas>=2.2.0

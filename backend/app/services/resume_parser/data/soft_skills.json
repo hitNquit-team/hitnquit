@@ -1,0 +1,251 @@
+{
+  "version": "soft-skills-en-v1",
+  "note": "aliases are the names people list; cues are phrases that demonstrate the skill in a sentence. A trailing * matches any word ending; a hyphen also matches a space.",
+  "skills": [
+    {
+      "name": "Communication",
+      "aliases": [
+        "communication skills", "communications skills", "verbal communication", "written communication",
+        "oral communication", "effective communication", "excellent communicator", "strong communicator",
+        "verbal and written communication", "written and verbal communication", "interpersonal communication",
+        "business communication", "clear communication", "communicator"
+      ],
+      "cues": [
+        "communicated", "communicating", "communicate", "liaised with", "liaising with", "liaison between",
+        "articulated", "articulating"
+      ]
+    },
+    {
+      "name": "Teamwork",
+      "aliases": [
+        "team work", "team player", "collaboration", "team collaboration", "cross-functional collaboration",
+        "teamworking", "team-oriented", "collaborative", "collaboration skills", "cooperation",
+        "cross-functional teamwork", "team spirit"
+      ],
+      "cues": [
+        "collaborat*", "cross-functional team*", "worked closely with", "working closely with", "partnered with",
+        "as part of a team", "in a team of", "worked alongside", "in cooperation with", "jointly with"
+      ]
+    },
+    {
+      "name": "Leadership",
+      "aliases": [
+        "team leadership", "leadership skills", "people leadership", "leading teams", "strong leadership",
+        "leadership and management", "technical leadership"
+      ],
+      "cues": [
+        "led a team", "led the team", "led team", "led a group", "led a cross-functional", "leading a team",
+        "leading the team", "managed a team", "managing a team", "managed team", "supervised a team",
+        "supervised team", "supervised a staff", "headed a team", "directed a team", "spearheaded",
+        "direct reports", "led and"
+      ]
+    },
+    {
+      "name": "Mentoring",
+      "aliases": ["mentorship", "coaching", "coaching and mentoring", "mentoring and coaching", "staff mentoring"],
+      "cues": ["mentor*", "coached", "trained new", "trained and", "onboarded new", "trained junior"]
+    },
+    {
+      "name": "Problem Solving",
+      "aliases": [
+        "problem-solving skills", "problem solver", "analytical problem solving", "creative problem solving",
+        "complex problem solving", "solution-oriented", "solutions-oriented"
+      ],
+      "cues": [
+        "solved", "resolved complex", "resolved technical", "resolved issues", "identified and resolved",
+        "identified and fixed", "found a solution", "devised a solution", "root cause*"
+      ]
+    },
+    {
+      "name": "Critical Thinking",
+      "aliases": [
+        "critical thinker", "analytical thinking", "analytical skills", "analytical mindset",
+        "logical thinking", "analytical abilities", "strong analytical skills", "analytical mind",
+        "analytical approach"
+      ],
+      "cues": ["critically evaluat*", "critically assess*", "critically analy*"]
+    },
+    {
+      "name": "Time Management",
+      "aliases": [
+        "time-management skills", "prioritization", "prioritisation", "prioritizing", "prioritising",
+        "meeting deadlines", "deadline-driven", "deadline-oriented", "deadline management",
+        "task prioritization", "punctuality", "punctual"
+      ],
+      "cues": [
+        "tight deadline*", "met deadline*", "meet deadline*", "met all deadline*", "ahead of schedule",
+        "prioritized", "prioritised", "competing priorities", "multiple deadlines", "delivered on time"
+      ]
+    },
+    {
+      "name": "Adaptability",
+      "aliases": [
+        "flexibility", "adaptable", "flexible", "adaptability and flexibility", "versatility", "versatile",
+        "resilience", "open to change", "stress resistance", "stress tolerance", "stress-resistant",
+        "ability to work under pressure", "working under pressure"
+      ],
+      "cues": [
+        "adapted to", "adapting to", "fast-paced environment*", "under pressure", "quickly adjusted",
+        "changing priorities", "changing requirements", "rapidly changing"
+      ]
+    },
+    {
+      "name": "Fast Learning",
+      "aliases": [
+        "quick learner", "fast learner", "learning agility", "eager to learn", "willingness to learn",
+        "self-learning", "continuous learning", "ability to learn quickly", "rapid learner",
+        "self-development", "curiosity", "intellectual curiosity"
+      ],
+      "cues": ["quickly learned", "quickly learnt", "learned quickly", "self-taught", "rapidly learned"]
+    },
+    {
+      "name": "Creativity",
+      "aliases": [
+        "creative thinking", "innovation", "innovative thinking", "innovative", "creative mindset",
+        "out-of-the-box thinking", "ideation"
+      ],
+      "cues": ["innovative solution*", "creative solution*", "came up with", "conceived", "brainstorm*"]
+    },
+    {
+      "name": "Attention to Detail",
+      "aliases": [
+        "detail-oriented", "attention to details", "detail-focused", "meticulous", "thoroughness",
+        "eye for detail", "high attention to detail", "strong attention to detail", "attentive to detail",
+        "diligent"
+      ],
+      "cues": ["with 100% accuracy", "ensuring accuracy", "ensured accuracy", "error-free", "zero errors", "meticulously"]
+    },
+    {
+      "name": "Decision Making",
+      "aliases": ["decision-making skills", "decisiveness", "sound judgment", "judgment", "judgement"],
+      "cues": ["data-driven decision*", "informed decision*", "made decisions", "key decisions", "strategic decisions"]
+    },
+    {
+      "name": "Conflict Resolution",
+      "aliases": ["conflict management", "dispute resolution", "mediation", "conflict-resolution skills", "de-escalation"],
+      "cues": ["resolved conflict*", "resolved dispute*", "mediated", "de-escalat*", "defused"]
+    },
+    {
+      "name": "Emotional Intelligence",
+      "aliases": ["empathy", "empathetic", "emotional awareness", "compassion", "compassionate", "tact", "patience"],
+      "cues": ["with empathy", "empathiz*", "empathis*"]
+    },
+    {
+      "name": "Interpersonal Skills",
+      "aliases": [
+        "people skills", "interpersonal", "relationship building", "building relationships",
+        "rapport building", "interpersonal abilities", "strong interpersonal skills", "networking skills"
+      ],
+      "cues": [
+        "built relationships", "built strong relationships", "building rapport", "built rapport",
+        "fostered relationships"
+      ]
+    },
+    {
+      "name": "Presentation Skills",
+      "aliases": [
+        "public speaking", "presenting", "presentation", "public-speaking skills", "presentation delivery",
+        "speaking skills", "storytelling"
+      ],
+      "cues": [
+        "presented to", "presented findings", "presented results", "delivered presentation*",
+        "gave presentation*", "spoke at", "presenting to"
+      ]
+    },
+    {
+      "name": "Active Listening",
+      "aliases": ["listening skills", "listening", "good listener", "attentive listening"],
+      "cues": ["actively listen*", "listened to"]
+    },
+    {
+      "name": "Organizational Skills",
+      "aliases": [
+        "organisational skills", "organization skills", "organisation skills", "well-organized",
+        "well-organised", "highly organized", "highly organised", "planning and organization",
+        "planning and organisation", "planning skills", "multitasking", "multi-tasking", "ability to multitask"
+      ],
+      "cues": ["multiple projects simultaneously", "juggl*", "multitask*"]
+    },
+    {
+      "name": "Initiative",
+      "aliases": [
+        "proactive", "self-starter", "self-motivated", "self-motivation", "proactivity", "proactive approach",
+        "self-driven", "sense of ownership", "taking initiative", "independence",
+        "ability to work independently", "working independently", "autonomy", "self-directed"
+      ],
+      "cues": [
+        "took the initiative", "took initiative", "proactively", "on my own initiative", "initiated",
+        "took ownership", "volunteered to"
+      ]
+    },
+    {
+      "name": "Accountability",
+      "aliases": [
+        "dependability", "dependable", "work ethic", "strong work ethic", "professionalism",
+        "trustworthiness", "trustworthy", "honesty", "commitment", "dedication"
+      ],
+      "cues": ["held accountable", "accountable for", "took responsibility", "entrusted with"]
+    },
+    {
+      "name": "Customer Focus",
+      "aliases": [
+        "customer orientation", "customer-oriented", "customer-focused", "customer-centric", "client focus",
+        "client-focused", "client-oriented", "service orientation", "service-oriented",
+        "customer-first mindset", "customer obsession"
+      ],
+      "cues": [
+        "customer satisfaction", "client satisfaction", "exceeded customer expectations", "customer needs",
+        "client needs"
+      ]
+    },
+    {
+      "name": "Persuasion",
+      "aliases": [
+        "influencing", "influencing skills", "persuasive", "persuasiveness", "influence without authority",
+        "persuasion skills"
+      ],
+      "cues": ["persuaded", "convinced", "influenced stakeholders", "won buy-in", "secured buy-in", "gained buy-in"]
+    },
+    {
+      "name": "Strategic Thinking",
+      "aliases": [
+        "strategic mindset", "strategic vision", "big-picture thinking", "strategic thinker", "visionary",
+        "long-term thinking"
+      ],
+      "cues": ["long-term strategy", "strategic direction"]
+    },
+    {
+      "name": "Stakeholder Communication",
+      "aliases": [
+        "stakeholder engagement", "client communication", "executive communication",
+        "client-facing communication"
+      ],
+      "cues": [
+        "senior stakeholders", "c-level", "executive stakeholders", "communicated with stakeholders",
+        "client-facing"
+      ]
+    },
+    {
+      "name": "Cultural Awareness",
+      "aliases": [
+        "cross-cultural communication", "intercultural communication", "cultural sensitivity",
+        "intercultural skills", "cross-cultural skills", "working in multicultural teams",
+        "multicultural awareness", "intercultural competence"
+      ],
+      "cues": ["multicultural team*", "international team*", "across cultures", "cross-cultural"]
+    },
+    {
+      "name": "Delegation",
+      "aliases": ["delegating", "task delegation", "delegation skills"],
+      "cues": ["delegated"]
+    },
+    {
+      "name": "Facilitation",
+      "aliases": ["meeting facilitation", "workshop facilitation", "facilitating", "facilitation skills"],
+      "cues": [
+        "facilitated workshop*", "facilitated meeting*", "facilitated session*", "facilitated discussion*",
+        "ran workshop*"
+      ]
+    }
+  ]
+}

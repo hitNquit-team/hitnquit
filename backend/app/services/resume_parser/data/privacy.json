@@ -1,0 +1,263 @@
+{
+  "language": "en",
+  "labels": {
+    "name": [
+      "name", "full name", "first name", "last name", "surname", "family name", "given name", "middle name",
+      "candidate name", "candidate", "applicant", "applicant name", "name and surname", "first and last name"
+    ],
+    "email": ["email", "e-mail", "mail", "email address", "e-mail address", "e mail", "email id"],
+    "phone": [
+      "phone", "telephone", "tel", "mobile", "cell", "cellphone", "cell phone", "mobile phone",
+      "phone number", "mobile number", "contact number", "telephone number", "tel no", "phone no",
+      "whatsapp", "viber", "fax", "mob", "ph", "landline", "home phone", "work phone", "contact no", "m", "t", "p"
+    ],
+    "address": [
+      "address", "home address", "postal address", "mailing address", "residential address",
+      "current address", "permanent address", "location", "current location", "residence",
+      "place of residence", "city", "country", "country of residence", "city of residence", "town",
+      "hometown", "home town", "based in", "lives in", "postcode", "postal code", "zip", "zip code",
+      "street", "street address", "living in", "residing in", "located in"
+    ],
+    "link": [
+      "linkedin", "linked in", "github", "gitlab", "bitbucket", "skype", "telegram", "twitter", "facebook",
+      "instagram", "portfolio", "website", "web site", "personal website", "personal site", "blog", "url",
+      "homepage", "home page", "behance", "dribbble", "kaggle", "stackoverflow", "stack overflow", "medium",
+      "youtube", "tiktok", "discord", "xing", "wechat", "profile url", "online profile", "linkedin profile",
+      "github profile", "skype id", "telegram id", "orcid", "researchgate", "google scholar"
+    ],
+    "date_of_birth": [
+      "date of birth", "dob", "d.o.b", "d.o.b.", "birth date", "birthdate", "birthday", "born", "born on",
+      "date and place of birth", "place and date of birth", "year of birth", "birth year", "date of birth and age"
+    ],
+    "protected": [
+      "gender", "sex", "age", "marital status", "civil status", "family status", "relationship status", "status",
+      "nationality", "citizenship", "ethnicity", "race", "ethnic origin", "ethnic group", "religion",
+      "religious affiliation", "faith", "pronouns", "preferred pronouns", "place of birth", "birthplace",
+      "country of birth", "disability", "disabilities", "disability status", "health status", "health",
+      "children", "dependents", "dependants", "number of children", "spouse", "husband", "wife",
+      "father's name", "mother's name", "father name", "mother name", "fathers name", "mothers name",
+      "parents", "sexual orientation", "veteran status", "military status", "military service",
+      "visa status", "immigration status", "work permit", "residence permit", "residency status",
+      "work authorization", "work authorisation", "mother tongue", "native language", "first language",
+      "blood group", "blood type", "height", "weight", "caste", "passport", "passport number", "passport no",
+      "national id", "id number", "identity card", "id card", "social security number", "ssn", "tax id",
+      "tax number", "national insurance number", "marital", "family", "native tongue"
+    ]
+  },
+  "protected_values": [
+    "male", "female", "non-binary", "nonbinary", "married", "single", "divorced", "widowed", "widow",
+    "widower", "unmarried", "engaged", "separated", "man", "woman", "mr", "mrs", "ms", "miss", "m", "f",
+    "bachelor"
+  ],
+  "standalone_protected_values": [
+    "male", "female", "non-binary", "nonbinary", "married", "unmarried", "divorced", "widowed", "widow", "widower",
+    "single", "engaged", "separated", "cohabiting", "in a relationship", "civil partnership", "man", "woman"
+  ],
+  "separatorless_labels": [
+    "age", "nationality", "citizenship", "gender", "sex", "marital status", "civil status", "family status", "status",
+    "religion", "ethnicity", "pronouns", "date of birth", "dob", "d.o.b", "d.o.b.", "born", "born on", "birth date",
+    "birthday", "birthdate"
+  ],
+  "protected_phrases": [
+    "years old", "year old", "yrs old", "y.o.", "y/o", "married", "divorced", "widowed", "citizen of",
+    "citizenship", "nationality", "authorized to work", "authorised to work", "work authorization",
+    "work authorisation", "eligible to work", "right to work", "visa sponsorship", "visa status", "green card",
+    "permanent resident", "permanent residence", "permanent residency", "work permit", "residence permit",
+    "father of", "mother of", "she/her", "he/him", "they/them", "she/her/hers", "he/him/his",
+    "they/them/theirs", "date of birth", "born in", "born on"
+  ],
+  "native_language_cues": ["native", "mother tongue", "native speaker", "first language", "native language"],
+  "honorifics": ["mr", "mrs", "ms", "miss", "mx", "dr", "prof", "professor", "sir", "madam", "mister"],
+  "name_particles": [
+    "de", "van", "von", "der", "den", "la", "le", "da", "dos", "das", "del", "della", "di", "du", "bin",
+    "ibn", "al", "el", "st", "ter", "ten", "af", "av", "zu", "y"
+  ],
+  "credential_suffixes": [
+    "phd", "ph.d", "ph.d.", "mba", "cpa", "cfa", "pmp", "md", "m.d", "m.d.", "rn", "msc", "bsc", "ma", "ba",
+    "ms", "bs", "jr", "jr.", "sr", "sr.", "ii", "iii", "iv", "esq", "pe", "cissp", "acca", "cima", "shrm-cp",
+    "phr", "csm", "lpn", "np", "dds", "dvm", "jd", "llm", "meng", "beng", "fca", "aca", "cma"
+  ],
+  "document_titles": [
+    "resume", "résumé", "resumé", "cv", "c.v", "c.v.", "curriculum vitae", "curriculum vitæ", "bio-data",
+    "biodata", "professional resume", "resume of", "curriculum vitae of", "cv of"
+  ],
+  "street_suffixes": [
+    "street", "st", "avenue", "ave", "road", "rd", "boulevard", "blvd", "lane", "ln", "drive", "dr",
+    "court", "ct", "way", "place", "pl", "square", "sq", "terrace", "highway", "hwy", "parkway", "pkwy",
+    "circle", "cir", "close", "crescent", "cres", "alley", "quay", "embankment", "prospect", "prospekt",
+    "strasse", "straße", "str", "trail", "turnpike", "plaza", "esplanade", "gardens", "grove", "mews"
+  ],
+  "street_prefixes": [
+    "vul", "vulytsia", "vulytsya", "ul", "ulitsa", "str", "rue", "via", "calle", "avenida", "av", "prosp",
+    "prospekt", "provulok", "bulvar", "ploshcha"
+  ],
+  "us_state_codes": [
+    "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY",
+    "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND",
+    "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "DC",
+    "ON", "QC", "BC", "AB", "MB", "SK", "NS", "NB", "NL", "PE"
+  ],
+  "countries": [
+    "Afghanistan", "Albania", "Algeria", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan",
+    "Bahrain", "Bangladesh", "Belarus", "Belgium", "Bolivia", "Bosnia and Herzegovina", "Brazil",
+    "Bulgaria", "Cambodia", "Cameroon", "Canada", "Chile", "China", "Colombia", "Costa Rica", "Croatia",
+    "Cuba", "Cyprus", "Czech Republic", "Czechia", "Denmark", "Dominican Republic", "Ecuador", "Egypt",
+    "England", "Estonia", "Ethiopia", "Finland", "France", "Georgia", "Germany", "Ghana", "Greece",
+    "Guatemala", "Hong Kong", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland",
+    "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kuwait", "Kyrgyzstan",
+    "Latvia", "Lebanon", "Lithuania", "Luxembourg", "Malaysia", "Malta", "Mexico", "Moldova", "Mongolia",
+    "Montenegro", "Morocco", "Nepal", "Netherlands", "The Netherlands", "New Zealand", "Nigeria",
+    "North Macedonia", "Northern Ireland", "Norway", "Oman", "Pakistan", "Panama", "Paraguay", "Peru",
+    "Philippines", "Poland", "Portugal", "Puerto Rico", "Qatar", "Romania", "Russia", "Russian Federation",
+    "Saudi Arabia", "Scotland", "Serbia", "Singapore", "Slovakia", "Slovenia", "South Africa",
+    "South Korea", "Spain", "Sri Lanka", "Sweden", "Switzerland", "Taiwan", "Tajikistan", "Tanzania",
+    "Thailand", "Tunisia", "Turkey", "Türkiye", "Turkmenistan", "UAE", "U.A.E.", "Uganda", "UK", "U.K.",
+    "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "United States of America",
+    "Uruguay", "USA", "U.S.A.", "U.S.", "US", "Uzbekistan", "Venezuela", "Vietnam", "Wales", "Zambia",
+    "Zimbabwe", "Great Britain", "Korea", "Remote"
+  ],
+  "regions": [
+    "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware",
+    "Florida", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana",
+    "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana",
+    "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina",
+    "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
+    "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia",
+    "Wisconsin", "Wyoming", "Ontario", "Quebec", "British Columbia", "Alberta", "Manitoba", "Saskatchewan",
+    "Nova Scotia", "New South Wales", "Queensland", "Western Australia", "South Australia", "Tasmania",
+    "Bavaria", "Catalonia", "Lombardy", "Greater London", "Bay Area", "Silicon Valley", "Kyiv Oblast",
+    "Kyiv Region", "Lviv Oblast", "Lviv Region"
+  ],
+  "cities": [
+    "Abu Dhabi", "Accra", "Adelaide", "Ahmedabad", "Almaty", "Amsterdam", "Ankara", "Antwerp", "Astana",
+    "Athens", "Atlanta", "Auckland", "Austin", "Baku", "Baltimore", "Bangalore", "Bengaluru", "Bangkok",
+    "Barcelona", "Basel", "Beijing", "Belfast", "Belgrade", "Berlin", "Bern", "Birmingham", "Bogota",
+    "Bologna", "Bordeaux", "Boston", "Bratislava", "Brisbane", "Bristol", "Brno", "Brussels", "Bucharest",
+    "Budapest", "Buenos Aires", "Cairo", "Calgary", "Cambridge", "Canberra", "Cape Town", "Cardiff",
+    "Casablanca", "Charlotte", "Chennai", "Chernihiv", "Chernivtsi", "Cherkasy", "Chicago", "Chisinau",
+    "Cincinnati", "Cleveland", "Cologne", "Columbus", "Copenhagen", "Cork", "Dallas", "Delhi", "Denver",
+    "Detroit", "Dnipro", "Doha", "Dresden", "Dubai", "Dublin", "Durban", "Dusseldorf", "Düsseldorf",
+    "Edinburgh", "Edmonton", "Eindhoven", "Florence", "Frankfurt", "Gdansk", "Gdańsk", "Geneva", "Genoa",
+    "Glasgow", "Gothenburg", "Guangzhou", "Hamburg", "Hanoi", "Hanover", "Helsinki", "Ho Chi Minh City",
+    "Houston", "Hyderabad", "Indianapolis", "Istanbul", "Ivano-Frankivsk", "Izmir", "Jakarta",
+    "Jerusalem", "Johannesburg", "Kansas City", "Karachi", "Katowice", "Kharkiv", "Kherson",
+    "Khmelnytskyi", "Kolkata", "Krakow", "Kraków", "Kropyvnytskyi", "Kuala Lumpur", "Kyiv", "Kiev",
+    "Lagos", "Lahore", "Las Vegas", "Leeds", "Leipzig", "Lima", "Lisbon", "Liverpool", "Ljubljana",
+    "Lodz", "Łódź", "London", "Los Angeles", "Lutsk", "Luxembourg City", "Lviv", "Lyon", "Madrid",
+    "Malmo", "Manchester", "Manila", "Mariupol", "Marseille", "Melbourne", "Memphis", "Mexico City",
+    "Miami", "Milan", "Milwaukee", "Minneapolis", "Minsk", "Montreal", "Moscow", "Mumbai", "Munich",
+    "Mykolaiv", "Nairobi", "Naples", "Nashville", "New Delhi", "New Orleans", "New York City", "Newcastle",
+    "Nice", "Nottingham", "Nuremberg", "Oakland", "Odesa", "Odessa", "Oklahoma City", "Orlando", "Osaka",
+    "Oslo", "Ottawa", "Oxford", "Palo Alto", "Paris", "Perth", "Philadelphia", "Phoenix", "Pittsburgh",
+    "Poltava", "Portland", "Porto", "Poznan", "Poznań", "Prague", "Pune", "Raleigh", "Reykjavik", "Riga",
+    "Rio de Janeiro", "Rivne", "Riyadh", "Rome", "Rotterdam", "Sacramento", "Saint Petersburg",
+    "St. Petersburg", "Salt Lake City", "San Antonio", "San Diego", "San Francisco", "San Jose",
+    "Santiago", "Sao Paulo", "São Paulo", "Sarajevo", "Seattle", "Seoul", "Shanghai", "Sheffield",
+    "Shenzhen", "Singapore", "Skopje", "Sofia", "Stockholm", "Stuttgart", "Sumy", "Sydney", "Taipei",
+    "Tallinn", "Tampa", "Tashkent", "Tbilisi", "Tel Aviv", "Ternopil", "The Hague", "Tokyo", "Toronto",
+    "Toulouse", "Turin", "Utrecht", "Uzhhorod", "Valencia", "Vancouver", "Venice", "Vienna", "Vilnius",
+    "Vinnytsia", "Warsaw", "Washington DC", "Washington D.C.", "Wellington", "Winnipeg", "Wroclaw",
+    "Wrocław", "Yerevan", "Zagreb", "Zaporizhzhia", "Zhytomyr", "Zurich", "Zürich", "Brooklyn",
+    "Manhattan", "Queens", "Jersey City", "Newark", "Buffalo", "Rochester", "Albany", "Richmond",
+    "Louisville", "St. Louis", "Saint Louis", "Omaha", "Tucson", "Albuquerque", "Fresno", "Long Beach",
+    "Mesa", "Tulsa", "Arlington", "Aurora", "Anaheim", "Honolulu", "Santa Clara", "Mountain View",
+    "Sunnyvale", "Redmond", "Bellevue", "Irvine", "Plano", "Fort Worth", "El Paso", "Jacksonville",
+    "Boise", "Madison", "Ann Arbor", "Springfield", "Reading", "Brighton", "Southampton", "Leicester",
+    "Coventry", "Aberdeen", "York", "Bath", "Mississauga", "Hamilton", "Quebec City", "Halifax",
+    "Gold Coast", "Hobart", "Christchurch", "Bonn", "Dortmund", "Essen", "Bremen", "Mannheim",
+    "Karlsruhe", "Graz", "Linz", "Salzburg", "Lausanne", "Lugano", "Bilbao", "Seville", "Malaga",
+    "Thessaloniki", "Cluj-Napoca", "Timisoara", "Iasi", "Varna", "Plovdiv", "Novi Sad", "Split",
+    "Kaunas", "Tartu", "Gdynia", "Lublin", "Szczecin", "Bila Tserkva", "Kremenchuk", "Kryvyi Rih",
+    "Uman", "Mukachevo", "Kamianets-Podilskyi", "Drohobych", "Brovary", "Irpin", "Bucha"
+  ],
+  "first_names": [
+    "aaron", "abigail", "adam", "adrian", "aiden", "alan", "albert", "alex", "alexander", "alexandra",
+    "alexis", "alice", "alicia", "alina", "alison", "allison", "alyssa", "amanda", "amber", "amelia",
+    "amy", "ana", "anastasia", "anastasiia", "andrea", "andrew", "andrii", "andriy", "andrei", "angela",
+    "anita", "ann", "anna", "anne", "anthony", "anton", "antonio", "arthur", "artem", "ashley", "austin",
+    "ava", "barbara", "benjamin", "beth", "betty", "beverly", "bohdan", "bogdan", "brandon", "brenda",
+    "brian", "brittany", "bruce", "bryan", "caleb", "cameron", "carl", "carlos", "carol", "caroline",
+    "carolyn", "catherine", "charles", "charlotte", "cheryl", "chloe", "chris", "christian", "christina",
+    "christine", "christopher", "cindy", "claire", "clara", "connor", "craig", "cynthia", "daniel",
+    "daniela", "danielle", "daria", "darya", "david", "deborah", "debra", "denis", "denys", "dennis",
+    "derek", "diana", "diane", "dmitry", "dmytro", "donald", "donna", "doris", "dorothy", "douglas",
+    "dylan", "edward", "eileen", "elena", "eleanor", "elijah", "elizabeth", "ella", "ellen", "emily",
+    "emma", "eric", "erin", "ethan", "eugene", "eva", "evan", "evelyn", "fatima", "fiona", "frances",
+    "francis", "frank", "gabriel", "gabriela", "gary", "george", "gerald", "gloria", "grace", "gregory",
+    "halyna", "hannah", "harold", "harry", "heather", "helen", "henry", "ian", "ihor", "igor", "inna",
+    "irina", "iryna", "isaac", "isabel", "isabella", "ivan", "jack", "jacob", "jacqueline", "jake",
+    "james", "jamie", "jane", "janet", "janice", "jared", "jason", "jean", "jeffrey", "jennifer",
+    "jeremy", "jerry", "jesse", "jessica", "jill", "joan", "joe", "joel", "john", "johnny", "jonathan",
+    "jordan", "jose", "joseph", "joshua", "joyce", "juan", "judith", "judy", "julia", "julian", "julie",
+    "justin", "karen", "karina", "kate", "kateryna", "katherine", "kathleen", "kathryn", "katie",
+    "keith", "kelly", "kenneth", "kevin", "khrystyna", "kimberly", "kyle", "larry", "laura", "lauren",
+    "lawrence", "leah", "leo", "leon", "leonid", "liam", "lillian", "lily", "linda", "lisa", "liudmyla",
+    "logan", "louis", "lucas", "lucy", "luis", "luke", "lydia", "madison", "maksym", "maksim", "marcus",
+    "margaret", "maria", "mariia", "mariya", "marie", "marilyn", "marina", "mario", "mark", "marko",
+    "martha", "martin", "mary", "mason", "matthew", "megan", "melissa", "mia", "michael", "michelle",
+    "miguel", "mike", "mohamed", "mohammed", "mykhailo", "mykola", "nadia", "nancy", "natalia",
+    "nataliia", "natalie", "natasha", "nathan", "nazar", "nicholas", "nick", "nicole", "nina", "noah",
+    "nora", "oksana", "oleg", "oleh", "oleksandr", "oleksandra", "oleksii", "olena", "olga", "olha",
+    "oliver", "olivia", "omar", "oscar", "ostap", "pamela", "patricia", "patrick", "paul", "paula",
+    "pavlo", "pavel", "peter", "petro", "philip", "phillip", "polina", "priya", "rachel", "rahul", "raj",
+    "ralph", "randy", "raymond", "rebecca", "richard", "rita", "robert", "roberto", "robin", "roger",
+    "roman", "ronald", "rose", "roy", "ruslan", "russell", "ruth", "ryan", "samantha", "samuel", "sandra",
+    "sara", "sarah", "scott", "sean", "sebastian", "serhii", "sergey", "sergei", "sergio", "sharon",
+    "shirley", "simon", "sofia", "sofiia", "sophia", "sophie", "stanislav", "stephanie", "stephen",
+    "steve", "steven", "susan", "svitlana", "svetlana", "sviatoslav", "taras", "tatiana", "tetiana",
+    "teresa", "terry", "theodore", "theresa", "thomas", "timothy", "tina", "todd", "tyler", "valentyna",
+    "valeria", "valeriia", "vasyl", "vera", "veronica", "victor", "victoria", "viktor", "viktoriia",
+    "vincent", "virginia", "vitalii", "vitaliy", "vladimir", "vladyslav", "volodymyr", "walter", "wayne",
+    "wendy", "william", "willie", "yana", "yaroslav", "yevhen", "yevhenii", "yulia", "yuliia", "yuri",
+    "yurii", "zachary", "zoe", "zoya", "art", "bill", "bob", "dan", "dave", "ed", "greg", "jeff", "jen",
+    "jim", "jon", "josh", "kim", "liz", "matt", "max", "meg", "nate", "pat", "pete", "ray", "rob", "ron",
+    "sam", "sue", "ted", "tim", "tom", "tony", "will", "ahmed", "ali", "amit", "anil", "ananya",
+    "deepak", "hassan", "ibrahim", "kiran", "mei", "neha", "pooja", "ravi", "sanjay", "sunil", "wei",
+    "yusuf", "zara", "lukas", "hans", "klaus", "pierre", "luca", "marco", "giulia", "pedro", "sofie",
+    "emil", "nikola", "milan", "piotr", "pawel", "krzysztof", "agnieszka", "katarzyna", "malgorzata",
+    "tomasz", "jakub", "mateusz", "zofia", "hanna", "ilona", "lesia", "myroslava", "solomiia", "orest",
+    "yehor", "tymofii", "danylo", "bohdana", "liliia", "lilia", "nelia", "zoriana", "ulyana", "uliana"
+  ],
+  "ambiguous_name_tokens": [
+    "will", "mark", "grace", "hope", "faith", "joy", "art", "rose", "dean", "chase", "bill", "frank",
+    "pat", "sue", "rich", "guy", "major", "miles", "penny", "summer", "autumn", "dawn", "eve", "ivy",
+    "iris", "jade", "amber", "crystal", "destiny", "angel", "christian", "victor", "lance", "skip", "rob",
+    "bob", "don", "gene", "jack", "drew", "carol", "holly", "olive", "pearl", "ruby", "sky", "robin",
+    "sterling", "grant", "long", "young", "black", "white", "brown", "green", "small", "short", "strong",
+    "wise", "best", "good", "day", "field", "banks", "price", "law", "power", "stone", "bell", "wood",
+    "hill", "ford", "west", "north", "south", "east", "lane", "park", "rivers", "fox", "wolf", "lamb",
+    "bird", "fish", "singer", "sharp", "swift", "root", "cross", "case", "max", "ray", "jay", "love",
+    "king", "page", "cash", "bush", "rice", "little", "wall", "hall", "lake", "moon", "star", "storm",
+    "snow", "rain", "winter", "frost", "gold", "silver", "diamond", "noble", "savage", "walker", "read",
+    "reed", "bright", "light", "gray", "grey", "rust", "julia", "sage", "dart", "go", "chef", "lean",
+    "patience", "charity", "prudence", "constance", "sales", "an", "do", "may", "june", "april", "august",
+    "jan", "christian", "paris", "london", "jordan", "chad", "georgia", "virginia", "florence", "sydney",
+    "austin", "dallas", "houston", "lincoln", "washington", "jackson", "madison", "victoria", "charlotte",
+    "israel", "india", "china", "kenya", "ireland", "sofia", "milan", "phoenix", "reading", "york", "bath"
+  ],
+  "natural_languages": [
+    "english", "ukrainian", "russian", "polish", "german", "french", "spanish", "italian", "portuguese",
+    "dutch", "swedish", "norwegian", "danish", "finnish", "czech", "slovak", "hungarian", "romanian",
+    "bulgarian", "serbian", "croatian", "slovenian", "greek", "turkish", "arabic", "hebrew", "persian",
+    "farsi", "hindi", "urdu", "bengali", "punjabi", "tamil", "telugu", "marathi", "gujarati", "mandarin",
+    "chinese", "cantonese", "japanese", "korean", "vietnamese", "thai", "indonesian", "malay", "tagalog",
+    "filipino", "swahili", "afrikaans", "lithuanian", "latvian", "estonian", "georgian", "armenian",
+    "kazakh", "belarusian", "azerbaijani", "uzbek", "catalan", "irish", "welsh", "latin"
+  ],
+  "tlds": [
+    "com", "org", "net", "io", "dev", "me", "co", "ua", "uk", "de", "fr", "pl", "us", "ca", "au", "eu",
+    "info", "app", "ai", "ly", "gg", "tv", "page", "site", "tech", "xyz", "online", "ru", "by", "kz", "es",
+    "nl", "se", "no", "dk", "fi", "ch", "at", "be", "cz", "ro", "pt", "ie", "nz", "sg", "jp", "cn", "br",
+    "mx", "tr", "il", "gov", "edu", "biz", "pro", "cloud", "design", "blog", "club", "space", "store",
+    "in", "it"
+  ],
+  "strong_tlds": ["com", "org", "net", "io", "dev", "edu", "gov", "info", "app", "ua", "uk", "de", "eu"],
+  "profile_hosts": [
+    "linkedin.com", "github.com", "gitlab.com", "bitbucket.org", "behance.net", "dribbble.com", "t.me",
+    "twitter.com", "x.com", "facebook.com", "fb.com", "instagram.com", "medium.com", "stackoverflow.com",
+    "kaggle.com", "youtube.com", "youtu.be", "vimeo.com", "about.me", "xing.com", "researchgate.net",
+    "orcid.org", "djinni.co", "work.ua", "rabota.ua", "upwork.com", "fiverr.com", "codepen.io",
+    "hackerrank.com", "leetcode.com", "tiktok.com", "wa.me", "linktr.ee", "notion.site", "github.io",
+    "gitlab.io", "angel.co", "wellfound.com", "scholar.google.com", "telegram.me", "discord.gg"
+  ]
+}
