@@ -227,7 +227,7 @@ python -m scripts.dev_token --tenant-id <uuid організації> --role hr_
 | `neighbors` | масив, до 5 елементів | завжди | Топ-5 збігів за рангом. Для `insufficient_data` містить знайдені профілі, від 0 до 2. |
 | `neighbors[].rank` | integer ≥ 1 | завжди | Позиція за спаданням схожості |
 | `neighbors[].employee_id` | UUID | завжди | Історичний працівник тієї самої організації |
-| `neighbors[].similarity` | number у (0, 1] | завжди | Косинусна схожість, 4 знаки |
+| `neighbors[].similarity` | number у [0, 1] | завжди | Косинусна схожість, 4 знаки. Схожість сусіда завжди додатна, але менша за 0,00005 після округлення зберігається як 0 |
 | `neighbors[].matched_exit_reason` | string або null | завжди | Остання непорожня причина з exit feedback; `null`, якщо причини немає |
 | `likely_reason` | string або null | лише `completed` | Дублює верхнє поле |
 | `confidence` | number | лише `completed` | Дублює верхнє поле |
@@ -370,3 +370,4 @@ Swagger UI.
 | 6 | Результат задачі | Задачі лишалися `queued`: обробника не було | Worker виконує `parse_and_predict`; `GET /api/v1/jobs/{job_id}` повертає прогноз для `completed` |
 | 6 | Коди помилок задачі | `INTERNAL_ERROR`, `WORKER_TIMEOUT` | Додано `UNREADABLE_DOCUMENT`, `PARSING_FAILED`, `EMBEDDING_FAILED`, `PREDICTION_FAILED` |
 | 6 | Профіль кандидата | Немає | `GET /api/v1/employees/{employee_id}`: профіль `parsed-profile-v1` і стан обробки, без оригіналу резюме |
+| 8 | Схеми в OpenAPI | `evidence`, статус задачі й код її помилки описано вбудованими схемами без імені | Іменовані компоненти `EvidenceV1`, `EvidenceNeighborV1`, `JobStatus`, `JobErrorCode`. Тіла відповідей не змінилися |

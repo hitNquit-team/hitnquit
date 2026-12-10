@@ -455,6 +455,7 @@ async def scenario_completed(
         run.section(title, _json_block(response.json()))
         return None
     result = Model2PredictionResponse.model_validate(response.json())
+    evidence = result.evidence.model_dump(mode="json")
     run.check(title, "Відповідь відповідає схемі Model2PredictionResponse", True)
     run.check(title, "status = completed", result.status == "completed", result.status)
     run.check(title, "prediction_id повернуто", result.prediction_id is not None, result.prediction_id)
@@ -482,7 +483,7 @@ async def scenario_completed(
         _close(result.confidence, expected["confidence"]),
         result.confidence,
     )
-    neighbor_ids = [uuid.UUID(n["employee_id"]) for n in result.evidence["neighbors"]]
+    neighbor_ids = [uuid.UUID(n["employee_id"]) for n in evidence["neighbors"]]
     run.check(
         title,
         f"evidence.neighbors — топ-{EVIDENCE_MATCHES} у порядку спадання схожості",
@@ -492,10 +493,10 @@ async def scenario_completed(
     run.check(
         title,
         "evidence: schema_version, vacancy_id, model_version",
-        result.evidence.get("schema_version") == "prediction-evidence-v1"
-        and result.evidence.get("vacancy_id") == str(DEMO_VACANCY_A1_ID)
-        and result.evidence.get("model_version") == MODEL_VERSION,
-        {k: result.evidence.get(k) for k in ("schema_version", "vacancy_id", "model_version")},
+        evidence.get("schema_version") == "prediction-evidence-v1"
+        and evidence.get("vacancy_id") == str(DEMO_VACANCY_A1_ID)
+        and evidence.get("model_version") == MODEL_VERSION,
+        {k: evidence.get(k) for k in ("schema_version", "vacancy_id", "model_version")},
     )
     run.check(
         title,
@@ -527,6 +528,7 @@ async def scenario_insufficient(
         run.section(title, _json_block(response.json()))
         return None
     result = Model2PredictionResponse.model_validate(response.json())
+    evidence = result.evidence.model_dump(mode="json")
     run.check(title, "status = insufficient_data", result.status == "insufficient_data", result.status)
     run.check(
         title,
@@ -539,10 +541,10 @@ async def scenario_insufficient(
     run.check(
         title,
         "evidence не містить метрик",
-        not {"predicted_tenure", "risk_score", "likely_reason", "confidence"} & set(result.evidence),
-        sorted(result.evidence),
+        not {"predicted_tenure", "risk_score", "likely_reason", "confidence"} & set(evidence),
+        sorted(evidence),
     )
-    neighbor_ids = [uuid.UUID(n["employee_id"]) for n in result.evidence["neighbors"]]
+    neighbor_ids = [uuid.UUID(n["employee_id"]) for n in evidence["neighbors"]]
     run.check(
         title,
         f"evidence.neighbors показує знайдені профілі ({len(expected['evidence_ids'])} < N={MINIMUM_NEIGHBORS})",
@@ -593,7 +595,7 @@ async def scenario_isolation(
     print(f"\n{title}")
     twin_similarity = cosine(CANDIDATE_A.embedding, B_TWIN.embedding)
     if completed is not None:
-        neighbor_ids = {uuid.UUID(n["employee_id"]) for n in completed.evidence["neighbors"]}
+        neighbor_ids = {n.employee_id for n in completed.evidence.neighbors}
         run.check(
             title,
             f"Профіль B-01 (схожість {twin_similarity:.4f} до кандидата A) відсутній у прогнозі A",

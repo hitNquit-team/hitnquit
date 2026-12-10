@@ -135,9 +135,10 @@ def test_job_documents_its_states_and_what_each_of_them_carries(spec: dict) -> N
 
     assert set(operation["responses"]) == {"200", "401", "404", "422"}
     assert set(operation["responses"]["200"]["content"]["application/json"]["examples"]) == set(statuses)
-    assert job["properties"]["status"]["enum"] == statuses
+    assert _schema(spec, "JobStatus")["enum"] == statuses
+    assert job["properties"]["status"]["$ref"].endswith("/JobStatus")
     assert all(status in job["properties"]["status"]["description"] for status in statuses)
-    assert _schema(spec, "ResumeUploadAccepted")["properties"]["status"]["enum"] == statuses
+    assert _schema(spec, "ResumeUploadAccepted")["properties"]["status"]["$ref"].endswith("/JobStatus")
     assert "failed" in job["properties"]["error_code"]["description"]
     assert "completed" in job["properties"]["prediction"]["description"]
     # The tenant is not a parameter: only the path id is.
@@ -168,11 +169,13 @@ def test_response_metrics_document_units_and_ranges(spec: dict) -> None:
 
 
 def test_evidence_structure_is_documented(spec: dict) -> None:
-    evidence = _schema(spec, "Model2PredictionResponse")["properties"]["evidence"]
-    neighbor = evidence["properties"]["neighbors"]["items"]
+    assert _schema(spec, "Model2PredictionResponse")["properties"]["evidence"]["$ref"].endswith("/EvidenceV1")
+    evidence = _schema(spec, "EvidenceV1")
+    assert evidence["properties"]["neighbors"]["items"]["$ref"].endswith("/EvidenceNeighborV1")
+    neighbor = _schema(spec, "EvidenceNeighborV1")
 
     assert evidence["required"] == ["schema_version", "status", "neighbors"]
-    assert evidence["properties"]["schema_version"]["enum"] == ["prediction-evidence-v1"]
+    assert evidence["properties"]["schema_version"]["const"] == "prediction-evidence-v1"
     assert evidence["properties"]["neighbors"]["maxItems"] == 5
     assert set(neighbor["required"]) == {
         "rank",

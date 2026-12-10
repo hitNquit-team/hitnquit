@@ -11,6 +11,9 @@ Hit&Quit — внутрішня B2B SaaS-платформа для HR. Вона 
 
 Система має бути **інструментом підтримки рішення**, а не автоматичним фільтром кандидатів. Прогноз не повинен бути єдиною підставою для відмови в наймі. Для кожного прогнозу потрібно зберігати джерела сигналів, версію моделі та рівень впевненості.
 
+Документ описує цільову архітектуру MVP. Що з неї вже збудовано після Epic 2 і
+чим реалізація поки відрізняється від цілі — у [розділі 12](#12-стан-реалізації-після-epic-2).
+
 ## 2. Архітектурний стиль
 
 Для MVP використовується модульний моноліт:
@@ -46,11 +49,11 @@ flowchart LR
 |---|---|
 | **Dashboard** | Завантаження резюме, перегляд профілів і прогнозів, внесення exit feedback, перегляд трендів |
 | **FastAPI API** | Аутентифікація/авторизація, валідація запитів, CRUD, запуск задач, формування response DTO |
-| **Job Queue** | Надійна передача довгих задач worker-у; повтори та статуси задач |
+| **Job Queue** | Надійна передача довгих задач worker-у; повтори та статуси задач. Зараз це таблиця `jobs` у PostgreSQL, без окремого брокера |
 | **AI Worker** | Витягування skills/history, створення embedding, пошук схожих профілів, розрахунок прогнозу |
 | **PostgreSQL + pgvector** | Джерело істини для бізнес-даних, audit trail і similarity search |
 | **Analytics module** | Агрегації за причинами виходу, tenure, періодами, ролями та підрозділами |
-| **Object storage** | Зберігання оригіналів резюме окремо від структурованих ідентифікаційних даних; доступ за короткоживучими URL |
+| **Object storage** | Зберігання оригіналів резюме окремо від структурованих ідентифікаційних даних; доступ за короткоживучими URL. Зараз це каталог на томі за інтерфейсом `FileStorage` |
 
 ## 4. Потоки даних
 
@@ -67,14 +70,14 @@ sequenceDiagram
 
     HR->>UI: Обирає резюме та вводить контекст вакансії
     UI->>API: POST /api/v1/resumes/upload
-    API->>API: Валідація типу, розміру та tenant
-    API->>DB: Створює employee/resume зі статусом processing
-    API->>Q: Створює parse_and_predict job
+    API->>API: Токен доступу, тип і розмір файлу, вакансія tenant
+    API->>DB: Зберігає файл у сховищі; створює employee (candidate) і resume (pending)
+    API->>Q: Створює parse_and_predict job у тій самій транзакції
     API-->>UI: 202 Accepted + job_id
     Q->>W: Передає job
-    W->>W: Model 1: parse skills/history
-    W->>W: Створює embedding профілю
-    W->>DB: Зберігає parsed_skills та embedding
+    W->>W: Model 1: текст, маскування, профіль parsed-profile-v1
+    W->>W: Текст профілю profile-text-v2 і його embedding
+    W->>DB: Зберігає parsed_skills, profile_text та embedding
     W->>DB: Similarity search серед релевантної історії
     W->>W: Model 2: tenure/risk prediction
     W->>DB: Зберігає prediction та evidence
@@ -96,6 +99,10 @@ sequenceDiagram
 erDiagram
     TENANTS ||--o{ USERS : contains
     TENANTS ||--o{ EMPLOYEES : owns
+    TENANTS ||--o{ VACANCIES : opens
+    TENANTS ||--o{ JOBS : queues
+    VACANCIES ||--o{ PREDICTIONS : context
+    RESUMES ||--o{ JOBS : processed_by
     EMPLOYEES ||--o{ RESUMES : has
     EMPLOYEES ||--o{ EXIT_FEEDBACKS : receives
     EMPLOYEES ||--o{ PREDICTIONS : has
@@ -113,20 +120,47 @@ erDiagram
         text role
         text email
     }
+    VACANCIES {
+        uuid id PK
+        uuid tenant_id FK
+        text title
+        text department
+        text description
+    }
     EMPLOYEES {
         uuid id PK
         uuid tenant_id FK
         text status
         date hire_date
         date exit_date
+        int tenure_months
     }
     RESUMES {
         uuid id PK
         uuid employee_id FK
         jsonb parsed_skills
+        text profile_text
         vector embedding
-        text source_uri
         text parser_version
+        text profile_text_version
+        text embedding_model
+        text processing_status
+        text storage_key
+        text file_sha256
+    }
+    JOBS {
+        uuid id PK
+        uuid tenant_id FK
+        text type
+        text status
+        int attempts
+        text error_code
+        text idempotency_key
+        uuid resume_id FK
+        uuid vacancy_id FK
+        uuid prediction_id FK
+        timestamptz available_at
+        timestamptz locked_until
     }
     EXIT_FEEDBACKS {
         uuid id PK
@@ -139,6 +173,7 @@ erDiagram
         uuid id PK
         uuid employee_id FK
         uuid resume_id FK
+        uuid vacancy_id FK
         numeric predicted_tenure
         numeric risk_score
         text likely_reason
@@ -168,10 +203,16 @@ erDiagram
 | Метод і шлях | Призначення | Відповідь |
 |---|---|---|
 | `POST /api/v1/resumes/upload` | Прийняти резюме та створити AI job | `202 {job_id, employee_id, status}` |
-| `GET /api/v1/employees/{id}` | Отримати профіль і статус | `200 employee DTO` |
-| `POST /api/v1/employees/{id}/feedback` | Додати exit feedback | `201 feedback DTO` |
-| `POST /api/v1/predictions/test-model2` | Виконати Model 2 і атомарно зберегти prediction + prediction matches | `200 prediction DTO` або задокументована помилка |
+| `GET /api/v1/jobs/{job_id}` | Стан задачі; для `completed` — прогноз | `200 job DTO` або `404` |
+| `GET /api/v1/employees/{id}` | Отримати профіль і статус | `200 employee DTO` або `404` |
+| `POST /api/v1/employees/{id}/feedback` | Додати exit feedback | `201 feedback DTO` (заплановано, ще не реалізовано) |
+| `POST /api/v1/predictions/test-model2` | Налагоджувальний: виконати Model 2 на переданому векторі й зберегти prediction. Існує лише з `ENABLE_MODEL2_DEBUG_ENDPOINT=true` | `200 prediction DTO` або задокументована помилка |
 | `GET /api/v1/predictions/{prediction_id}` | Прочитати один незмінний prediction у межах tenant із токена доступу | `200 prediction DTO` або `404` |
+
+Усі шляхи `/api/v1` вимагають токен доступу; організація береться лише з
+нього. Точні контракти: [`ingestion/CONTRACT.md`](ingestion/CONTRACT.md),
+[`model2/CONTRACT.md`](model2/CONTRACT.md), знімок OpenAPI —
+[`model2/openapi.json`](model2/openapi.json).
 
 Всі endpoint-и мають повертати узгоджений формат помилки:
 
@@ -343,40 +384,39 @@ CI/CD має виконувати lint, type checks, unit/integration tests, mig
 ```text
 backend/
   app/
-    main.py
-    api/v1/
-      resumes.py
-      employees.py
-      analytics.py
-      jobs.py
-    domain/
-      employees/
-      feedback/
-      predictions/
-    services/
-      resume_parser.py
-      embedding_service.py
-      prediction_service.py
-      analytics_service.py
-    workers/
-      tasks.py
-    db/
-      models.py
-      repositories/
-      migrations/
-    schemas/
-    core/
-  tests/
-frontend/
-  src/
-    pages/
-    components/
+    main.py                 # створення застосунку, обробники помилок
     api/
-    state/
+      deps.py               # токен доступу → організація і роль
+      health.py
+      v1/                   # resumes, jobs, employees, predictions
+    core/                   # налаштування, помилки, request id, логи, токени
+    domain/                 # статуси, довідник причин виходу
+    services/
+      resume_upload.py      # прийом файлу, ідемпотентність
+      file_storage.py       # інтерфейс сховища і локальна реалізація
+      job_queue.py          # черга на таблиці jobs
+      resume_parser/        # Model 1: текст, маскування, профіль
+      profile_text.py       # шаблон profile-text-v2
+      embedding_service.py  # embedding-модель
+      similarity_search.py  # пошук сусідів у pgvector
+      prediction_service.py # Model 2
+    workers/                # процес worker і задача parse_and_predict
+    db/                     # ORM-моделі, сесія
+    schemas/                # DTO і приклади для OpenAPI
+  alembic/                  # міграції
+  scripts/                  # seed, токени, демо, знімок OpenAPI
+  benchmarks/               # вимірювання векторного пошуку
+  tests/                    # автотести; tests/golden — еталонні резюме
+  e2e/                      # наскрізний сценарій на запущеному стеку
+frontend/
+  src/                      # лише заготовка каталогів: api, components, pages, state
 infra/
   docker/
-  azure/
+docs/
 ```
+
+`frontend/` поки містить лише порожню структуру каталогів, а `infra/azure/`
+ще немає: дашборд і розгортання в Azure — наступні етапи.
 
 Модулі взаємодіють через сервіси та DTO, а не напряму через ORM-моделі. Це спрощує тестування і майбутнє виділення worker/analytics у окремі сервіси.
 
@@ -389,3 +429,81 @@ infra/
 5. **Predictions:** Model 2 adapter, evidence, confidence, immutable prediction history.
 6. **Dashboard/analytics:** статуси jobs, profile view, prediction explanation, correlations.
 7. **Production hardening:** observability, retention, fairness evaluation, backup/restore та disaster recovery drill.
+
+## 12. Стан реалізації після Epic 2
+
+Працює наскрізний шлях: завантаження резюме → задача у черзі → профіль →
+вектор → прогноз. Виміряні результати — у
+[`EPIC2_RESULTS.md`](EPIC2_RESULTS.md).
+
+### Автентифікація і доступ
+
+- Кожен запит до `/api/v1` несе `Authorization: Bearer <JWT>`. Токен —
+  HS256 JWT з полями `sub`, `tenant_id`, `role`, `exp`, підписаний секретом
+  `AUTH_JWT_SECRET` (щонайменше 32 символи; без нього API не стартує).
+- Організація береться лише з токена: ні тіло, ні параметри запиту її не
+  задають. Чужий запис і неіснуючий запис дають однакову відповідь `404`.
+- Ролі: `admin` і `hr_manager` можуть завантажувати резюме і створювати
+  прогнози; `analyst` і `viewer` лише читають (`403` на запис).
+- Це dev-токени: їх видає `scripts/dev_token.py`. Ті самі поля надасть
+  SSO/OIDC, тож перехід на нього не змінить решту коду. Користувачів і
+  вакансії поки створюють скриптами, API для них немає.
+
+### Черга задач
+
+- Черга — таблиця `jobs` у PostgreSQL. Worker забирає задачу запитом
+  `SELECT … FOR UPDATE SKIP LOCKED`, тому кілька worker-ів не беруть одну
+  задачу і не блокують один одного. Окремого брокера немає: одна база — одна
+  транзакція на «зберегти результат і завершити задачу».
+- Задача має статус (`queued`, `processing`, `completed`, `failed`), лічильник
+  спроб, час наступної спроби й час, до якого її тримає worker. Збій, який
+  може минути, повторюється із затримкою, що подвоюється (типово 3 спроби);
+  документ, з якого не можна зробити профіль, завершує задачу одразу.
+- Якщо worker зник, його задачу після спливу блокування забирає інший. Кожна
+  зміна стану перевіряє, що задачу досі тримає та сама спроба.
+- Повтор завантаження з тим самим `Idempotency-Key` повертає ту саму задачу.
+
+### Сховище файлів
+
+- Оригінал резюме лежить окремо від бази, за інтерфейсом `FileStorage`.
+  Зараз це каталог (у Docker — том `resume_files`, спільний для `web` і
+  `worker`); об'єктне сховище підключається як ще одна реалізація.
+- Ключ файлу — `<tenant_id>/<resume_id>`. Назва файлу не зберігається і не
+  логується. API оригінал не повертає.
+- Приймаються PDF і DOCX до 5 МіБ; тип перевіряється за вмістом, а не за
+  назвою чи заголовком.
+
+### Профіль і вектор
+
+- Model 1 зараз — локальний парсер на правилах і словниках
+  (`local-rules-v1`), за інтерфейсом `ResumeParser`. Результат —
+  `parsed-profile-v1`: hard skills, soft skills з цитатою, ролі з тривалістю,
+  освіта. Імен, контактів, роботодавців і дат у профілі немає.
+- Текст для векторизації складається за шаблоном `profile-text-v2`, одним
+  для кандидата й історичного працівника: посада й департамент, досвід до
+  найму, освіта, а для резюме ще й попередні ролі та навички. Стаж, дані про
+  вихід, дохід і overtime у текст не входять.
+- Вектор будує `sentence-transformers/all-MiniLM-L6-v2` зафіксованої ревізії
+  (384 виміри, нормалізований). Модель вбудована в образ worker і читається
+  без доступу до мережі.
+- З кожним вектором зберігаються версія шаблону й модель. Model 2 порівнює
+  кандидата лише з історією, зробленою тим самим шаблоном і моделлю.
+
+### Спостережуваність
+
+- Кожен рядок логу API і worker має `request_id` і `job_id`; з
+  `LOG_FORMAT=json` рядок є JSON-об'єктом. Кроки задачі логують тривалість.
+- `GET /health` перевіряє з'єднання з базою.
+
+### Чого ще немає
+
+| Заплановано в цільовій архітектурі | Стан |
+|---|---|
+| SSO/OIDC | dev-JWT; поля токена ті самі |
+| Row-Level Security у PostgreSQL | ізоляція лише на рівні сервісу, покрита тестами |
+| Об'єктне сховище, антивірусна перевірка, rate limiting | локальний том; перевірка типу й розміру |
+| API для вакансій, користувачів і exit feedback | дані створюються скриптами |
+| Дашборд і аналітика | не розпочато |
+| Audit log, retention policy | не розпочато |
+| Розгортання в Azure, сканування образів у CI | лише Docker Compose; CI: lint, міграції, тести |
+| Калібрування `risk_score`, fairness-метрики | baseline у [`model2/OFFLINE_EVALUATION.md`](model2/OFFLINE_EVALUATION.md) |

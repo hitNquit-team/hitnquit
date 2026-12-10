@@ -11,8 +11,8 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.db.models import Prediction
 from app.schemas.prediction import (
-    EVIDENCE_JSON_SCHEMA,
-    EVIDENCE_NEIGHBOR_JSON_SCHEMA,
+    EvidenceNeighborV1,
+    EvidenceV1,
     Model2PredictionRequest,
     Model2PredictionResponse,
 )
@@ -330,17 +330,18 @@ class PredictionServiceTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(0.3333, response.confidence)
         self.assertEqual("relocation", response.likely_reason)
-        self.assertEqual("weighted-neighbors-v1", response.evidence["model_version"])
-        self.assertEqual(EVIDENCE_SCHEMA_VERSION, response.evidence["schema_version"])
+        self.assertEqual("weighted-neighbors-v1", response.evidence.model_version)
+        self.assertEqual(EVIDENCE_SCHEMA_VERSION, response.evidence.schema_version)
 
     def test_evidence_schema_allows_a_neighbor_without_exit_reason(self) -> None:
-        reason_schema = EVIDENCE_NEIGHBOR_JSON_SCHEMA["properties"]["matched_exit_reason"]
+        neighbor_schema = EvidenceNeighborV1.model_json_schema()
+        nullable_string = [{"type": "string"}, {"type": "null"}]
 
-        self.assertEqual(["string", "null"], reason_schema["type"])
-        self.assertIn("matched_exit_reason", EVIDENCE_NEIGHBOR_JSON_SCHEMA["required"])
+        self.assertEqual(nullable_string, neighbor_schema["properties"]["matched_exit_reason"]["anyOf"])
+        self.assertIn("matched_exit_reason", neighbor_schema["required"])
         self.assertEqual(
-            ["string", "null"],
-            EVIDENCE_JSON_SCHEMA["properties"]["likely_reason"]["type"],
+            nullable_string,
+            EvidenceV1.model_json_schema()["properties"]["likely_reason"]["anyOf"],
         )
 
     def test_model2_request_validates_required_fields_and_embedding_dimension(self) -> None:

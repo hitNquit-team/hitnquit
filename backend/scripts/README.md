@@ -91,6 +91,31 @@ Roles: `admin` and `hr_manager` (default) may create data; `analyst` and
 (1 to 1440) says otherwise. Anyone who knows the key can issue a token for any
 tenant, so keep the key out of the repository and out of shared channels.
 
+# Run the Epic 2 demo
+
+`demo_epic2.py` drives a running stack (API, worker and a database with the
+seeded history, see `docs/ingestion/RUNBOOK.md`) the way a client would. It
+uploads three synthetic resumes from `tests/golden/resumes/dev`, waits for
+each job and shows the stored profile and the prediction with its neighbours.
+It then checks a repeated upload with the same `Idempotency-Key`, an
+organisation without history (`insufficient_data`) and the access rules: `404`
+for another organisation's records, `401` without a token, `403` for a
+read-only role.
+
+```powershell
+$env:DATABASE_URL = "postgresql+asyncpg://postgres:<password>@localhost:5432/app_db"
+$env:AUTH_JWT_SECRET = "<the value the API was started with>"
+python -m scripts.demo_epic2 --report ../docs/EPIC2_DEMO.md
+```
+
+Organisations and vacancies have no API yet, so the script writes two
+vacancies and one empty organisation straight to the database, with fixed ids:
+a rerun reuses them. Every run uploads the three resumes again, so it adds
+three candidates and their predictions. The exit code is 0 only when every
+check passed. `--history-tenant` names the organisation the seed filled
+(default: `SEED_TENANT_NAME`), `--api-url` the API (default:
+`http://localhost:8000`).
+
 # Run a test prediction
 
 Start PostgreSQL and the API stack from the repository root:
