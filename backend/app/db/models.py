@@ -122,6 +122,8 @@ class Resume(Base):
     source_uri: Mapped[Optional[str]] = mapped_column(Text)
     parser_version: Mapped[Optional[str]] = mapped_column(Text)
     embedding_model: Mapped[Optional[str]] = mapped_column(Text)
+    # Template version of profile_text that the embedding was built from (e.g. profile-text-v2)
+    profile_text_version: Mapped[Optional[str]] = mapped_column(Text)
 
     # An imported historical profile is complete when it is inserted, hence the
     # default; an uploaded resume starts as `pending`.

@@ -117,11 +117,11 @@ COMPLETED_RESPONSE_EXAMPLE: dict[str, Any] = {
             _neighbor(5, "a105", 0.6, "compensation"),
         ],
         "likely_reason": "relocation",
-        "confidence": 0.3766,
+        "confidence": 0.4007,
         "vacancy_id": str(DEMO_VACANCY_A1_ID),
-        "model_version": "weighted-neighbors-v1",
+        "model_version": "weighted-neighbors-v2",
     },
-    "confidence": 0.3766,
+    "confidence": 0.4007,
 }
 
 INSUFFICIENT_DATA_RESPONSE_EXAMPLE: dict[str, Any] = {

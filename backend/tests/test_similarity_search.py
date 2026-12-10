@@ -112,12 +112,14 @@ class SimilaritySearchIntegrationTests(IsolatedAsyncioTestCase):
         feedback_reason: str | None,
         submitted_at: datetime | None = None,
         tenure_months: int | None = 12,
+        status: str | None = None,
     ) -> None:
         self.session.add(
             Employee(
                 id=employee_id,
                 tenant_id=tenant_id,
-                status="exited",
+                # Without a recorded reason the person counts as still employed.
+                status=status or ("exited" if (feedback_reason or "").strip() else "active"),
                 source_dataset="test",
                 source_record_id=str(employee_id),
                 tenure_months=tenure_months,
@@ -306,6 +308,7 @@ class SimilaritySearchIntegrationTests(IsolatedAsyncioTestCase):
             TENANT_ID,
             _vector(1.0),
             None,
+            status="exited",
         )
         self.session.add_all(
             [
@@ -445,7 +448,7 @@ class SimilaritySearchIntegrationTests(IsolatedAsyncioTestCase):
                 Employee(
                     id=employee_id,
                     tenant_id=tenant_id,
-                    status="exited",
+                    status="exited" if (feedback_reason or "").strip() else "active",
                     source_dataset="test",
                     source_record_id=str(employee_id),
                     tenure_months=tenure_months,
@@ -481,6 +484,8 @@ class SimilaritySearchIntegrationTests(IsolatedAsyncioTestCase):
             "query_embedding": _vector(1.0),
             "result_limit": limit,
             "candidate_employee_id": CANDIDATE_ID,
+            "profile_text_version": None,
+            "embedding_model": None,
             "pool": candidate_pool_size(limit),
         }
 
