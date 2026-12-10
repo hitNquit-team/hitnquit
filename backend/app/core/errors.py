@@ -28,6 +28,8 @@ INTERNAL_ERROR_MESSAGE = "Internal server error."
 VALIDATION_ERROR_MESSAGE = "The request contains missing or invalid fields."
 
 _CODE_BY_STATUS: dict[int, ErrorCode] = {
+    401: "UNAUTHORIZED",
+    403: "FORBIDDEN",
     404: "NOT_FOUND",
     405: "METHOD_NOT_ALLOWED",
     422: "VALIDATION_ERROR",
@@ -45,12 +47,28 @@ class AppError(Exception):
         message: str,
         *,
         details: list[dict[str, Any]] | None = None,
+        headers: Mapping[str, str] | None = None,
     ) -> None:
         super().__init__(message)
         self.status_code = status_code
         self.code = code
         self.message = message
         self.details = details
+        self.headers = headers
+
+
+class UnauthorizedError(AppError):
+    """The caller did not prove who they are (401)."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(401, "UNAUTHORIZED", message, headers={"WWW-Authenticate": "Bearer"})
+
+
+class ForbiddenError(AppError):
+    """The caller is known but their role does not allow the operation (403)."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(403, "FORBIDDEN", message)
 
 
 class InvalidRequestError(AppError):
@@ -115,7 +133,14 @@ async def _handle_app_error(request: Request, exc: AppError) -> JSONResponse:
             extra={"request_id": request_id_of(request)},
             exc_info=exc,
         )
-    return error_response(request, exc.status_code, exc.code, exc.message, details=exc.details)
+    return error_response(
+        request,
+        exc.status_code,
+        exc.code,
+        exc.message,
+        details=exc.details,
+        headers=exc.headers,
+    )
 
 
 def _public_validation_details(errors: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:

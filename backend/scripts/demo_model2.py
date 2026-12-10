@@ -5,10 +5,11 @@ running HTTP API and checks the agreed contract:
 
 1. completed prediction with enough history (organisation A);
 2. insufficient_data without invented metrics (organisation B);
-3. tenant isolation (a more similar profile of B never reaches A; cross-tenant
-   requests and reads are rejected);
+3. tenant isolation (a more similar profile of B never reaches A; a token of
+   one organisation gets 404 for every record of the other);
 4. persisted, immutable prediction history with supporting matches;
-5. the shared validation error envelope.
+5. the shared validation error envelope;
+6. access control (no token: 401; a read-only role may not create: 403).
 
 Expected metrics are recalculated independently from the documented formulas
 (docs/model2/CONTRACT.md), not taken from the service code.
@@ -18,6 +19,9 @@ Usage (from ``backend/``, with the API running on port 8000)::
     python -m scripts.demo_model2 \
         --database-url postgresql+asyncpg://postgres:postgres@localhost:5432/app_db \
         --report ../docs/model2/demo_run.md
+
+The script signs its own short-lived access tokens, so ``AUTH_JWT_SECRET``
+must have the value the API was started with (environment or ``backend/.env``).
 
 The dataset uses stable IDs and is upserted, so the script can be rerun. Each
 run adds new prediction records, as the history is append-only by design.
@@ -33,7 +37,7 @@ import platform
 import sys
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -46,7 +50,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.db.models import Employee, ExitFeedback, Prediction, PredictionMatch, Resume, Tenant
+from app.core.config import get_settings
+from app.core.security import create_access_token
+from app.db.models import Employee, ExitFeedback, Prediction, PredictionMatch, Resume, Tenant, Vacancy
 from app.schemas.errors import ErrorResponse
 from app.schemas.prediction import (
     EMBEDDING_DIMENSION,
@@ -59,14 +65,23 @@ from app.schemas.prediction_examples import (
     DEMO_TENANT_A_NAME,
     DEMO_TENANT_B_ID,
     DEMO_TENANT_B_NAME,
-    DEMO_VACANCY_1_ID,
-    DEMO_VACANCY_2_ID,
+    DEMO_VACANCY_A1_ID,
+    DEMO_VACANCY_A2_ID,
+    DEMO_VACANCY_B1_ID,
     demo_uuid,
 )
 
 DATASET = "demo-model2"
 FEEDBACK_SUBMITTED_AT = datetime(2025, 1, 1, tzinfo=timezone.utc)
 PREDICTION_PATH = "/api/v1/predictions/test-model2"
+TOKEN_LIFETIME = timedelta(minutes=10)
+
+# (id, tenant, title). A vacancy belongs to one organisation.
+VACANCIES: tuple[tuple[uuid.UUID, uuid.UUID, str], ...] = (
+    (DEMO_VACANCY_A1_ID, DEMO_TENANT_A_ID, "Demo vacancy A-1"),
+    (DEMO_VACANCY_A2_ID, DEMO_TENANT_A_ID, "Demo vacancy A-2"),
+    (DEMO_VACANCY_B1_ID, DEMO_TENANT_B_ID, "Demo vacancy B-1"),
+)
 
 # Contract constants as documented in docs/model2/CONTRACT.md. They are
 # repeated here on purpose: the demo checks the documentation, not the code.
@@ -207,6 +222,33 @@ class Check:
     detail: str
 
 
+@dataclass(frozen=True)
+class Callers:
+    """Authorization headers of the people the demo acts as."""
+
+    org_a: dict[str, str]
+    org_b: dict[str, str]
+    org_a_viewer: dict[str, str]
+
+    @classmethod
+    def issue(cls, secret: str) -> Callers:
+        def headers(tenant_id: uuid.UUID, role: str) -> dict[str, str]:
+            token = create_access_token(
+                secret=secret,
+                subject=f"demo-{role}",
+                tenant_id=tenant_id,
+                role=role,
+                expires_in=TOKEN_LIFETIME,
+            )
+            return {"Authorization": f"Bearer {token}"}
+
+        return cls(
+            org_a=headers(DEMO_TENANT_A_ID, "hr_manager"),
+            org_b=headers(DEMO_TENANT_B_ID, "hr_manager"),
+            org_a_viewer=headers(DEMO_TENANT_A_ID, "viewer"),
+        )
+
+
 @dataclass
 class DemoRun:
     checks: list[Check] = field(default_factory=list)
@@ -261,6 +303,13 @@ async def seed(session: AsyncSession) -> None:
         statement = insert(Tenant).values(id=tenant_id, name=name)
         await session.execute(
             statement.on_conflict_do_update(index_elements=["id"], set_={"name": name})
+        )
+
+    for vacancy_id, tenant_id, title in VACANCIES:
+        vacancy = {"id": vacancy_id, "tenant_id": tenant_id, "title": title}
+        statement = insert(Vacancy).values(**vacancy)
+        await session.execute(
+            statement.on_conflict_do_update(index_elements=["id"], set_=vacancy)
         )
 
     for profile in PROFILES:
@@ -332,9 +381,9 @@ def dataset_table() -> list[str]:
 # Scenarios
 # --------------------------------------------------------------------------
 
-def _payload(tenant_id: uuid.UUID, candidate: DemoProfile, vacancy_id: uuid.UUID) -> dict[str, Any]:
+def _payload(candidate: DemoProfile, vacancy_id: uuid.UUID) -> dict[str, Any]:
+    """Request body. The organisation is not in it: it comes from the token."""
     return {
-        "tenant_id": str(tenant_id),
         "employee_id": str(candidate.employee_id),
         "resume_id": str(candidate.resume_id),
         "vacancy_id": str(vacancy_id),
@@ -358,6 +407,7 @@ async def _stored_prediction(session: AsyncSession, prediction_id: uuid.UUID) ->
         )
     ).all()
     return {
+        "vacancy_id": prediction.vacancy_id,
         "predicted_tenure": prediction.predicted_tenure,
         "risk_score": prediction.risk_score,
         "confidence": prediction.confidence,
@@ -372,12 +422,16 @@ async def _stored_prediction(session: AsyncSession, prediction_id: uuid.UUID) ->
     }
 
 
-async def scenario_completed(run: DemoRun, client: httpx.AsyncClient) -> Model2PredictionResponse | None:
+async def scenario_completed(
+    run: DemoRun,
+    client: httpx.AsyncClient,
+    callers: Callers,
+) -> Model2PredictionResponse | None:
     title = "1. Достатньо даних → completed"
     print(f"\n{title}")
     expected = reference_prediction(CANDIDATE_A)
-    payload = _payload(DEMO_TENANT_A_ID, CANDIDATE_A, DEMO_VACANCY_1_ID)
-    response = await client.post(PREDICTION_PATH, json=payload)
+    payload = _payload(CANDIDATE_A, DEMO_VACANCY_A1_ID)
+    response = await client.post(PREDICTION_PATH, json=payload, headers=callers.org_a)
     run.check(title, "HTTP 200", response.status_code == 200, response.status_code)
     if response.status_code != 200:
         run.section(title, _json_block(response.json()))
@@ -421,7 +475,7 @@ async def scenario_completed(run: DemoRun, client: httpx.AsyncClient) -> Model2P
         title,
         "evidence: schema_version, vacancy_id, model_version",
         result.evidence.get("schema_version") == "prediction-evidence-v1"
-        and result.evidence.get("vacancy_id") == str(DEMO_VACANCY_1_ID)
+        and result.evidence.get("vacancy_id") == str(DEMO_VACANCY_A1_ID)
         and result.evidence.get("model_version") == "weighted-neighbors-v1",
         {k: result.evidence.get(k) for k in ("schema_version", "vacancy_id", "model_version")},
     )
@@ -432,7 +486,7 @@ async def scenario_completed(run: DemoRun, client: httpx.AsyncClient) -> Model2P
     )
     run.section(
         title,
-        "Запит:",
+        "Запит (токен організації A, роль hr_manager):",
         _json_block(_short_request(payload)),
         "Відповідь API:",
         _json_block(response.json()),
@@ -440,12 +494,16 @@ async def scenario_completed(run: DemoRun, client: httpx.AsyncClient) -> Model2P
     return result
 
 
-async def scenario_insufficient(run: DemoRun, client: httpx.AsyncClient) -> Model2PredictionResponse | None:
+async def scenario_insufficient(
+    run: DemoRun,
+    client: httpx.AsyncClient,
+    callers: Callers,
+) -> Model2PredictionResponse | None:
     title = "2. Замало даних → insufficient_data"
     print(f"\n{title}")
     expected = reference_prediction(CANDIDATE_B)
-    payload = _payload(DEMO_TENANT_B_ID, CANDIDATE_B, DEMO_VACANCY_1_ID)
-    response = await client.post(PREDICTION_PATH, json=payload)
+    payload = _payload(CANDIDATE_B, DEMO_VACANCY_B1_ID)
+    response = await client.post(PREDICTION_PATH, json=payload, headers=callers.org_b)
     run.check(title, "HTTP 200", response.status_code == 200, response.status_code)
     if response.status_code != 200:
         run.section(title, _json_block(response.json()))
@@ -475,7 +533,7 @@ async def scenario_insufficient(run: DemoRun, client: httpx.AsyncClient) -> Mode
     )
     run.section(
         title,
-        "Запит:",
+        "Запит (токен організації B, роль hr_manager):",
         _json_block(_short_request(payload)),
         "Відповідь API:",
         _json_block(response.json()),
@@ -483,10 +541,34 @@ async def scenario_insufficient(run: DemoRun, client: httpx.AsyncClient) -> Mode
     return result
 
 
+def _with_broken_signature(headers: dict[str, str]) -> dict[str, str]:
+    """The same token with the first character of its signature changed."""
+    token, signature = headers["Authorization"].rsplit(".", 1)
+    changed = ("B" if signature[0] == "A" else "A") + signature[1:]
+    return {"Authorization": f"{token}.{changed}"}
+
+
+def _error_of(response: httpx.Response) -> dict[str, Any]:
+    body = response.json()
+    return body.get("error", {}) if isinstance(body, dict) else {}
+
+
+def _same_error(left: httpx.Response, right: httpx.Response) -> bool:
+    """Two error answers differ only in the request id."""
+
+    def comparable(response: httpx.Response) -> tuple[int, dict[str, Any]]:
+        error = dict(_error_of(response))
+        error.pop("request_id", None)
+        return response.status_code, error
+
+    return comparable(left) == comparable(right)
+
+
 async def scenario_isolation(
     run: DemoRun,
     client: httpx.AsyncClient,
     session: AsyncSession,
+    callers: Callers,
     completed: Model2PredictionResponse | None,
 ) -> None:
     title = "3. Ізоляція організацій"
@@ -517,52 +599,82 @@ async def scenario_isolation(
         )
 
     before = await _prediction_count(session, CANDIDATE_A.employee_id)
-    payload = _payload(DEMO_TENANT_B_ID, CANDIDATE_A, DEMO_VACANCY_1_ID)
-    response = await client.post(PREDICTION_PATH, json=payload)
-    body = response.json()
+    payload = _payload(CANDIDATE_A, DEMO_VACANCY_B1_ID)
+    response = await client.post(PREDICTION_PATH, json=payload, headers=callers.org_b)
+    unknown = await client.post(
+        PREDICTION_PATH,
+        json={**payload, "employee_id": str(uuid.uuid4())},
+        headers=callers.org_b,
+    )
     run.check(
         title,
-        "POST з tenant_id організації B і кандидатом A → 422 VALIDATION_ERROR",
-        response.status_code == 422 and body.get("error", {}).get("code") == "VALIDATION_ERROR",
-        f"{response.status_code} {body.get('error', {}).get('message')}",
+        "POST з токеном організації B і кандидатом A → 404 NOT_FOUND",
+        response.status_code == 404 and _error_of(response).get("code") == "NOT_FOUND",
+        f"{response.status_code} {_error_of(response).get('message')}",
+    )
+    run.check(
+        title,
+        "Відповідь та сама, що й для кандидата, якого не існує (наявність запису не розкрито)",
+        _same_error(response, unknown),
+        unknown.status_code,
+    )
+    foreign_vacancy = await client.post(
+        PREDICTION_PATH,
+        json=_payload(CANDIDATE_A, DEMO_VACANCY_B1_ID),
+        headers=callers.org_a,
+    )
+    run.check(
+        title,
+        "POST з токеном організації A і вакансією організації B → 404 NOT_FOUND",
+        foreign_vacancy.status_code == 404 and _error_of(foreign_vacancy).get("code") == "NOT_FOUND",
+        f"{foreign_vacancy.status_code} {_error_of(foreign_vacancy).get('message')}",
+    )
+    tenant_in_body = await client.post(
+        PREDICTION_PATH,
+        json={**_payload(CANDIDATE_A, DEMO_VACANCY_A1_ID), "tenant_id": str(DEMO_TENANT_A_ID)},
+        headers=callers.org_a,
+    )
+    run.check(
+        title,
+        "tenant_id у тілі запиту не приймається → 422 VALIDATION_ERROR",
+        tenant_in_body.status_code == 422 and _error_of(tenant_in_body).get("code") == "VALIDATION_ERROR",
+        tenant_in_body.status_code,
     )
     after = await _prediction_count(session, CANDIDATE_A.employee_id)
-    run.check(title, "Відхилений запит нічого не зберіг", after == before, f"{before} → {after}")
+    run.check(title, "Відхилені запити нічого не зберегли", after == before, f"{before} → {after}")
     run.section(
         title,
-        "Запит з чужим tenant_id:",
+        "Запит з токеном організації B про кандидата організації A:",
         _json_block(_short_request(payload)),
         "Відповідь API:",
-        _json_block(body),
+        _json_block(response.json()),
     )
 
     if completed is not None:
         url = f"/api/v1/predictions/{completed.prediction_id}"
-        foreign = await client.get(url, params={"tenant_id": str(DEMO_TENANT_B_ID)})
-        foreign_body = foreign.json()
+        foreign = await client.get(url, headers=callers.org_b)
         run.check(
             title,
-            "GET прогнозу A з tenant_id організації B → 404 NOT_FOUND",
-            foreign.status_code == 404 and foreign_body.get("error", {}).get("code") == "NOT_FOUND",
+            "GET прогнозу A з токеном організації B → 404 NOT_FOUND",
+            foreign.status_code == 404 and _error_of(foreign).get("code") == "NOT_FOUND",
             foreign.status_code,
         )
-        own = await client.get(url, params={"tenant_id": str(DEMO_TENANT_A_ID)})
-        own_result = Model2PredictionResponse.model_validate(own.json()) if own.status_code == 200 else None
+        own = await client.get(url, headers=callers.org_a)
         run.check(
             title,
-            "GET того ж прогнозу з tenant_id організації A → 200, ті самі метрики",
-            own_result is not None
-            and (own_result.predicted_tenure, own_result.risk_score, own_result.likely_reason, own_result.confidence)
-            == (completed.predicted_tenure, completed.risk_score, completed.likely_reason, completed.confidence),
+            "GET того ж прогнозу з токеном організації A → 200, відповідь та сама, що у POST",
+            own.status_code == 200
+            and Model2PredictionResponse.model_validate(own.json()) == completed,
             own.status_code,
         )
-        run.section(title, f"GET {url}?tenant_id=<B>:", _json_block(foreign_body))
+        run.section(title, f"GET {url} з токеном організації B:", _json_block(foreign.json()))
 
 
 async def scenario_history(
     run: DemoRun,
     client: httpx.AsyncClient,
     session: AsyncSession,
+    callers: Callers,
     completed: Model2PredictionResponse | None,
     insufficient: Model2PredictionResponse | None,
 ) -> None:
@@ -575,8 +687,8 @@ async def scenario_history(
 
     first_before = await _stored_prediction(session, completed.prediction_id)
     count_before = await _prediction_count(session, CANDIDATE_A.employee_id)
-    payload = _payload(DEMO_TENANT_A_ID, CANDIDATE_A, DEMO_VACANCY_2_ID)
-    response = await client.post(PREDICTION_PATH, json=payload)
+    payload = _payload(CANDIDATE_A, DEMO_VACANCY_A2_ID)
+    response = await client.post(PREDICTION_PATH, json=payload, headers=callers.org_a)
     run.check(title, "Повторний POST (інша вакансія) → HTTP 200", response.status_code == 200, response.status_code)
     if response.status_code != 200:
         return
@@ -596,6 +708,12 @@ async def scenario_history(
     )
 
     stored = await _stored_prediction(session, second.prediction_id)
+    run.check(
+        title,
+        "Кожен прогноз зберігає свою вакансію (predictions.vacancy_id)",
+        first_after["vacancy_id"] == DEMO_VACANCY_A1_ID and stored["vacancy_id"] == DEMO_VACANCY_A2_ID,
+        f"{first_after['vacancy_id']}, {stored['vacancy_id']}",
+    )
     expected_matches = [(employee_id, round(similarity, 4)) for employee_id, similarity in expected["neighbors"]]
     actual_matches = [(employee_id, float(similarity)) for employee_id, similarity, _ in stored["matches"]]
     run.check(
@@ -679,13 +797,18 @@ async def scenario_history(
     )
 
 
-async def scenario_validation(run: DemoRun, client: httpx.AsyncClient, session: AsyncSession) -> None:
+async def scenario_validation(
+    run: DemoRun,
+    client: httpx.AsyncClient,
+    session: AsyncSession,
+    callers: Callers,
+) -> None:
     title = "5. Помилка валідації"
     print(f"\n{title}")
     before = await _prediction_count(session, CANDIDATE_A.employee_id)
-    payload = _payload(DEMO_TENANT_A_ID, CANDIDATE_A, DEMO_VACANCY_1_ID)
+    payload = _payload(CANDIDATE_A, DEMO_VACANCY_A1_ID)
     payload["candidate_embedding"] = [1.0, 0.0]
-    response = await client.post(PREDICTION_PATH, json=payload)
+    response = await client.post(PREDICTION_PATH, json=payload, headers=callers.org_a)
     body = response.json()
     valid_envelope = False
     try:
@@ -705,6 +828,61 @@ async def scenario_validation(run: DemoRun, client: httpx.AsyncClient, session: 
     after = await _prediction_count(session, CANDIDATE_A.employee_id)
     run.check(title, "Нічого не збережено", after == before, f"{before} → {after}")
     run.section(title, "Відповідь API:", _json_block(body))
+
+
+async def scenario_access(
+    run: DemoRun,
+    client: httpx.AsyncClient,
+    session: AsyncSession,
+    callers: Callers,
+    completed: Model2PredictionResponse | None,
+) -> None:
+    title = "6. Доступ: токен і роль"
+    print(f"\n{title}")
+    before = await _prediction_count(session, CANDIDATE_A.employee_id)
+    payload = _payload(CANDIDATE_A, DEMO_VACANCY_A1_ID)
+
+    anonymous = await client.post(PREDICTION_PATH, json=payload)
+    run.check(
+        title,
+        "POST без токена → 401 UNAUTHORIZED",
+        anonymous.status_code == 401 and _error_of(anonymous).get("code") == "UNAUTHORIZED",
+        anonymous.status_code,
+    )
+    forged = await client.post(PREDICTION_PATH, json=payload, headers=_with_broken_signature(callers.org_a))
+    run.check(
+        title,
+        "POST з токеном, у якого зіпсовано підпис → 401 UNAUTHORIZED",
+        forged.status_code == 401 and _error_of(forged).get("code") == "UNAUTHORIZED",
+        forged.status_code,
+    )
+    viewer = await client.post(PREDICTION_PATH, json=payload, headers=callers.org_a_viewer)
+    run.check(
+        title,
+        "POST з роллю viewer (лише читання) → 403 FORBIDDEN",
+        viewer.status_code == 403 and _error_of(viewer).get("code") == "FORBIDDEN",
+        viewer.status_code,
+    )
+    after = await _prediction_count(session, CANDIDATE_A.employee_id)
+    run.check(title, "Відхилені запити нічого не зберегли", after == before, f"{before} → {after}")
+
+    if completed is not None:
+        url = f"/api/v1/predictions/{completed.prediction_id}"
+        anonymous_read = await client.get(url)
+        run.check(
+            title,
+            "GET прогнозу без токена → 401 UNAUTHORIZED",
+            anonymous_read.status_code == 401,
+            anonymous_read.status_code,
+        )
+        viewer_read = await client.get(url, headers=callers.org_a_viewer)
+        run.check(
+            title,
+            "GET прогнозу з роллю viewer своєї організації → 200",
+            viewer_read.status_code == 200,
+            viewer_read.status_code,
+        )
+    run.section(title, "Відповідь API без токена:", _json_block(anonymous.json()))
 
 
 # --------------------------------------------------------------------------
@@ -790,11 +968,13 @@ async def main_async(args: argparse.Namespace) -> int:
                 return 1
             await seed(session)
             print(f"\nDemo dataset ready: {len(PROFILES)} profiles in 2 organisations.")
-            completed = await scenario_completed(run, client)
-            insufficient = await scenario_insufficient(run, client)
-            await scenario_isolation(run, client, session, completed)
-            await scenario_history(run, client, session, completed, insufficient)
-            await scenario_validation(run, client, session)
+            callers = Callers.issue(args.jwt_secret)
+            completed = await scenario_completed(run, client, callers)
+            insufficient = await scenario_insufficient(run, client, callers)
+            await scenario_isolation(run, client, session, callers, completed)
+            await scenario_history(run, client, session, callers, completed, insufficient)
+            await scenario_validation(run, client, session, callers)
+            await scenario_access(run, client, session, callers, completed)
     finally:
         await engine.dispose()
 
@@ -816,6 +996,16 @@ def main() -> int:
     args = parser.parse_args()
     if not args.database_url:
         parser.error("--database-url or DATABASE_URL is required")
+    # The check names are not ASCII. A redirected Windows console uses a legacy
+    # code page that cannot encode all of them; lose a character, not the run.
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(errors="replace")
+    try:
+        # Read from the environment or backend/.env, never from the command
+        # line, so the key does not end up in the shell history.
+        args.jwt_secret = get_settings().require_auth_jwt_secret()
+    except RuntimeError as exc:
+        parser.error(str(exc))
     return asyncio.run(main_async(args))
 
 

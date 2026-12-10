@@ -26,16 +26,14 @@ EMBEDDING_DIMENSION = 384
 
 
 class Model2PredictionRequest(BaseModel):
+    """Input of Model 2.
+
+    There is no tenant field: the organisation whose history is searched is
+    the tenant of the access token, and a body that names one is rejected.
+    """
+
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    tenant_id: uuid.UUID = Field(
-        ...,
-        description=(
-            "Organisation (tenant) whose historical profiles are searched. "
-            "Profiles, matches and evidence of other tenants are never used "
-            "or returned."
-        ),
-    )
     candidate_embedding: list[float] = Field(
         ...,
         validation_alias=AliasChoices(
@@ -64,9 +62,9 @@ class Model2PredictionRequest(BaseModel):
             "vacancy_reference",
         ),
         description=(
-            "Vacancy for which tenure and risk are evaluated. Echoed as "
-            "evidence.vacancy_id in the POST response; not persisted in the "
-            "prototype."
+            "Vacancy of the caller's tenant for which tenure and risk are "
+            "evaluated. Stored with the prediction and returned as "
+            "evidence.vacancy_id."
         ),
     )
     candidate_profile: dict[str, Any] | None = Field(
@@ -87,7 +85,7 @@ class Model2PredictionRequest(BaseModel):
     employee_id: uuid.UUID | None = Field(
         default=None,
         description=(
-            "Candidate employee of the same tenant; excluded from the "
+            "Candidate employee of the caller's tenant; excluded from the "
             "historical similarity search. Required by "
             "POST /api/v1/predictions/test-model2."
         ),
@@ -167,9 +165,9 @@ class Model2PredictionApiRequest(Model2PredictionRequest):
     employee_id: uuid.UUID = Field(
         ...,
         description=(
-            "Candidate employee of the same tenant; excluded from the "
+            "Candidate employee of the caller's tenant; excluded from the "
             "historical similarity search. An employee of another tenant is "
-            "rejected with 422 VALIDATION_ERROR."
+            "reported as 404 NOT_FOUND, exactly like one that does not exist."
         ),
     )
     resume_id: uuid.UUID = Field(
@@ -182,7 +180,7 @@ class Model2PredictionApiRequest(Model2PredictionRequest):
 
 
 _ELIGIBLE_PROFILE_RULE = (
-    "An eligible historical profile belongs to the requested tenant, is not "
+    "An eligible historical profile belongs to the caller's tenant, is not "
     "the candidate, has a non-zero resume embedding with positive cosine "
     "similarity, a known tenure_months >= 0 and a latest non-empty exit "
     "feedback reason."
@@ -200,7 +198,7 @@ EVIDENCE_NEIGHBOR_JSON_SCHEMA: dict[str, Any] = {
         "employee_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Historical employee of the requested tenant.",
+            "description": "Historical employee of the caller's tenant.",
         },
         "similarity": {
             "type": "number",
@@ -264,13 +262,16 @@ EVIDENCE_JSON_SCHEMA: dict[str, Any] = {
         "vacancy_id": {
             "type": "string",
             "format": "uuid",
-            "description": "Echo of the request vacancy_id. POST response only; not persisted.",
+            "description": (
+                "Vacancy the prediction was made for. Absent only for "
+                "predictions created before vacancies were stored."
+            ),
         },
         "model_version": {
             "type": ["string", "null"],
             "description": (
                 f"Predictor version, currently {PREDICTOR_MODEL_VERSION}; "
-                "null for insufficient_data. POST response only."
+                "null for insufficient_data."
             ),
         },
     },

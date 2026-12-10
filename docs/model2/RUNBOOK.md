@@ -7,14 +7,14 @@ bash. Усі шляхи відносні до кореня репозиторі�
 | Крок | Що отримаємо | Очікуваний результат |
 |---|---|---|
 | 1 | PostgreSQL 16 + pgvector і FastAPI у Docker | `/health` → `healthy`, `connected` |
-| 2 | Міграції | `alembic_version` = `d7b3f9a2c641` |
+| 2 | Міграції | `alembic_version` = `f3c7e9a1d524` |
 | 3 | Датасети HR | 3 файли з перевіреним SHA-256 |
 | 4 | Наповнення БД історичними профілями | JSON-підсумок імпорту, повтор → `already_imported` |
 | 5 | Python-середовище для тестів, демо і benchmark | `pip install` без помилок |
 | 6 | Лінтер і автотести | `All checks passed!`; усі тести `passed`, 0 skipped |
 | 7 | Вимірювання векторного пошуку на 10 000+ записах | Звіт зі `PASS`, p95 і recall@10 |
-| 8 | Демонстрація | `33/33 checks passed — PASS` |
-| 9 | Ручний виклик endpoint | `completed` / `insufficient_data` |
+| 8 | Демонстрація | `43/43 checks passed — PASS` |
+| 9 | Ручний виклик endpoint з токеном доступу | `completed` / `insufficient_data` |
 | 10 | Знімок OpenAPI | `docs/model2/openapi.json is up to date` |
 
 У командах нижче пароль PostgreSQL — `postgres`. Якщо у `.env` він інший,
@@ -34,12 +34,24 @@ cd infra/docker
 Copy-Item .env.example .env        # bash: cp .env.example .env
 ```
 
-У `infra/docker/.env` задайте пароль і той самий пароль у `DATABASE_URL`:
+У `infra/docker/.env` задайте пароль, той самий пароль у `DATABASE_URL` і ключ
+підпису токенів доступу:
 
 ```text
 POSTGRES_PASSWORD=postgres
 DATABASE_URL=postgresql+asyncpg://postgres:postgres@db:5432/app_db
+AUTH_JWT_SECRET=<ваш ключ, щонайменше 32 символи>
 ```
+
+Ключ згенеруйте самі і нікому не передавайте: хто знає ключ, може видати токен
+будь-якої організації.
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Без `AUTH_JWT_SECRET` контейнер `web` не стартує: у `docker compose logs web`
+буде `AUTH_JWT_SECRET is not set`.
 
 ```powershell
 docker compose up --build -d db web
@@ -62,7 +74,7 @@ docker compose exec db psql -U postgres -d app_db -c "SELECT extversion FROM pg_
 docker compose exec web alembic -c backend/alembic.ini upgrade head
 ```
 
-Очікувано: `d7b3f9a2c641` (єдиний head), pgvector `0.8.x` або новіший.
+Очікувано: `f3c7e9a1d524` (єдиний head), pgvector `0.8.x` або новіший.
 
 ## 3. Підготовка датасетів
 
@@ -115,10 +127,16 @@ python -m venv .venv
 python -m pip install -r requirements-dev.txt
 $env:DATABASE_URL = "postgresql+asyncpg://postgres:postgres@localhost:5432/app_db"
 $env:TEST_DATABASE_URL = "postgresql+asyncpg://postgres:postgres@localhost:5432/app_db"
+$env:AUTH_JWT_SECRET = "<той самий ключ, що в infra/docker/.env>"
 ```
 
-У bash замість `$env:` використовуйте `export DATABASE_URL=...` і
-`export TEST_DATABASE_URL=...`. Далі всі команди виконуються з `backend/`.
+У bash замість `$env:` використовуйте `export DATABASE_URL=...`,
+`export TEST_DATABASE_URL=...` і `export AUTH_JWT_SECRET=...`. Далі всі команди
+виконуються з `backend/`.
+
+`AUTH_JWT_SECRET` потрібен демо (крок 8) і видачі токенів (крок 9): вони
+підписують токени тим самим ключем, яким їх перевіряє API. Автотестам він не
+потрібен: вони мають власний тестовий ключ.
 
 ## 6. Лінтер і автотести
 
@@ -194,50 +212,67 @@ python -m scripts.demo_model2 --report ../docs/model2/demo_run.md
 1. перевіряє `/health` і OpenAPI;
 2. ідемпотентно створює дві організації з підготовленими профілями та
    стабільними UUID `de000000-0000-4000-8000-…`;
-3. проходить 5 сценаріїв: `completed`, `insufficient_data`, ізоляція
-   організацій, історія прогнозів зі збігами, помилка валідації;
+3. проходить 6 сценаріїв: `completed`, `insufficient_data`, ізоляція
+   організацій, історія прогнозів зі збігами, помилка валідації, доступ
+   (без токена — `401`, роль лише для читання — `403`);
 4. звіряє метрики з незалежним розрахунком за формулами з
    [`CONTRACT.md`](CONTRACT.md);
 5. пише Markdown-звіт з усіма запитами, відповідями та таблицею історії.
 
-Очікувано: `Result: 33/33 checks passed — PASS`, код виходу `0`. Будь-яка
+Очікувано: `Result: 43/43 checks passed — PASS`, код виходу `0`. Будь-яка
 `FAIL` дає код `1`. Повторний запуск безпечний: демо-дані оновлюються на
 місці, а історія прогнозів лише зростає.
 
 Якщо API працює на іншому хості чи порту, додайте `--api-url http://host:port`.
 
-## 9. Ручний виклик endpoint
+## 9. Ручний виклик endpoint з токеном доступу
 
-Найпростіше відкрити <http://localhost:8000/docs> → `POST
-/api/v1/predictions/test-model2` → **Try it out**, обрати приклад `completed`
-або `insufficient_data` і натиснути **Execute**. Приклади використовують
-демо-дані, тож крок 8 має бути виконаний хоча б раз.
+Кожен запит до `/api/v1/*` потребує токена. Організація береться з токена,
+тому в запиті її немає. Токен розробки видає команда (з `backend/`, діє 60
+хвилин):
+
+```powershell
+python -m scripts.dev_token --tenant-id de000000-0000-4000-8000-00000000a000
+```
+
+Параметри: `--role` (`admin`, `hr_manager` — типово, `analyst`, `viewer`),
+`--ttl-minutes`, `--subject`.
+
+Найпростіше відкрити <http://localhost:8000/docs>, натиснути **Authorize** і
+вставити токен, а потім `POST /api/v1/predictions/test-model2` → **Try it
+out**, обрати приклад `completed` і натиснути **Execute**. Приклади
+використовують демо-дані, тож крок 8 має бути виконаний хоча б раз. Приклад
+`insufficient_data` потребує токена організації B
+(`--tenant-id de000000-0000-4000-8000-00000000b000`).
 
 PowerShell:
 
 ```powershell
+$token = python -m scripts.dev_token --tenant-id de000000-0000-4000-8000-00000000a000
+$headers = @{ Authorization = "Bearer $token" }
 $body = @{
-  tenant_id           = "de000000-0000-4000-8000-00000000a000"
   employee_id         = "de000000-0000-4000-8000-00000000a100"
   resume_id           = "de000000-0000-4000-8000-00000000a200"
   vacancy_id          = "de000000-0000-4000-8000-00000000c001"
   candidate_embedding = @(1.0) + @(0.0) * 383
 } | ConvertTo-Json -Compress
-$result = Invoke-RestMethod -Method Post -Uri http://localhost:8000/api/v1/predictions/test-model2 -ContentType "application/json" -Body $body
+$result = Invoke-RestMethod -Method Post -Uri http://localhost:8000/api/v1/predictions/test-model2 -Headers $headers -ContentType "application/json" -Body $body
 $result | ConvertTo-Json -Depth 6
-Invoke-RestMethod "http://localhost:8000/api/v1/predictions/$($result.prediction_id)?tenant_id=de000000-0000-4000-8000-00000000a000" | ConvertTo-Json -Depth 6
+Invoke-RestMethod "http://localhost:8000/api/v1/predictions/$($result.prediction_id)" -Headers $headers | ConvertTo-Json -Depth 6
 ```
 
 bash:
 
 ```bash
-python -c 'import json; print(json.dumps({"tenant_id": "de000000-0000-4000-8000-00000000a000", "employee_id": "de000000-0000-4000-8000-00000000a100", "resume_id": "de000000-0000-4000-8000-00000000a200", "vacancy_id": "de000000-0000-4000-8000-00000000c001", "candidate_embedding": [1.0] + [0.0] * 383}))' > request.json
-curl -s -X POST http://localhost:8000/api/v1/predictions/test-model2 -H "Content-Type: application/json" -d @request.json
+TOKEN=$(python -m scripts.dev_token --tenant-id de000000-0000-4000-8000-00000000a000)
+python -c 'import json; print(json.dumps({"employee_id": "de000000-0000-4000-8000-00000000a100", "resume_id": "de000000-0000-4000-8000-00000000a200", "vacancy_id": "de000000-0000-4000-8000-00000000c001", "candidate_embedding": [1.0] + [0.0] * 383}))' > request.json
+curl -s -X POST http://localhost:8000/api/v1/predictions/test-model2 -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d @request.json
 ```
 
-Для `insufficient_data` замініть суфікси `a000`, `a100`, `a200` на `b000`,
-`b100`, `b200` (організація B). Історію прогнозів кандидата показує запит до
-view `prediction_results` (з `infra/docker`):
+Для `insufficient_data` видайте токен організації B (`…b000`) і замініть
+суфікси `a100`, `a200`, `c001` на `b100`, `b200`, `c101`. Без токена відповідь
+— `401`, з токеном іншої організації — `404`. Історію прогнозів кандидата
+показує запит до view `prediction_results` (з `infra/docker`):
 
 ```powershell
 docker compose exec db psql -U postgres -d app_db -c "SELECT prediction_id, created_at, predicted_tenure, risk_score, likely_reason, matched_employee_id, similarity FROM prediction_results WHERE candidate_employee_id = 'de000000-0000-4000-8000-00000000a100' ORDER BY created_at DESC, similarity DESC LIMIT 12;"

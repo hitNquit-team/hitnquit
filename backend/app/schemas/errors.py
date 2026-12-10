@@ -8,6 +8,8 @@ from pydantic import BaseModel, Field
 
 ErrorCode = Literal[
     "VALIDATION_ERROR",
+    "UNAUTHORIZED",
+    "FORBIDDEN",
     "NOT_FOUND",
     "METHOD_NOT_ALLOWED",
     "PERSISTENCE_ERROR",
@@ -21,9 +23,12 @@ class ApiError(BaseModel):
     code: ErrorCode = Field(
         description=(
             "Stable machine-readable error code. "
-            "VALIDATION_ERROR (422): invalid request, or employee/resume outside "
-            "the tenant. NOT_FOUND (404): no such route, or no such resource "
-            "for the tenant. METHOD_NOT_ALLOWED (405). PERSISTENCE_ERROR (503): "
+            "VALIDATION_ERROR (422): invalid request. UNAUTHORIZED (401): the "
+            "access token is missing, invalid or expired. FORBIDDEN (403): the "
+            "role in the token does not allow the operation. NOT_FOUND (404): "
+            "no such route, or no such resource for the caller's tenant; a "
+            "resource of another tenant is reported the same way. "
+            "METHOD_NOT_ALLOWED (405). PERSISTENCE_ERROR (503): "
             "prediction and matches were not saved; nothing was written. "
             "SERVICE_UNAVAILABLE (503): a dependency such as the database is "
             "down. INTERNAL_ERROR (500): unexpected failure; details are only "
