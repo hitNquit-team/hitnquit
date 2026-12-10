@@ -16,6 +16,8 @@ class ParsedResume:
 
     profile: ParsedProfileV1
     # The resume text after masking. Soft-skill evidence quotes are substrings of it.
+    # Masking is best effort: on unseen resumes names still got through
+    # (docs/EPIC2_RESULTS.md). Do not store, log or send this text anywhere.
     sanitized_text: str
 
 
