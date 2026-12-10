@@ -5,3 +5,5 @@ pytest-asyncio>=0.23.0
 httpx>=0.27.0
 # Minor releases of the linter can add checks; move to a new one deliberately.
 ruff~=0.17.0
+# Regenerates the golden PDF resumes (tests/golden).
+reportlab>=4.0.0

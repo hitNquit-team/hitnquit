@@ -1,0 +1,692 @@
+%PDF-1.4
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 9 0 R /MediaBox [ 0 0 612 792 ] /Parent 8 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/Contents 10 0 R /MediaBox [ 0 0 612 792 ] /Parent 8 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+6 0 obj
+<<
+/PageMode /UseNone /Pages 8 0 R /Type /Catalog
+>>
+endobj
+7 0 obj
+<<
+/Author (Tobias Renkvist) /CreationDate (D:20000101000000+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (\(unspecified\)) /Title (Resume - Tobias Renkvist) /Trapped /False
+>>
+endobj
+8 0 obj
+<<
+/Count 2 /Kids [ 4 0 R 5 0 R ] /Type /Pages
+>>
+endobj
+9 0 obj
+<<
+/Length 10208
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+BT /F1 8 Tf 9.6 TL ET
+.35 .35 .35 rg
+BT 1 0 0 1 197.008 39.68504 Tm (Tobias Renkvist \267 tobias.renkvist@example.com \267 Page 1 of 2) Tj T* ET
+Q
+q
+1 0 0 1 48.18898 721.811 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 4 Tm /F2 18 Tf 22 TL 188.79 0 Td (Tobias Renkvist) Tj T* -188.79 0 Td ET
+Q
+Q
+q
+1 0 0 1 48.18898 705.811 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 11 Tf 14 TL 195.4465 0 Td (Senior Backend Engineer) Tj T* -195.4465 0 Td ET
+Q
+Q
+q
+1 0 0 1 48.18898 691.811 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9 Tf 12 TL 25.10252 0 Td (tobias.renkvist@example.com | +1 \(512\) 555-0142 | Austin, TX | linkedin.com/in/tobias-renkvist | github.com/trenkvist) Tj T* -25.10252 0 Td ET
+Q
+Q
+q
+1 0 0 1 48.18898 685.811 cm
+Q
+q
+1 0 0 1 48.18898 667.811 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F2 10.5 Tf 13 TL (SUMMARY) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 665.211 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 515.622 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 624.711 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 28 Tm /F1 9.5 Tf 12.5 TL (Backend engineer with twelve years of experience building Python and Go services for logistics and ticketing platforms.) Tj T* (Comfortable owning a service from design review to on-call, and happiest when a slow system gets measurably faster.) Tj T* (Looking for a staff-level role on a platform or infrastructure team.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 620.711 cm
+Q
+q
+1 0 0 1 48.18898 602.711 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F2 10.5 Tf 13 TL (TECHNICAL SKILLS) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 600.111 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 515.622 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 584.611 cm
+q
+BT 1 0 0 1 0 3 Tm 12.5 TL /F2 9.5 Tf 0 0 0 rg (Languages:) Tj /F1 9.5 Tf ( Python, Go, JS, SQL) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 572.111 cm
+q
+BT 1 0 0 1 0 3 Tm 12.5 TL /F2 9.5 Tf 0 0 0 rg (Frameworks:) Tj /F1 9.5 Tf ( FastAPI, Django, React) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 559.611 cm
+q
+BT 1 0 0 1 0 3 Tm 12.5 TL /F2 9.5 Tf 0 0 0 rg (Data:) Tj /F1 9.5 Tf ( Postgres, Redis, Kafka) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 547.111 cm
+q
+BT 1 0 0 1 0 3 Tm 12.5 TL /F2 9.5 Tf 0 0 0 rg (Infrastructure:) Tj /F1 9.5 Tf ( Docker, K8s, AWS, Terraform) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 534.611 cm
+q
+BT 1 0 0 1 0 3 Tm 12.5 TL /F2 9.5 Tf 0 0 0 rg (Tools:) Tj /F1 9.5 Tf ( Git, GitHub Actions, Jenkins, Grafana) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 530.611 cm
+Q
+q
+1 0 0 1 48.18898 512.611 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F2 10.5 Tf 13 TL (PROFESSIONAL EXPERIENCE) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 510.011 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 515.622 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 494.511 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 0 cm
+q
+BT 1 0 0 1 0 3 Tm 12.5 TL /F2 9.5 Tf 0 0 0 rg (Senior Backend Engineer) Tj /F1 9.5 Tf (, Kestrel Freight Systems \227 Austin, TX) Tj T* ET
+Q
+Q
+q
+1 0 0 1 431.77 0 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 2 0 Td (Apr 2022 \226 Present) Tj T* -2 0 Td ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 48.18898 469.511 cm
+q
+BT 1 0 0 1 1 15.5 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 15.5 Tm /F1 9.5 Tf 12.5 TL (Lead a team of five building the shipment-tracking platform: Python services on Kubernetes processing 4M events a day) Tj T* (through Kafka.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 444.511 cm
+q
+BT 1 0 0 1 1 15.5 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 15.5 Tm /F1 9.5 Tf 12.5 TL (Cut p95 latency of the pricing API from 480 ms to 120 ms by redesigning PostgreSQL indexes and adding a Redis) Tj T* (cache.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 419.511 cm
+q
+BT 1 0 0 1 1 15.5 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 15.5 Tm /F1 9.5 Tf 12.5 TL (Designed the event schema and the replay tooling that let support staff answer where-is-my-shipment questions without) Tj T* (calling an engineer.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 407.011 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Moved deployments from Jenkins to GitHub Actions; a release now takes 12 minutes instead of an hour.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 382.011 cm
+q
+BT 1 0 0 1 1 15.5 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 15.5 Tm /F1 9.5 Tf 12.5 TL (Wrote the service template the other teams start from: Docker image, health checks, structured logging and dashboards) Tj T* (in Grafana.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 369.511 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Mentor three engineers and run the backend hiring loop.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 365.511 cm
+Q
+q
+1 0 0 1 48.18898 353.011 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 0 cm
+q
+BT 1 0 0 1 0 3 Tm 12.5 TL /F2 9.5 Tf 0 0 0 rg (Backend Engineer) Tj /F1 9.5 Tf (, Lumen Harbor Labs \227 Remote) Tj T* ET
+Q
+Q
+q
+1 0 0 1 422.7925 0 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 2 0 Td (Feb 2019 \226 Mar 2022) Tj T* -2 0 Td ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 48.18898 340.511 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Built REST APIs in FastAPI for a carrier marketplace used by 300 freight brokers.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 328.011 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Replaced the nightly batch exports to brokers with webhooks, which ended a whole class of late-data complaints.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 315.511 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Wrote the company's first Go service, a rate limiter in front of partner integrations that speaks gRPC.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 303.011 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Wrote the pytest suite of the billing module and brought its coverage from 40% to 85%.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 290.511 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Provisioned staging environments on AWS with Terraform.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 278.011 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Paired with the analysts on the first dynamic-pricing experiments.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 253.011 cm
+q
+BT 1 0 0 1 1 15.5 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 15.5 Tm /F1 9.5 Tf 12.5 TL (On call one week in five; wrote the runbooks for the payment and quoting services and led the post-incident reviews for) Tj T* (both.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 249.011 cm
+Q
+q
+1 0 0 1 48.18898 236.511 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 0 cm
+q
+BT 1 0 0 1 0 3 Tm 12.5 TL /F2 9.5 Tf 0 0 0 rg (Software Engineer) Tj /F1 9.5 Tf (, Pinecrest Ticketing \227 Denver, CO) Tj T* ET
+Q
+Q
+q
+1 0 0 1 428.597 0 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 2 0 Td (Jul 2016 \226 Oct 2018) Tj T* -2 0 Td ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 48.18898 224.011 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Developed the seat-reservation engine in Django, handling on-sale peaks of 20,000 concurrent buyers.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 211.511 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Added full-text event search on Elasticsearch.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 199.011 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Migrated reporting queries from MySQL to Postgres.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 186.511 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Built the box-office dashboard in React together with one front-end developer.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 174.011 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Cut the monthly hosting bill by a third by right-sizing the database and the worker pool.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 161.511 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Set up nightly load tests that replayed the previous on-sale against the staging system.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 157.511 cm
+Q
+q
+1 0 0 1 48.18898 145.011 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 0 cm
+q
+BT 1 0 0 1 0 3 Tm 12.5 TL /F2 9.5 Tf 0 0 0 rg (Junior Web Developer) Tj /F1 9.5 Tf (, Bluefinch Studio \227 Denver, CO) Tj T* ET
+Q
+Q
+q
+1 0 0 1 423.3055 0 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 2 0 Td (Sep 2014 \226 Jun 2016) Tj T* -2 0 Td ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 48.18898 132.511 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Built client websites with PHP, JavaScript and jQuery.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 120.011 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Maintained a shared Linux hosting server for forty small-business customers.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 107.511 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Answered support tickets from customers and trained two of them to edit their own pages.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 95.01102 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Wrote a small invoicing tool that the studio still uses.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 91.01102 cm
+Q
+q
+1 0 0 1 48.18898 78.51102 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 0 cm
+q
+BT 1 0 0 1 0 3 Tm 12.5 TL /F2 9.5 Tf 0 0 0 rg (Software Engineering Intern) Tj /F1 9.5 Tf (, Arkadia Mapping \227 Boulder, CO) Tj T* ET
+Q
+Q
+q
+1 0 0 1 423.3055 0 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 2 0 Td (Jun 2013 \226 Aug 2013) Tj T* -2 0 Td ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 48.18898 66.01102 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Wrote Python scripts that checked map tiles for missing street names before each release.) Tj T* ET
+Q
+Q
+ 
+endstream
+endobj
+10 0 obj
+<<
+/Length 2972
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+BT /F1 8 Tf 9.6 TL ET
+.35 .35 .35 rg
+BT 1 0 0 1 197.008 39.68504 Tm (Tobias Renkvist \267 tobias.renkvist@example.com \267 Page 2 of 2) Tj T* ET
+Q
+q
+1 0 0 1 48.18898 731.311 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Fixed bugs in the command-line tools of the tile server and documented how to run them.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 727.311 cm
+Q
+q
+1 0 0 1 48.18898 709.311 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F2 10.5 Tf 13 TL (PROJECTS AND TALKS) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 706.711 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 515.622 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 691.211 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Maintainer of an open-source Python client for carrier tracking feeds, used by about forty companies.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 678.711 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Talk "Zero-downtime Postgres migrations" at the Lone Star Backend Meetup, 2023.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 666.211 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Volunteer instructor at a weekend coding club for teenagers, teaching Git and the basics of SQL.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 662.211 cm
+Q
+q
+1 0 0 1 48.18898 644.211 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F2 10.5 Tf 13 TL (EDUCATION) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 641.611 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 515.622 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 626.111 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 0 cm
+q
+BT 1 0 0 1 0 3 Tm 12.5 TL /F2 9.5 Tf 0 0 0 rg (BSc Computer Science) Tj /F1 9.5 Tf (, Colorado Mesa Institute of Technology) Tj T* ET
+Q
+Q
+q
+1 0 0 1 460.802 0 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL 2 0 Td (2010 \226 2014) Tj T* -2 0 Td ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 48.18898 622.111 cm
+Q
+q
+1 0 0 1 48.18898 604.111 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F2 10.5 Tf 13 TL (CERTIFICATIONS) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 601.511 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 515.622 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 586.011 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (AWS Certified Solutions Architect \226 Associate \(2021\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 573.511 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F1 9.5 Tf 12.5 TL (Certified Kubernetes Administrator \(2023\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 569.511 cm
+Q
+q
+1 0 0 1 48.18898 551.511 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F2 10.5 Tf 13 TL (INTERESTS) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 548.911 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 515.622 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 533.411 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Trail running, home espresso, restoring a 1978 sailboat.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 529.411 cm
+Q
+ 
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000514 00000 n 
+0000000708 00000 n 
+0000000776 00000 n 
+0000001069 00000 n 
+0000001134 00000 n 
+0000011394 00000 n 
+trailer
+<<
+/ID 
+[<2b3bc5787a1a6ab9a79fa16ac367823f><2b3bc5787a1a6ab9a79fa16ac367823f>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 7 0 R
+/Root 6 0 R
+/Size 11
+>>
+startxref
+14418
+%%EOF

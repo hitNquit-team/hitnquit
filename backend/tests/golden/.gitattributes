@@ -1,0 +1,5 @@
+# The golden documents are test data: git must never touch their bytes.
+resumes/** binary
+# Generated JSON is compared byte for byte with a fresh build.
+labels.json text eol=lf
+manifest.json text eol=lf

@@ -1,0 +1,549 @@
+%PDF-1.4
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 8 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 7 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/PageMode /UseNone /Pages 7 0 R /Type /Catalog
+>>
+endobj
+6 0 obj
+<<
+/Author (\(anonymous\)) /CreationDate (D:20000101000000+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (\(unspecified\)) /Title (\(anonymous\)) /Trapped /False
+>>
+endobj
+7 0 obj
+<<
+/Count 1 /Kids [ 4 0 R ] /Type /Pages
+>>
+endobj
+8 0 obj
+<<
+/Length 7763
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 48.18898 771.7008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 4 Tm /F2 18 Tf 22 TL (Data Engineer) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 640.2008 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 3 114 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Name) Tj T* ET
+Q
+Q
+q
+1 0 0 1 152.6693 114 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Pieter Voskuijlen) Tj T* ET
+Q
+Q
+q
+1 0 0 1 3 95.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Address) Tj T* ET
+Q
+Q
+q
+1 0 0 1 152.6693 95.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Zeeburgerkade 212-B, 1019 HK Amsterdam, Netherlands) Tj T* ET
+Q
+Q
+q
+1 0 0 1 3 77 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Telephone) Tj T* ET
+Q
+Q
+q
+1 0 0 1 152.6693 77 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (+31 20 555 0164) Tj T* ET
+Q
+Q
+q
+1 0 0 1 3 58.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (E-mail) Tj T* ET
+Q
+Q
+q
+1 0 0 1 152.6693 58.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (pieter.voskuijlen@example.org) Tj T* ET
+Q
+Q
+q
+1 0 0 1 3 40 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Date of birth) Tj T* ET
+Q
+Q
+q
+1 0 0 1 152.6693 40 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (07/11/1990) Tj T* ET
+Q
+Q
+q
+1 0 0 1 3 21.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Nationality) Tj T* ET
+Q
+Q
+q
+1 0 0 1 152.6693 21.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Dutch) Tj T* ET
+Q
+Q
+q
+1 0 0 1 3 3 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Sex) Tj T* ET
+Q
+Q
+q
+1 0 0 1 152.6693 3 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Male) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.35 .35 .35 RG
+.5 w
+n 0 129.5 m 498.8976 129.5 l S
+n 0 0 m 498.8976 0 l S
+n 0 0 m 0 129.5 l S
+n 498.8976 0 m 498.8976 129.5 l S
+n 0 111 m 498.8976 111 l S
+n 0 92.5 m 498.8976 92.5 l S
+n 0 74 m 498.8976 74 l S
+n 0 55.5 m 498.8976 55.5 l S
+n 0 37 m 498.8976 37 l S
+n 0 18.5 m 498.8976 18.5 l S
+n 149.6693 0 m 149.6693 129.5 l S
+Q
+Q
+Q
+q
+1 0 0 1 48.18898 632.2008 cm
+Q
+q
+1 0 0 1 48.18898 614.2008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F2 10.5 Tf 13 TL (WORK EXPERIENCE) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 611.6008 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 498.8976 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 347.1008 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 3 246 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (09/2022 \226 Current) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 246 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (Senior Data Engineer) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 233.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Zuidas Payments B.V., Amsterdam) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 221 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (- Build and run the streaming jobs for card transactions with Kafka, Flink and Scala.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 208.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (- Operate the lakehouse on Azure with Databricks and Delta Lake.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 196 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (- On call for the data platform one week in six.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 3 177.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (11/2019 \226 08/2022) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 177.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (Data Engineer) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 165 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Polderlicht Energy, Utrecht) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 152.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (- Wrote batch jobs in PySpark and scheduled them with Airflow.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 140 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (- Modelled smart-meter readings in BigQuery and wrote the tests in dbt.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 127.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (- Packaged the jobs with Docker and deployed them through Jenkins.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 3 109 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (02/2016 \226 10/2019) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 109 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (ETL Developer) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 96.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Waalhaven Logistics, Rotterdam) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 71.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 15.5 Tm /F1 9.5 Tf 12.5 TL (- Developed ETL flows in Informatica from the warehouse-management system into) Tj T* (an Oracle data warehouse.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 59 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (- Wrote and tuned PL/SQL procedures for the nightly load.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 3 40.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (09/2014 \226 01/2016) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 40.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (Trainee Database Administrator) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 28 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (IJmond Regional Hospital, Haarlem) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 15.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (- Monitored backups and applied patches to SQL Server and Oracle instances.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 3 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (- Wrote PowerShell scripts for the nightly checks.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.35 .35 .35 RG
+.5 w
+n 0 261.5 m 498.8976 261.5 l S
+n 0 0 m 498.8976 0 l S
+n 0 0 m 0 261.5 l S
+n 498.8976 0 m 498.8976 261.5 l S
+n 0 193 m 498.8976 193 l S
+n 0 124.5 m 498.8976 124.5 l S
+n 0 56 m 498.8976 56 l S
+n 134.7024 0 m 134.7024 261.5 l S
+Q
+Q
+Q
+q
+1 0 0 1 48.18898 343.1008 cm
+Q
+q
+1 0 0 1 48.18898 325.1008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F2 10.5 Tf 13 TL (EDUCATION AND TRAINING) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 322.5008 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 498.8976 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 288.5008 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 3 15.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (09/2010 \226 07/2014) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 15.5 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (BSc Computer Science) Tj T* ET
+Q
+Q
+q
+1 0 0 1 137.7024 3 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Kennemerland University of Applied Sciences) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.35 .35 .35 RG
+.5 w
+n 0 31 m 498.8976 31 l S
+n 0 0 m 498.8976 0 l S
+n 0 0 m 0 31 l S
+n 498.8976 0 m 498.8976 31 l S
+n 134.7024 0 m 134.7024 31 l S
+Q
+Q
+Q
+q
+1 0 0 1 48.18898 284.5008 cm
+Q
+q
+1 0 0 1 48.18898 266.5008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F2 10.5 Tf 13 TL (DIGITAL SKILLS) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 263.9008 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 498.8976 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 248.4008 cm
+q
+BT 1 0 0 1 0 3 Tm 12.5 TL /F2 9.5 Tf 0 0 0 rg (Programming:) Tj /F1 9.5 Tf ( Python, Scala, SQL, Java) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 235.9008 cm
+q
+BT 1 0 0 1 0 3 Tm 12.5 TL /F2 9.5 Tf 0 0 0 rg (Platforms:) Tj /F1 9.5 Tf ( Apache Kafka, Apache Spark, Azure, Databricks, BigQuery) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 231.9008 cm
+Q
+q
+1 0 0 1 48.18898 213.9008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F2 10.5 Tf 13 TL (LANGUAGE SKILLS) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 211.3008 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 498.8976 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 195.8008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Dutch \(mother tongue\), English \(C1\), German \(B2\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 191.8008 cm
+Q
+q
+1 0 0 1 48.18898 173.8008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F2 10.5 Tf 13 TL (CERTIFICATIONS) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 171.2008 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 498.8976 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 155.7008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F1 9.5 Tf 12.5 TL (Microsoft Certified: Azure Data Engineer Associate \(2023\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 151.7008 cm
+Q
+q
+BT /F1 8 Tf 9.6 TL ET
+.35 .35 .35 rg
+BT 1 0 0 1 48.18898 39.68504 Tm (Curriculum vitae of Pieter Voskuijlen) Tj T* ET
+BT 1 0 0 1 510.6146 39.68504 Tm (Page 1 / 1) Tj T* ET
+Q
+ 
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000524 00000 n 
+0000000592 00000 n 
+0000000872 00000 n 
+0000000931 00000 n 
+trailer
+<<
+/ID 
+[<93f779ecd1f2924a75b2cd56e4383cfa><93f779ecd1f2924a75b2cd56e4383cfa>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 6 0 R
+/Root 5 0 R
+/Size 9
+>>
+startxref
+8745
+%%EOF

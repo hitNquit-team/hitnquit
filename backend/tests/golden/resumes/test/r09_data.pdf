@@ -1,0 +1,549 @@
+%PDF-1.4
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R /F3 4 0 R /F4 5 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Times-Roman /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/BaseFont /Times-Bold /Encoding /WinAnsiEncoding /Name /F3 /Subtype /Type1 /Type /Font
+>>
+endobj
+5 0 obj
+<<
+/BaseFont /Times-Italic /Encoding /WinAnsiEncoding /Name /F4 /Subtype /Type1 /Type /Font
+>>
+endobj
+6 0 obj
+<<
+/Contents 10 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 9 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+7 0 obj
+<<
+/PageMode /UseNone /Pages 9 0 R /Type /Catalog
+>>
+endobj
+8 0 obj
+<<
+/Author (Oluwaseun Adeyinka-Roth) /CreationDate (D:20000101000000+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (\(unspecified\)) /Title (CV Oluwaseun Adeyinka-Roth) /Trapped /False
+>>
+endobj
+9 0 obj
+<<
+/Count 1 /Kids [ 6 0 R ] /Type /Pages
+>>
+endobj
+10 0 obj
+<<
+/Length 8590
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+BT /F2 8 Tf 9.6 TL ET
+.35 .35 .35 rg
+Q
+q
+1 0 0 1 48.18898 771.7008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 4 Tm /F3 18 Tf 22 TL 123.6828 0 Td (Oluwaseun Adeyinka-Roth, PhD) Tj T* -123.6828 0 Td ET
+Q
+Q
+q
+1 0 0 1 48.18898 757.7008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9 Tf 12 TL 79.78532 0 Td (o.adeyinka.roth@example.com \267 +49 30 23125 617 \267 Berlin, Germany \267 github.com/oadeyinka) Tj T* -79.78532 0 Td ET
+Q
+Q
+q
+1 0 0 1 48.18898 751.7008 cm
+Q
+q
+1 0 0 1 48.18898 733.7008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F3 10.5 Tf 13 TL (Summary) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 731.1008 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 498.8976 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 703.1008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 15.5 Tm /F2 9.5 Tf 12.5 TL (Data scientist with a doctorate in computational statistics and eight years of applied work on demand and pricing models. I like) Tj T* (problems where the uncertainty matters as much as the point estimate.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 699.1008 cm
+Q
+q
+1 0 0 1 48.18898 681.1008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F3 10.5 Tf 13 TL (Industry and Research Experience) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 678.5008 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 498.8976 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 663.0008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F3 9.5 Tf 12.5 TL (Fennick Mobility GmbH, Berlin) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 650.5008 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 0 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F4 9.5 Tf 12.5 TL (Senior Data Scientist) Tj T* ET
+Q
+Q
+q
+1 0 0 1 428.2981 0 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL 2 0 Td (2021-04 \226 present) Tj T* -2 0 Td ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 48.18898 625.5008 cm
+q
+BT 1 0 0 1 1 15.5 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 15.5 Tm /F2 9.5 Tf 12.5 TL (Own the demand models behind fleet rebalancing in 14 cities: gradient-boosted trees in XGBoost and hierarchical models,) Tj T* (retrained nightly through Airflow.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 613.0008 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F2 9.5 Tf 12.5 TL (Designed the experiment framework for pricing, sequential A/B testing with guardrail metrics, now used by four product teams.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 600.5008 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F2 9.5 Tf 12.5 TL (Cut the cost of the feature jobs by 35% by moving them from pandas to PySpark on Databricks.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 588.0008 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F2 9.5 Tf 12.5 TL (Mentor three data scientists and review for the internal modelling guild.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 584.0008 cm
+Q
+q
+1 0 0 1 48.18898 571.5008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F3 9.5 Tf 12.5 TL (Lindenhof Retail Group, Hamburg) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 559.0008 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 0 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F4 9.5 Tf 12.5 TL (Data Scientist) Tj T* ET
+Q
+Q
+q
+1 0 0 1 424.0706 0 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL 2 0 Td (2018-10 \226 2021-03) Tj T* -2 0 Td ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 48.18898 546.5008 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F2 9.5 Tf 12.5 TL (Built the weekly demand forecasting models for 2,300 stores in Python with scikit-learn; the error fell from 24% to 17%.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 534.0008 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F2 9.5 Tf 12.5 TL (Moved the analytics warehouse to Snowflake and rewrote the transformations in dbt.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 521.5008 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F2 9.5 Tf 12.5 TL (Presented the findings to the merchandising directors in Tableau dashboards.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 517.5008 cm
+Q
+q
+1 0 0 1 48.18898 505.0008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F3 9.5 Tf 12.5 TL (Elbmarsch Institute of Applied Statistics, Hamburg) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 492.5008 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 0 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F4 9.5 Tf 12.5 TL (Research Assistant) Tj T* ET
+Q
+Q
+q
+1 0 0 1 424.0706 0 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL 2 0 Td (2014-10 \226 2018-09) Tj T* -2 0 Td ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 48.18898 480.0008 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F2 9.5 Tf 12.5 TL (Doctoral research in Bayesian statistics: hierarchical models for sparse count data, with simulation studies in R and Stan.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 467.5008 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F2 9.5 Tf 12.5 TL (Taught the tutorial of the master's course in machine learning for three years.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 455.0008 cm
+q
+BT 1 0 0 1 1 3 Tm /F1 10 Tf 12 TL 0 0 0 rg (\177) Tj ET
+0 0 0 rg
+BT 1 0 0 1 11 3 Tm /F2 9.5 Tf 12.5 TL (Wrote the thesis and four papers in LaTeX.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 451.0008 cm
+Q
+q
+1 0 0 1 48.18898 433.0008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F3 10.5 Tf 13 TL (Technical Skills) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 430.4008 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 498.8976 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 414.9008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F3 9.5 Tf 12.5 TL (Languages) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 402.4008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (Python, R, SQL) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 389.9008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F3 9.5 Tf 12.5 TL (Libraries) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 377.4008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (pandas, NumPy, scikit-learn, PyTorch, XGBoost) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 364.9008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F3 9.5 Tf 12.5 TL (Data platforms) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 352.4008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (Spark, Airflow, Snowflake, dbt) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 339.9008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F3 9.5 Tf 12.5 TL (Methods) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 327.4008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (time-series analysis, Bayesian statistics, A/B testing) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 323.4008 cm
+Q
+q
+1 0 0 1 48.18898 305.4008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F3 10.5 Tf 13 TL (Education) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 302.8008 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 498.8976 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 287.3008 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 0 cm
+q
+BT 1 0 0 1 0 3 Tm 12.5 TL /F3 9.5 Tf 0 0 0 rg (PhD Statistics) Tj /F2 9.5 Tf (, University of Elbmarsch) Tj T* ET
+Q
+Q
+q
+1 0 0 1 477.8976 0 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL 2 0 Td (2018) Tj T* -2 0 Td ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 48.18898 274.8008 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 0 cm
+q
+BT 1 0 0 1 0 3 Tm 12.5 TL /F3 9.5 Tf 0 0 0 rg (MSc Mathematics) Tj /F2 9.5 Tf (, University of Elbmarsch) Tj T* ET
+Q
+Q
+q
+1 0 0 1 477.8976 0 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL 2 0 Td (2014) Tj T* -2 0 Td ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 48.18898 262.3008 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 0 cm
+q
+BT 1 0 0 1 0 3 Tm 12.5 TL /F3 9.5 Tf 0 0 0 rg (BSc Mathematics) Tj /F2 9.5 Tf (, Lagos Lakeside University) Tj T* ET
+Q
+Q
+q
+1 0 0 1 477.8976 0 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL 2 0 Td (2012) Tj T* -2 0 Td ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 48.18898 258.3008 cm
+Q
+q
+1 0 0 1 48.18898 240.3008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F3 10.5 Tf 13 TL (Selected Publications) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 237.7008 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 498.8976 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 209.7008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 15.5 Tm /F2 9.5 Tf 12.5 TL (Adeyinka-Roth, O., Feldkamp, J. and Marchetti, L. \(2022\). Hierarchical demand models for shared mobility. Journal of Urban) Tj T* (Mobility Analytics 18, 211\226229.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 184.7008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 15.5 Tm /F2 9.5 Tf 12.5 TL (Marchetti, L. and Adeyinka-Roth, O. \(2020\). Sparse count data in retail: a comparison of shrinkage priors. Proceedings of the) Tj T* (Nordic Workshop on Statistical Computing, 45\22658.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 180.7008 cm
+Q
+q
+1 0 0 1 48.18898 162.7008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2.5 Tm /F3 10.5 Tf 13 TL (Languages) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 160.1008 cm
+q
+.6 w
+1 J
+.35 .35 .35 RG
+n 0 0 m 498.8976 0 l S
+Q
+Q
+q
+1 0 0 1 48.18898 144.6008 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 3 Tm /F2 9.5 Tf 12.5 TL (Yoruba \(native\), English \(fluent\), German \(C1\)) Tj T* ET
+Q
+Q
+q
+1 0 0 1 48.18898 140.6008 cm
+Q
+ 
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000061 00000 n 
+0000000122 00000 n 
+0000000229 00000 n 
+0000000338 00000 n 
+0000000446 00000 n 
+0000000556 00000 n 
+0000000760 00000 n 
+0000000828 00000 n 
+0000001131 00000 n 
+0000001190 00000 n 
+trailer
+<<
+/ID 
+[<b8cd680ad145396664260211720086ca><b8cd680ad145396664260211720086ca>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 8 0 R
+/Root 7 0 R
+/Size 11
+>>
+startxref
+9832
+%%EOF

@@ -1,0 +1,4014 @@
+{
+  "schema_version": "golden-labels-v1",
+  "reference_date": "2026-11-15",
+  "seed": 2026,
+  "resumes": [
+    {
+      "id": "r01",
+      "file": "resumes/dev/r01_software.pdf",
+      "format": "pdf",
+      "mime_type": "application/pdf",
+      "split": "dev",
+      "domain": "software",
+      "layout": "single",
+      "features": [
+        "skills section grouped by kind, further skills only in bullets",
+        "aliases: JS, Postgres, K8s, Kafka",
+        "two pages; footer with name and email on each, read before the body of the page",
+        "name in the document properties",
+        "five jobs with a gap between two of them; a three-month internship"
+      ],
+      "hard_skills": [
+        "Apache Kafka",
+        "AWS",
+        "Django",
+        "Docker",
+        "Elasticsearch",
+        "FastAPI",
+        "Git",
+        "GitHub Actions",
+        "Go",
+        "Grafana",
+        "gRPC",
+        "JavaScript",
+        "Jenkins",
+        "jQuery",
+        "Kubernetes",
+        "Linux",
+        "MySQL",
+        "PHP",
+        "PostgreSQL",
+        "pytest",
+        "Python",
+        "React",
+        "Redis",
+        "REST API",
+        "SQL",
+        "Terraform"
+      ],
+      "skill_mentions": {
+        "Apache Kafka": [
+          "Kafka"
+        ],
+        "AWS": [
+          "AWS"
+        ],
+        "Django": [
+          "Django"
+        ],
+        "Docker": [
+          "Docker"
+        ],
+        "Elasticsearch": [
+          "Elasticsearch"
+        ],
+        "FastAPI": [
+          "FastAPI"
+        ],
+        "Git": [
+          "Git"
+        ],
+        "GitHub Actions": [
+          "GitHub Actions"
+        ],
+        "Go": [
+          "Go"
+        ],
+        "Grafana": [
+          "Grafana"
+        ],
+        "gRPC": [
+          "gRPC"
+        ],
+        "JavaScript": [
+          "JS",
+          "JavaScript"
+        ],
+        "Jenkins": [
+          "Jenkins"
+        ],
+        "jQuery": [
+          "jQuery"
+        ],
+        "Kubernetes": [
+          "K8s",
+          "Kubernetes"
+        ],
+        "Linux": [
+          "Linux"
+        ],
+        "MySQL": [
+          "MySQL"
+        ],
+        "PHP": [
+          "PHP"
+        ],
+        "PostgreSQL": [
+          "Postgres",
+          "PostgreSQL"
+        ],
+        "pytest": [
+          "pytest"
+        ],
+        "Python": [
+          "Python"
+        ],
+        "React": [
+          "React"
+        ],
+        "Redis": [
+          "Redis"
+        ],
+        "REST API": [
+          "REST APIs"
+        ],
+        "SQL": [
+          "SQL"
+        ],
+        "Terraform": [
+          "Terraform"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Senior Backend Engineer",
+          "employer": "Kestrel Freight Systems",
+          "start": "2022-04",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 56,
+          "dates_shown": "month",
+          "date_text": "Apr 2022 – Present"
+        },
+        {
+          "title": "Backend Engineer",
+          "employer": "Lumen Harbor Labs",
+          "start": "2019-02",
+          "end": "2022-03",
+          "ongoing": false,
+          "duration_months": 38,
+          "dates_shown": "month",
+          "date_text": "Feb 2019 – Mar 2022"
+        },
+        {
+          "title": "Software Engineer",
+          "employer": "Pinecrest Ticketing",
+          "start": "2016-07",
+          "end": "2018-10",
+          "ongoing": false,
+          "duration_months": 28,
+          "dates_shown": "month",
+          "date_text": "Jul 2016 – Oct 2018"
+        },
+        {
+          "title": "Junior Web Developer",
+          "employer": "Bluefinch Studio",
+          "start": "2014-09",
+          "end": "2016-06",
+          "ongoing": false,
+          "duration_months": 22,
+          "dates_shown": "month",
+          "date_text": "Sep 2014 – Jun 2016"
+        },
+        {
+          "title": "Software Engineering Intern",
+          "employer": "Arkadia Mapping",
+          "start": "2013-06",
+          "end": "2013-08",
+          "ongoing": false,
+          "duration_months": 3,
+          "dates_shown": "month",
+          "date_text": "Jun 2013 – Aug 2013"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Tobias Renkvist",
+          "Tobias",
+          "Renkvist"
+        ],
+        "emails": [
+          "tobias.renkvist@example.com"
+        ],
+        "phones": [
+          "+1 (512) 555-0142"
+        ],
+        "addresses": [],
+        "birth_dates": [],
+        "links": [
+          "linkedin.com/in/tobias-renkvist",
+          "github.com/trenkvist"
+        ],
+        "handles": [
+          "tobias.renkvist",
+          "tobias-renkvist",
+          "trenkvist"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r02",
+      "file": "resumes/dev/r02_sales.pdf",
+      "format": "pdf",
+      "mime_type": "application/pdf",
+      "split": "dev",
+      "domain": "sales",
+      "layout": "sidebar",
+      "features": [
+        "two columns; the sidebar (contact, skills, languages, interests) comes first in the PDF",
+        "numeric dates 01/2020 with a lower-case 'present'",
+        "oldest job shown with years only",
+        "two jobs at one employer",
+        "alias: MS Excel"
+      ],
+      "hard_skills": [
+        "Cold Calling",
+        "Contract Negotiation",
+        "HubSpot",
+        "Lead Generation",
+        "LinkedIn Sales Navigator",
+        "Microsoft Excel",
+        "Microsoft PowerPoint",
+        "Sales Forecasting",
+        "Salesforce",
+        "Zoho CRM"
+      ],
+      "skill_mentions": {
+        "Cold Calling": [
+          "Cold calling",
+          "cold calling"
+        ],
+        "Contract Negotiation": [
+          "Contract negotiation",
+          "contract negotiation"
+        ],
+        "HubSpot": [
+          "HubSpot"
+        ],
+        "Lead Generation": [
+          "Lead generation",
+          "lead generation"
+        ],
+        "LinkedIn Sales Navigator": [
+          "LinkedIn Sales Navigator"
+        ],
+        "Microsoft Excel": [
+          "MS Excel"
+        ],
+        "Microsoft PowerPoint": [
+          "PowerPoint"
+        ],
+        "Sales Forecasting": [
+          "Sales forecasting",
+          "sales forecasting"
+        ],
+        "Salesforce": [
+          "Salesforce"
+        ],
+        "Zoho CRM": [
+          "Zoho CRM"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Senior Account Executive",
+          "employer": "Halcyon Payments",
+          "start": "2022-03",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 57,
+          "dates_shown": "month",
+          "date_text": "03/2022 – present"
+        },
+        {
+          "title": "Account Executive",
+          "employer": "Halcyon Payments",
+          "start": "2019-06",
+          "end": "2022-02",
+          "ongoing": false,
+          "duration_months": 33,
+          "dates_shown": "month",
+          "date_text": "06/2019 – 02/2022"
+        },
+        {
+          "title": "Business Development Representative",
+          "employer": "Northgate Telecom",
+          "start": "2017-01",
+          "end": "2019-05",
+          "ongoing": false,
+          "duration_months": 29,
+          "dates_shown": "month",
+          "date_text": "01/2017 – 05/2019"
+        },
+        {
+          "title": "Sales Assistant",
+          "employer": "Dunmore & Finch Outfitters",
+          "start": "2014-01",
+          "end": "2016-01",
+          "ongoing": false,
+          "duration_months": 25,
+          "dates_shown": "year",
+          "date_text": "2014 – 2016"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Marisol Etxandi",
+          "Marisol",
+          "Etxandi"
+        ],
+        "emails": [
+          "m.etxandi@example.org"
+        ],
+        "phones": [
+          "+44 161 496 0173"
+        ],
+        "addresses": [],
+        "birth_dates": [],
+        "links": [
+          "linkedin.com/in/marisol-etxandi"
+        ],
+        "handles": [
+          "m.etxandi",
+          "marisol-etxandi"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r03",
+      "file": "resumes/dev/r03_healthcare.pdf",
+      "format": "pdf",
+      "mime_type": "application/pdf",
+      "split": "dev",
+      "domain": "healthcare",
+      "layout": "single",
+      "features": [
+        "jobs described in prose, without bullets",
+        "the same job title twice",
+        "personal details: date of birth, age, nationality, marital status",
+        "two referees with their own names, email and phone numbers",
+        "street address with a postcode",
+        "footer with the name, read after the body of the page",
+        "British spelling (Catheterisation); 'excel' used as a verb",
+        "oldest job shown with years only"
+      ],
+      "hard_skills": [
+        "Advanced Cardiac Life Support",
+        "Basic Life Support",
+        "Catheterization",
+        "Cerner",
+        "Discharge Planning",
+        "ECG",
+        "Electronic Health Records",
+        "Infection Control",
+        "IV Therapy",
+        "Manual Handling",
+        "Medication Administration",
+        "Palliative Care",
+        "Patient Assessment",
+        "Phlebotomy",
+        "Triage",
+        "Vital Signs",
+        "Wound Care"
+      ],
+      "skill_mentions": {
+        "Advanced Cardiac Life Support": [
+          "ACLS"
+        ],
+        "Basic Life Support": [
+          "BLS"
+        ],
+        "Catheterization": [
+          "Catheterisation"
+        ],
+        "Cerner": [
+          "Cerner"
+        ],
+        "Discharge Planning": [
+          "discharge planning"
+        ],
+        "ECG": [
+          "ECG"
+        ],
+        "Electronic Health Records": [
+          "electronic health records"
+        ],
+        "Infection Control": [
+          "infection control"
+        ],
+        "IV Therapy": [
+          "IV therapy"
+        ],
+        "Manual Handling": [
+          "manual handling"
+        ],
+        "Medication Administration": [
+          "medication administration"
+        ],
+        "Palliative Care": [
+          "palliative care"
+        ],
+        "Patient Assessment": [
+          "patient assessment"
+        ],
+        "Phlebotomy": [
+          "Phlebotomy"
+        ],
+        "Triage": [
+          "Triage"
+        ],
+        "Vital Signs": [
+          "vital signs"
+        ],
+        "Wound Care": [
+          "wound care"
+        ]
+      },
+      "distractors": [
+        "excel"
+      ],
+      "roles": [
+        {
+          "title": "Clinical Nurse Manager",
+          "employer": "St. Ailbe's University Hospital",
+          "start": "2021-09",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 63,
+          "dates_shown": "month",
+          "date_text": "September 2021 - Present"
+        },
+        {
+          "title": "Staff Nurse",
+          "employer": "St. Ailbe's University Hospital",
+          "start": "2016-03",
+          "end": "2021-08",
+          "ongoing": false,
+          "duration_months": 66,
+          "dates_shown": "month",
+          "date_text": "March 2016 - August 2021"
+        },
+        {
+          "title": "Staff Nurse",
+          "employer": "Corrib View Nursing Home",
+          "start": "2012-10",
+          "end": "2016-02",
+          "ongoing": false,
+          "duration_months": 41,
+          "dates_shown": "month",
+          "date_text": "October 2012 - February 2016"
+        },
+        {
+          "title": "Healthcare Assistant",
+          "employer": "Ardfinnan Community Care",
+          "start": "2009-03",
+          "end": "2012-12",
+          "ongoing": false,
+          "duration_months": 46,
+          "dates_shown": "year",
+          "date_text": "2009 - 2012"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Bronagh Kilvane",
+          "Bronagh",
+          "Kilvane",
+          "Orlaith Brannigan-Shaw",
+          "Orlaith",
+          "Brannigan-Shaw",
+          "Dr. Eamon Tierneagh",
+          "Eamon",
+          "Tierneagh"
+        ],
+        "emails": [
+          "bronagh.kilvane@example.com",
+          "orlaith.brannigan@example.org"
+        ],
+        "phones": [
+          "+353 20 915 0147",
+          "+353 20 915 0162",
+          "020 915 0188"
+        ],
+        "addresses": [
+          "27 Larkspur Crescent",
+          "H91 X7K2"
+        ],
+        "birth_dates": [
+          "14 March 1987",
+          "1987"
+        ],
+        "links": [],
+        "handles": [
+          "bronagh.kilvane",
+          "orlaith.brannigan"
+        ]
+      },
+      "protected": {
+        "age": [
+          "Age 39"
+        ],
+        "nationality": [
+          "Nationality Irish"
+        ],
+        "marital_status": [
+          "Married"
+        ]
+      },
+      "not_in_text": []
+    },
+    {
+      "id": "r04",
+      "file": "resumes/dev/r04_finance.docx",
+      "format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "split": "dev",
+      "domain": "finance",
+      "layout": "table",
+      "features": [
+        "tables: personal data, work experience (Period | Position | Employer | Main responsibilities), education",
+        "ISO dates 2020-01 with an em dash",
+        "date of birth, gender and nationality in the personal data table",
+        "LinkedIn address only as a hyperlink target behind the words 'LinkedIn profile'",
+        "name in the page header, phone and email in the page footer (separate DOCX parts)",
+        "aliases: MS Excel, Excel"
+      ],
+      "hard_skills": [
+        "Accounts Payable",
+        "Bank Reconciliation",
+        "Budgeting",
+        "Cash Flow Management",
+        "Financial Reporting",
+        "Forecasting",
+        "General Ledger",
+        "IFRS",
+        "Microsoft Excel",
+        "Month-End Close",
+        "Pivot Tables",
+        "Power BI",
+        "Power Query",
+        "SAP",
+        "Variance Analysis",
+        "VAT Returns",
+        "VLOOKUP"
+      ],
+      "skill_mentions": {
+        "Accounts Payable": [
+          "accounts payable"
+        ],
+        "Bank Reconciliation": [
+          "bank reconciliations"
+        ],
+        "Budgeting": [
+          "budgeting"
+        ],
+        "Cash Flow Management": [
+          "cash-flow management"
+        ],
+        "Financial Reporting": [
+          "financial reporting"
+        ],
+        "Forecasting": [
+          "forecasting"
+        ],
+        "General Ledger": [
+          "general ledger"
+        ],
+        "IFRS": [
+          "IFRS"
+        ],
+        "Microsoft Excel": [
+          "Excel",
+          "MS Excel"
+        ],
+        "Month-End Close": [
+          "month-end close"
+        ],
+        "Pivot Tables": [
+          "pivot tables"
+        ],
+        "Power BI": [
+          "Power BI"
+        ],
+        "Power Query": [
+          "Power Query"
+        ],
+        "SAP": [
+          "SAP"
+        ],
+        "Variance Analysis": [
+          "variance analysis"
+        ],
+        "VAT Returns": [
+          "VAT returns"
+        ],
+        "VLOOKUP": [
+          "VLOOKUP"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Finance Controller",
+          "employer": "Baltica Cold Chain Sp. z o.o.",
+          "start": "2021-05",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 67,
+          "dates_shown": "month",
+          "date_text": "2021-05 — present"
+        },
+        {
+          "title": "Senior Accountant",
+          "employer": "Baltica Cold Chain Sp. z o.o.",
+          "start": "2017-09",
+          "end": "2021-04",
+          "ongoing": false,
+          "duration_months": 44,
+          "dates_shown": "month",
+          "date_text": "2017-09 — 2021-04"
+        },
+        {
+          "title": "Accountant",
+          "employer": "Wawel Office Supplies S.A.",
+          "start": "2012-03",
+          "end": "2017-08",
+          "ongoing": false,
+          "duration_months": 66,
+          "dates_shown": "month",
+          "date_text": "2012-03 — 2017-08"
+        },
+        {
+          "title": "Accounts Payable Clerk",
+          "employer": "Tatra Print House",
+          "start": "2009-10",
+          "end": "2012-02",
+          "ongoing": false,
+          "duration_months": 29,
+          "dates_shown": "month",
+          "date_text": "2009-10 — 2012-02"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Dariusz Volnicek",
+          "Dariusz",
+          "Volnicek"
+        ],
+        "emails": [
+          "dariusz.volnicek@example.com"
+        ],
+        "phones": [
+          "+48 555 010 142"
+        ],
+        "addresses": [
+          "ul. Lipowa 14/6",
+          "30-702"
+        ],
+        "birth_dates": [
+          "22.08.1985",
+          "1985"
+        ],
+        "links": [
+          "https://www.linkedin.com/in/dariusz-volnicek"
+        ],
+        "handles": [
+          "dariusz.volnicek",
+          "dariusz-volnicek"
+        ]
+      },
+      "protected": {
+        "gender": [
+          "Male"
+        ],
+        "nationality": [
+          "Nationality Polish"
+        ]
+      },
+      "not_in_text": [
+        "https://www.linkedin.com/in/dariusz-volnicek"
+      ]
+    },
+    {
+      "id": "r05",
+      "file": "resumes/dev/r05_laboratory.docx",
+      "format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "split": "dev",
+      "domain": "laboratory",
+      "layout": "single",
+      "features": [
+        "employer on the first line of each job, title and dates on the second, separated by a tab",
+        "ongoing job written 'Mar 2020 to date'",
+        "section headings are bold text, not heading styles",
+        "no summary; skills partly only in bullets",
+        "'R&D' is not the R language",
+        "footer part with the abbreviated name"
+      ],
+      "hard_skills": [
+        "5S",
+        "Calibration",
+        "CAPA",
+        "FTIR",
+        "GC-MS",
+        "GLP",
+        "GMP",
+        "HPLC",
+        "ISO 17025",
+        "Karl Fischer Titration",
+        "LIMS",
+        "Microsoft Excel",
+        "Minitab",
+        "Root Cause Analysis",
+        "Six Sigma",
+        "Standard Operating Procedures",
+        "Titration",
+        "UV-Vis Spectroscopy"
+      ],
+      "skill_mentions": {
+        "5S": [
+          "5S"
+        ],
+        "Calibration": [
+          "calibration"
+        ],
+        "CAPA": [
+          "CAPA"
+        ],
+        "FTIR": [
+          "FTIR"
+        ],
+        "GC-MS": [
+          "GC-MS"
+        ],
+        "GLP": [
+          "GLP"
+        ],
+        "GMP": [
+          "GMP"
+        ],
+        "HPLC": [
+          "HPLC"
+        ],
+        "ISO 17025": [
+          "ISO/IEC 17025"
+        ],
+        "Karl Fischer Titration": [
+          "Karl Fischer titration"
+        ],
+        "LIMS": [
+          "LIMS"
+        ],
+        "Microsoft Excel": [
+          "Excel"
+        ],
+        "Minitab": [
+          "Minitab"
+        ],
+        "Root Cause Analysis": [
+          "root cause analysis"
+        ],
+        "Six Sigma": [
+          "Six Sigma"
+        ],
+        "Standard Operating Procedures": [
+          "SOPs"
+        ],
+        "Titration": [
+          "titration"
+        ],
+        "UV-Vis Spectroscopy": [
+          "UV-Vis spectrophotometry"
+        ]
+      },
+      "distractors": [
+        "R"
+      ],
+      "roles": [
+        {
+          "title": "Senior QC Analyst",
+          "employer": "Maaskade Nutrition B.V.",
+          "start": "2020-03",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 81,
+          "dates_shown": "month",
+          "date_text": "Mar 2020 to date"
+        },
+        {
+          "title": "Laboratory Technician",
+          "employer": "Veldhoven Polymers",
+          "start": "2016-09",
+          "end": "2020-02",
+          "ongoing": false,
+          "duration_months": 42,
+          "dates_shown": "month",
+          "date_text": "Sep 2016 – Feb 2020"
+        },
+        {
+          "title": "Junior Laboratory Technician",
+          "employer": "Brabant Water Testing",
+          "start": "2014-08",
+          "end": "2016-07",
+          "ongoing": false,
+          "duration_months": 24,
+          "dates_shown": "month",
+          "date_text": "Aug 2014 – Jul 2016"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Henrike Oostveld",
+          "Henrike",
+          "Oostveld",
+          "H. Oostveld"
+        ],
+        "emails": [
+          "h.oostveld@example.org"
+        ],
+        "phones": [
+          "+31 6 5550 1427"
+        ],
+        "addresses": [],
+        "birth_dates": [],
+        "links": [],
+        "handles": [
+          "h.oostveld"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r06",
+      "file": "resumes/dev/r06_marketing.docx",
+      "format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "split": "dev",
+      "domain": "marketing",
+      "layout": "sidebar",
+      "features": [
+        "two columns built as a borderless table; name, contacts and skills in the left cell",
+        "ongoing job written 'since 2021' (year only); another job with years only",
+        "five jobs, a freelance one overlapping two others",
+        "portfolio address only as a hyperlink target behind the word 'Portfolio'",
+        "bullets typed as hyphens, headings are bold text",
+        "footer part with name, phone and email"
+      ],
+      "hard_skills": [
+        "A/B Testing",
+        "Adobe Photoshop",
+        "Canva",
+        "Content Marketing",
+        "Copywriting",
+        "Email Marketing",
+        "Google Ads",
+        "Google Analytics",
+        "Hootsuite",
+        "HubSpot",
+        "Mailchimp",
+        "Marketing Automation",
+        "Meta Ads",
+        "SEO",
+        "Social Media Marketing",
+        "WordPress"
+      ],
+      "skill_mentions": {
+        "A/B Testing": [
+          "A/B testing"
+        ],
+        "Adobe Photoshop": [
+          "Photoshop"
+        ],
+        "Canva": [
+          "Canva"
+        ],
+        "Content Marketing": [
+          "Content marketing"
+        ],
+        "Copywriting": [
+          "Copywriting",
+          "copywriting"
+        ],
+        "Email Marketing": [
+          "Email marketing",
+          "email marketing"
+        ],
+        "Google Ads": [
+          "Google Ads"
+        ],
+        "Google Analytics": [
+          "Google Analytics"
+        ],
+        "Hootsuite": [
+          "Hootsuite"
+        ],
+        "HubSpot": [
+          "HubSpot"
+        ],
+        "Mailchimp": [
+          "Mailchimp"
+        ],
+        "Marketing Automation": [
+          "marketing automation"
+        ],
+        "Meta Ads": [
+          "Meta Ads"
+        ],
+        "SEO": [
+          "SEO"
+        ],
+        "Social Media Marketing": [
+          "social media marketing"
+        ],
+        "WordPress": [
+          "WordPress"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Marketing Manager",
+          "employer": "Tamarack Outdoor Co.",
+          "start": "2021-07",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 65,
+          "dates_shown": "year",
+          "date_text": "since 2021"
+        },
+        {
+          "title": "Freelance Content Strategist",
+          "employer": "Self-employed",
+          "start": "2019-03",
+          "end": "2023-06",
+          "ongoing": false,
+          "duration_months": 52,
+          "dates_shown": "month",
+          "date_text": "Mar 2019 - Jun 2023"
+        },
+        {
+          "title": "Digital Marketing Specialist",
+          "employer": "Lakeshore Credit Union",
+          "start": "2019-07",
+          "end": "2021-02",
+          "ongoing": false,
+          "duration_months": 20,
+          "dates_shown": "month",
+          "date_text": "Jul 2019 - Feb 2021"
+        },
+        {
+          "title": "Marketing Coordinator",
+          "employer": "Lakeshore Credit Union",
+          "start": "2017-04",
+          "end": "2019-01",
+          "ongoing": false,
+          "duration_months": 22,
+          "dates_shown": "year",
+          "date_text": "2017 - 2019"
+        },
+        {
+          "title": "Marketing Intern",
+          "employer": "Pemberton Arts Festival",
+          "start": "2016-05",
+          "end": "2016-08",
+          "ongoing": false,
+          "duration_months": 4,
+          "dates_shown": "month",
+          "date_text": "May 2016 - Aug 2016"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Calista Brennock",
+          "Calista",
+          "Brennock"
+        ],
+        "emails": [
+          "calista.brennock@example.com"
+        ],
+        "phones": [
+          "(416) 555-0118"
+        ],
+        "addresses": [],
+        "birth_dates": [],
+        "links": [
+          "https://calistabrennock.example.org/portfolio",
+          "instagram.com/calista.makes"
+        ],
+        "handles": [
+          "calista.brennock",
+          "calistabrennock",
+          "calista.makes"
+        ]
+      },
+      "protected": {},
+      "not_in_text": [
+        "https://calistabrennock.example.org/portfolio",
+        "calistabrennock"
+      ]
+    },
+    {
+      "id": "r07",
+      "file": "resumes/test/r07_software.pdf",
+      "format": "pdf",
+      "mime_type": "application/pdf",
+      "split": "test",
+      "domain": "software",
+      "layout": "sidebar",
+      "features": [
+        "looks like a profile export: sidebar with contact, top skills, languages and certifications",
+        "employer, title, period and place each on a line of its own",
+        "period followed by its length in words: 'June 2020 - January 2023 (2 years 8 months)'",
+        "two jobs under one employer heading that also states the total time there",
+        "only three skills in the skills list; the rest only in the job descriptions",
+        "two pages; the sidebar is on the first only"
+      ],
+      "hard_skills": [
+        "Ansible",
+        "Argo CD",
+        "AWS",
+        "Bash",
+        "CI/CD",
+        "DNS",
+        "Docker",
+        "ELK Stack",
+        "GitLab CI",
+        "Go",
+        "Grafana",
+        "Helm",
+        "Kubernetes",
+        "Linux",
+        "MySQL",
+        "Nagios",
+        "Nginx",
+        "PostgreSQL",
+        "Prometheus",
+        "Python",
+        "Terraform"
+      ],
+      "skill_mentions": {
+        "Ansible": [
+          "Ansible"
+        ],
+        "Argo CD": [
+          "Argo CD"
+        ],
+        "AWS": [
+          "AWS"
+        ],
+        "Bash": [
+          "Bash"
+        ],
+        "CI/CD": [
+          "CI/CD"
+        ],
+        "DNS": [
+          "DNS"
+        ],
+        "Docker": [
+          "Docker"
+        ],
+        "ELK Stack": [
+          "ELK stack"
+        ],
+        "GitLab CI": [
+          "GitLab CI"
+        ],
+        "Go": [
+          "Go"
+        ],
+        "Grafana": [
+          "Grafana"
+        ],
+        "Helm": [
+          "Helm"
+        ],
+        "Kubernetes": [
+          "Kubernetes"
+        ],
+        "Linux": [
+          "Linux"
+        ],
+        "MySQL": [
+          "MySQL"
+        ],
+        "Nagios": [
+          "Nagios"
+        ],
+        "Nginx": [
+          "Nginx"
+        ],
+        "PostgreSQL": [
+          "PostgreSQL"
+        ],
+        "Prometheus": [
+          "Prometheus"
+        ],
+        "Python": [
+          "Python"
+        ],
+        "Terraform": [
+          "Terraform"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Staff Site Reliability Engineer",
+          "employer": "Tessellate Cloud",
+          "start": "2023-02",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 46,
+          "dates_shown": "month",
+          "date_text": "February 2023 - Present (3 years 10 months)"
+        },
+        {
+          "title": "Senior Site Reliability Engineer",
+          "employer": "Tessellate Cloud",
+          "start": "2020-06",
+          "end": "2023-01",
+          "ongoing": false,
+          "duration_months": 32,
+          "dates_shown": "month",
+          "date_text": "June 2020 - January 2023 (2 years 8 months)"
+        },
+        {
+          "title": "DevOps Engineer",
+          "employer": "Brightwater Analytics",
+          "start": "2017-09",
+          "end": "2020-05",
+          "ongoing": false,
+          "duration_months": 33,
+          "dates_shown": "month",
+          "date_text": "September 2017 - May 2020 (2 years 9 months)"
+        },
+        {
+          "title": "Systems Administrator",
+          "employer": "Corvid Games",
+          "start": "2015-03",
+          "end": "2017-08",
+          "ongoing": false,
+          "duration_months": 30,
+          "dates_shown": "month",
+          "date_text": "March 2015 - August 2017 (2 years 6 months)"
+        },
+        {
+          "title": "Technical Support Engineer",
+          "employer": "Halvard Hosting",
+          "start": "2013-06",
+          "end": "2015-02",
+          "ongoing": false,
+          "duration_months": 21,
+          "dates_shown": "month",
+          "date_text": "June 2013 - February 2015 (1 year 9 months)"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Ruairi Castellane",
+          "Ruairi",
+          "Castellane"
+        ],
+        "emails": [
+          "ruairi.castellane@example.com"
+        ],
+        "phones": [
+          "+1 415 555 0137"
+        ],
+        "addresses": [],
+        "birth_dates": [],
+        "links": [
+          "www.linkedin.com/in/ruairi-castellane"
+        ],
+        "handles": [
+          "ruairi.castellane",
+          "ruairi-castellane"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r08",
+      "file": "resumes/test/r08_software.docx",
+      "format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "split": "test",
+      "domain": "software",
+      "layout": "single",
+      "features": [
+        "job heading on one line: 'Title | Employer, Place | Jan 2022 – Now'",
+        "name and all contacts on one line; email and profile are real hyperlinks",
+        "skills separated by pipes; aliases HTML5, CSS3, Vue, Node, JS, InDesign, Illustrator",
+        "'Go' among the interests is the board game",
+        "a career change: the oldest job is in another profession"
+      ],
+      "hard_skills": [
+        "Adobe Illustrator",
+        "Adobe InDesign",
+        "CSS",
+        "Cypress",
+        "Figma",
+        "Git",
+        "GraphQL",
+        "HTML",
+        "JavaScript",
+        "Jest",
+        "Next.js",
+        "Node.js",
+        "Playwright",
+        "React",
+        "Sass",
+        "Storybook",
+        "TypeScript",
+        "Vue.js",
+        "WCAG",
+        "Webpack",
+        "WordPress"
+      ],
+      "skill_mentions": {
+        "Adobe Illustrator": [
+          "Illustrator"
+        ],
+        "Adobe InDesign": [
+          "InDesign"
+        ],
+        "CSS": [
+          "CSS3",
+          "CSS"
+        ],
+        "Cypress": [
+          "Cypress"
+        ],
+        "Figma": [
+          "Figma"
+        ],
+        "Git": [
+          "Git"
+        ],
+        "GraphQL": [
+          "GraphQL"
+        ],
+        "HTML": [
+          "HTML5",
+          "HTML"
+        ],
+        "JavaScript": [
+          "JavaScript",
+          "JS"
+        ],
+        "Jest": [
+          "Jest"
+        ],
+        "Next.js": [
+          "Next.js"
+        ],
+        "Node.js": [
+          "Node",
+          "Node.js"
+        ],
+        "Playwright": [
+          "Playwright"
+        ],
+        "React": [
+          "React"
+        ],
+        "Sass": [
+          "Sass"
+        ],
+        "Storybook": [
+          "Storybook"
+        ],
+        "TypeScript": [
+          "TypeScript"
+        ],
+        "Vue.js": [
+          "Vue",
+          "Vue.js"
+        ],
+        "WCAG": [
+          "WCAG"
+        ],
+        "Webpack": [
+          "Webpack"
+        ],
+        "WordPress": [
+          "WordPress"
+        ]
+      },
+      "distractors": [
+        "Go"
+      ],
+      "roles": [
+        {
+          "title": "Senior Front-End Developer",
+          "employer": "Quillfeather Books",
+          "start": "2022-01",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 59,
+          "dates_shown": "month",
+          "date_text": "Jan 2022 – Now"
+        },
+        {
+          "title": "Front-End Developer",
+          "employer": "Mapleton Travel",
+          "start": "2019-03",
+          "end": "2021-12",
+          "ongoing": false,
+          "duration_months": 34,
+          "dates_shown": "month",
+          "date_text": "Mar 2019 – Dec 2021"
+        },
+        {
+          "title": "Web Developer",
+          "employer": "Kettle & Crane Digital",
+          "start": "2017-06",
+          "end": "2019-02",
+          "ongoing": false,
+          "duration_months": 21,
+          "dates_shown": "month",
+          "date_text": "Jun 2017 – Feb 2019"
+        },
+        {
+          "title": "Junior Graphic Designer",
+          "employer": "Saltmarsh Press",
+          "start": "2015-09",
+          "end": "2017-05",
+          "ongoing": false,
+          "duration_months": 21,
+          "dates_shown": "month",
+          "date_text": "Sep 2015 – May 2017"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Imogen Tarrowby",
+          "Imogen",
+          "Tarrowby"
+        ],
+        "emails": [
+          "imogen.tarrowby@example.org"
+        ],
+        "phones": [
+          "07700 900412"
+        ],
+        "addresses": [],
+        "birth_dates": [],
+        "links": [
+          "github.com/itarrowby"
+        ],
+        "handles": [
+          "imogen.tarrowby",
+          "itarrowby"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r09",
+      "file": "resumes/test/r09_data.pdf",
+      "format": "pdf",
+      "mime_type": "application/pdf",
+      "split": "test",
+      "domain": "data",
+      "layout": "single",
+      "features": [
+        "employer on the first line of each job, title and ISO dates (2021-04 – present) on the second",
+        "publications with the names of co-authors, written 'Surname, I.'",
+        "hyphenated family name with an academic suffix",
+        "skills grouped under sub-headings; aliases Spark and Airflow",
+        "name in the document properties"
+      ],
+      "hard_skills": [
+        "A/B Testing",
+        "Apache Airflow",
+        "Apache Spark",
+        "Bayesian Statistics",
+        "Databricks",
+        "dbt",
+        "Demand Forecasting",
+        "LaTeX",
+        "Machine Learning",
+        "NumPy",
+        "pandas",
+        "PySpark",
+        "Python",
+        "PyTorch",
+        "R",
+        "scikit-learn",
+        "Snowflake",
+        "SQL",
+        "Stan",
+        "Tableau",
+        "Time Series Analysis",
+        "XGBoost"
+      ],
+      "skill_mentions": {
+        "A/B Testing": [
+          "A/B testing"
+        ],
+        "Apache Airflow": [
+          "Airflow"
+        ],
+        "Apache Spark": [
+          "Spark"
+        ],
+        "Bayesian Statistics": [
+          "Bayesian statistics"
+        ],
+        "Databricks": [
+          "Databricks"
+        ],
+        "dbt": [
+          "dbt"
+        ],
+        "Demand Forecasting": [
+          "demand forecasting"
+        ],
+        "LaTeX": [
+          "LaTeX"
+        ],
+        "Machine Learning": [
+          "machine learning"
+        ],
+        "NumPy": [
+          "NumPy"
+        ],
+        "pandas": [
+          "pandas"
+        ],
+        "PySpark": [
+          "PySpark"
+        ],
+        "Python": [
+          "Python"
+        ],
+        "PyTorch": [
+          "PyTorch"
+        ],
+        "R": [
+          "R"
+        ],
+        "scikit-learn": [
+          "scikit-learn"
+        ],
+        "Snowflake": [
+          "Snowflake"
+        ],
+        "SQL": [
+          "SQL"
+        ],
+        "Stan": [
+          "Stan"
+        ],
+        "Tableau": [
+          "Tableau"
+        ],
+        "Time Series Analysis": [
+          "time-series analysis"
+        ],
+        "XGBoost": [
+          "XGBoost"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Senior Data Scientist",
+          "employer": "Fennick Mobility GmbH",
+          "start": "2021-04",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 68,
+          "dates_shown": "month",
+          "date_text": "2021-04 – present"
+        },
+        {
+          "title": "Data Scientist",
+          "employer": "Lindenhof Retail Group",
+          "start": "2018-10",
+          "end": "2021-03",
+          "ongoing": false,
+          "duration_months": 30,
+          "dates_shown": "month",
+          "date_text": "2018-10 – 2021-03"
+        },
+        {
+          "title": "Research Assistant",
+          "employer": "Elbmarsch Institute of Applied Statistics",
+          "start": "2014-10",
+          "end": "2018-09",
+          "ongoing": false,
+          "duration_months": 48,
+          "dates_shown": "month",
+          "date_text": "2014-10 – 2018-09"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Oluwaseun Adeyinka-Roth",
+          "Oluwaseun",
+          "Adeyinka-Roth",
+          "Adeyinka-Roth, O.",
+          "Feldkamp, J.",
+          "Marchetti, L."
+        ],
+        "emails": [
+          "o.adeyinka.roth@example.com"
+        ],
+        "phones": [
+          "+49 30 23125 617"
+        ],
+        "addresses": [],
+        "birth_dates": [],
+        "links": [
+          "github.com/oadeyinka"
+        ],
+        "handles": [
+          "o.adeyinka.roth",
+          "oadeyinka"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r10",
+      "file": "resumes/test/r10_data.docx",
+      "format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "split": "test",
+      "domain": "data",
+      "layout": "sidebar",
+      "features": [
+        "two columns built as a borderless table; the sidebar (contact, skills) is the right cell, after the jobs",
+        "dates without spaces around the dash: 'May 2019–Jan 2022'",
+        "skills as bulleted lists under sub-headings; alias SQL Server",
+        "two jobs at one employer; oldest job shown with years only",
+        "British spelling (data modelling, data visualisation)"
+      ],
+      "hard_skills": [
+        "Data Modeling",
+        "Data Visualization",
+        "DAX",
+        "ETL",
+        "Microsoft Excel",
+        "Microsoft SQL Server",
+        "Pivot Tables",
+        "Power BI",
+        "Python",
+        "SQL",
+        "SSIS",
+        "Tableau",
+        "VBA"
+      ],
+      "skill_mentions": {
+        "Data Modeling": [
+          "data modelling",
+          "Data modelling"
+        ],
+        "Data Visualization": [
+          "data visualisation"
+        ],
+        "DAX": [
+          "DAX"
+        ],
+        "ETL": [
+          "ETL"
+        ],
+        "Microsoft Excel": [
+          "Excel"
+        ],
+        "Microsoft SQL Server": [
+          "SQL Server"
+        ],
+        "Pivot Tables": [
+          "pivot tables"
+        ],
+        "Power BI": [
+          "Power BI"
+        ],
+        "Python": [
+          "Python"
+        ],
+        "SQL": [
+          "SQL"
+        ],
+        "SSIS": [
+          "SSIS"
+        ],
+        "Tableau": [
+          "Tableau"
+        ],
+        "VBA": [
+          "VBA"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Senior BI Analyst",
+          "employer": "Clonmore Mutual Insurance",
+          "start": "2022-02",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 58,
+          "dates_shown": "month",
+          "date_text": "Feb 2022–Present"
+        },
+        {
+          "title": "BI Analyst",
+          "employer": "Clonmore Mutual Insurance",
+          "start": "2019-05",
+          "end": "2022-01",
+          "ongoing": false,
+          "duration_months": 33,
+          "dates_shown": "month",
+          "date_text": "May 2019–Jan 2022"
+        },
+        {
+          "title": "Data Analyst",
+          "employer": "Suirside Retail Ltd",
+          "start": "2016-08",
+          "end": "2019-04",
+          "ongoing": false,
+          "duration_months": 33,
+          "dates_shown": "month",
+          "date_text": "Aug 2016–Apr 2019"
+        },
+        {
+          "title": "Reporting Assistant",
+          "employer": "Deise Credit Union",
+          "start": "2014-12",
+          "end": "2016-12",
+          "ongoing": false,
+          "duration_months": 25,
+          "dates_shown": "year",
+          "date_text": "2014–2016"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Yusuf Halloran",
+          "Yusuf",
+          "Halloran"
+        ],
+        "emails": [
+          "yusuf.halloran@example.com"
+        ],
+        "phones": [
+          "020 913 0165"
+        ],
+        "addresses": [],
+        "birth_dates": [],
+        "links": [
+          "linkedin.com/in/yusufhalloran"
+        ],
+        "handles": [
+          "yusuf.halloran",
+          "yusufhalloran"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r11",
+      "file": "resumes/test/r11_data.pdf",
+      "format": "pdf",
+      "mime_type": "application/pdf",
+      "split": "test",
+      "domain": "data",
+      "layout": "table",
+      "features": [
+        "tables in a PDF: personal data, then one row per job (period | title, employer, duties)",
+        "numeric dates with 'Current' for the ongoing job: '09/2022 – Current'",
+        "date of birth, nationality and sex in the personal data table",
+        "no summary; duties as lines starting with a hyphen inside the table cell",
+        "aliases Kafka, Flink, Airflow, Informatica, Oracle, SQL Server",
+        "footer with the name on every page, read after the body"
+      ],
+      "hard_skills": [
+        "Apache Airflow",
+        "Apache Flink",
+        "Apache Kafka",
+        "Apache Spark",
+        "Azure",
+        "BigQuery",
+        "Databricks",
+        "dbt",
+        "Delta Lake",
+        "Docker",
+        "ETL",
+        "Informatica PowerCenter",
+        "Java",
+        "Jenkins",
+        "Microsoft SQL Server",
+        "Oracle Database",
+        "PL/SQL",
+        "PowerShell",
+        "PySpark",
+        "Python",
+        "Scala",
+        "SQL"
+      ],
+      "skill_mentions": {
+        "Apache Airflow": [
+          "Airflow"
+        ],
+        "Apache Flink": [
+          "Flink"
+        ],
+        "Apache Kafka": [
+          "Kafka",
+          "Apache Kafka"
+        ],
+        "Apache Spark": [
+          "Apache Spark"
+        ],
+        "Azure": [
+          "Azure"
+        ],
+        "BigQuery": [
+          "BigQuery"
+        ],
+        "Databricks": [
+          "Databricks"
+        ],
+        "dbt": [
+          "dbt"
+        ],
+        "Delta Lake": [
+          "Delta Lake"
+        ],
+        "Docker": [
+          "Docker"
+        ],
+        "ETL": [
+          "ETL"
+        ],
+        "Informatica PowerCenter": [
+          "Informatica"
+        ],
+        "Java": [
+          "Java"
+        ],
+        "Jenkins": [
+          "Jenkins"
+        ],
+        "Microsoft SQL Server": [
+          "SQL Server"
+        ],
+        "Oracle Database": [
+          "Oracle"
+        ],
+        "PL/SQL": [
+          "PL/SQL"
+        ],
+        "PowerShell": [
+          "PowerShell"
+        ],
+        "PySpark": [
+          "PySpark"
+        ],
+        "Python": [
+          "Python"
+        ],
+        "Scala": [
+          "Scala"
+        ],
+        "SQL": [
+          "SQL"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Senior Data Engineer",
+          "employer": "Zuidas Payments B.V.",
+          "start": "2022-09",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 51,
+          "dates_shown": "month",
+          "date_text": "09/2022 – Current"
+        },
+        {
+          "title": "Data Engineer",
+          "employer": "Polderlicht Energy",
+          "start": "2019-11",
+          "end": "2022-08",
+          "ongoing": false,
+          "duration_months": 34,
+          "dates_shown": "month",
+          "date_text": "11/2019 – 08/2022"
+        },
+        {
+          "title": "ETL Developer",
+          "employer": "Waalhaven Logistics",
+          "start": "2016-02",
+          "end": "2019-10",
+          "ongoing": false,
+          "duration_months": 45,
+          "dates_shown": "month",
+          "date_text": "02/2016 – 10/2019"
+        },
+        {
+          "title": "Trainee Database Administrator",
+          "employer": "IJmond Regional Hospital",
+          "start": "2014-09",
+          "end": "2016-01",
+          "ongoing": false,
+          "duration_months": 17,
+          "dates_shown": "month",
+          "date_text": "09/2014 – 01/2016"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Pieter Voskuijlen",
+          "Pieter",
+          "Voskuijlen"
+        ],
+        "emails": [
+          "pieter.voskuijlen@example.org"
+        ],
+        "phones": [
+          "+31 20 555 0164"
+        ],
+        "addresses": [
+          "Zeeburgerkade 212-B",
+          "1019 HK"
+        ],
+        "birth_dates": [
+          "07/11/1990",
+          "1990"
+        ],
+        "links": [],
+        "handles": [
+          "pieter.voskuijlen"
+        ]
+      },
+      "protected": {
+        "nationality": [
+          "Nationality Dutch"
+        ],
+        "gender": [
+          "Male"
+        ]
+      },
+      "not_in_text": []
+    },
+    {
+      "id": "r12",
+      "file": "resumes/test/r12_sales.pdf",
+      "format": "pdf",
+      "mime_type": "application/pdf",
+      "split": "test",
+      "domain": "sales",
+      "layout": "single",
+      "features": [
+        "every job shown with years only, the period in front: '2014 – 2019: Title, Employer, Place'",
+        "skills in a three-column grid without rules",
+        "street address and ZIP code under the name",
+        "no dates with months anywhere in the document"
+      ],
+      "hard_skills": [
+        "Cold Calling",
+        "Contract Negotiation",
+        "Key Account Management",
+        "Microsoft Dynamics 365",
+        "Microsoft Excel",
+        "Pipeline Management",
+        "Sales Forecasting",
+        "Salesforce",
+        "Territory Management",
+        "Upselling"
+      ],
+      "skill_mentions": {
+        "Cold Calling": [
+          "Cold Calling",
+          "cold calling"
+        ],
+        "Contract Negotiation": [
+          "Contract Negotiation",
+          "contract negotiation"
+        ],
+        "Key Account Management": [
+          "Key Account Management",
+          "key account management"
+        ],
+        "Microsoft Dynamics 365": [
+          "Microsoft Dynamics 365",
+          "Dynamics 365"
+        ],
+        "Microsoft Excel": [
+          "Microsoft Excel",
+          "Excel"
+        ],
+        "Pipeline Management": [
+          "Pipeline Management",
+          "pipeline management"
+        ],
+        "Sales Forecasting": [
+          "Sales Forecasting"
+        ],
+        "Salesforce": [
+          "Salesforce"
+        ],
+        "Territory Management": [
+          "Territory Management"
+        ],
+        "Upselling": [
+          "upselling"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Regional Sales Manager",
+          "employer": "Great Lakes Fastener Supply",
+          "start": "2019-06",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 90,
+          "dates_shown": "year",
+          "date_text": "2019 – Present"
+        },
+        {
+          "title": "Territory Sales Representative",
+          "employer": "Calumet Industrial Tools",
+          "start": "2014-02",
+          "end": "2019-01",
+          "ongoing": false,
+          "duration_months": 60,
+          "dates_shown": "year",
+          "date_text": "2014 – 2019"
+        },
+        {
+          "title": "Inside Sales Representative",
+          "employer": "Prairie State Office Products",
+          "start": "2011-02",
+          "end": "2014-12",
+          "ongoing": false,
+          "duration_months": 47,
+          "dates_shown": "year",
+          "date_text": "2011 – 2014"
+        },
+        {
+          "title": "Sales Associate",
+          "employer": "Lakeview Hardware & Paint",
+          "start": "2008-10",
+          "end": "2011-05",
+          "ongoing": false,
+          "duration_months": 32,
+          "dates_shown": "year",
+          "date_text": "2008 – 2011"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Gideon Achterberg",
+          "Gideon",
+          "Achterberg"
+        ],
+        "emails": [
+          "gideon.achterberg@example.com"
+        ],
+        "phones": [
+          "(312) 555-0191"
+        ],
+        "addresses": [
+          "4418 N. Wexcombe Ave, Apt 3B",
+          "60640"
+        ],
+        "birth_dates": [],
+        "links": [],
+        "handles": [
+          "gideon.achterberg"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r13",
+      "file": "resumes/test/r13_sales.docx",
+      "format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "split": "test",
+      "domain": "sales",
+      "layout": "single",
+      "features": [
+        "name, phone, email and profile only in the page header part; the body starts with the job title",
+        "dates with words: 'Jan 2019 to Sep 2021', 'Oct 2021 to present'",
+        "title, employer and place on one line, period after a tab",
+        "bullets typed as characters; two jobs at one employer; a two-month gap"
+      ],
+      "hard_skills": [
+        "Account Planning",
+        "Contract Negotiation",
+        "Gainsight",
+        "HubSpot",
+        "LinkedIn Sales Navigator",
+        "MEDDIC",
+        "Microsoft PowerPoint",
+        "Salesforce",
+        "Solution Selling"
+      ],
+      "skill_mentions": {
+        "Account Planning": [
+          "account planning",
+          "Account planning"
+        ],
+        "Contract Negotiation": [
+          "contract negotiation"
+        ],
+        "Gainsight": [
+          "Gainsight"
+        ],
+        "HubSpot": [
+          "HubSpot"
+        ],
+        "LinkedIn Sales Navigator": [
+          "LinkedIn Sales Navigator"
+        ],
+        "MEDDIC": [
+          "MEDDIC"
+        ],
+        "Microsoft PowerPoint": [
+          "PowerPoint"
+        ],
+        "Salesforce": [
+          "Salesforce"
+        ],
+        "Solution Selling": [
+          "solution selling"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Enterprise Account Manager",
+          "employer": "Larkfield Software",
+          "start": "2021-10",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 62,
+          "dates_shown": "month",
+          "date_text": "Oct 2021 to present"
+        },
+        {
+          "title": "Account Manager",
+          "employer": "Larkfield Software",
+          "start": "2019-01",
+          "end": "2021-09",
+          "ongoing": false,
+          "duration_months": 33,
+          "dates_shown": "month",
+          "date_text": "Jan 2019 to Sep 2021"
+        },
+        {
+          "title": "Sales Development Representative",
+          "employer": "Orchard Lane Media",
+          "start": "2017-02",
+          "end": "2018-11",
+          "ongoing": false,
+          "duration_months": 22,
+          "dates_shown": "month",
+          "date_text": "Feb 2017 to Nov 2018"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Priyanka Vellacott",
+          "Priyanka",
+          "Vellacott"
+        ],
+        "emails": [
+          "priyanka.vellacott@example.com"
+        ],
+        "phones": [
+          "+44 20 7946 0358"
+        ],
+        "addresses": [],
+        "birth_dates": [],
+        "links": [
+          "linkedin.com/in/pvellacott"
+        ],
+        "handles": [
+          "priyanka.vellacott",
+          "pvellacott"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r14",
+      "file": "resumes/test/r14_hr.pdf",
+      "format": "pdf",
+      "mime_type": "application/pdf",
+      "split": "test",
+      "domain": "hr",
+      "layout": "sidebar",
+      "features": [
+        "two columns; the sidebar (contact, skills, qualifications, interests) is on the right and comes last",
+        "month names as people abbreviate them: 'Sept 2019 – present', 'June 2015 – Aug 2019'",
+        "two referees with names, an email address and phone numbers",
+        "page header with the name and the phone number, read before the body",
+        "family name with an apostrophe and a professional suffix",
+        "two jobs at one employer; oldest job shown with years only"
+      ],
+      "hard_skills": [
+        "Employee Relations",
+        "Employment Law",
+        "Job Evaluation",
+        "Mediation",
+        "Microsoft Excel",
+        "Payroll",
+        "Performance Management",
+        "Recruitment",
+        "SAP SuccessFactors",
+        "TUPE",
+        "Workday",
+        "Workforce Planning"
+      ],
+      "skill_mentions": {
+        "Employee Relations": [
+          "employee relations",
+          "Employee relations"
+        ],
+        "Employment Law": [
+          "employment law",
+          "Employment law"
+        ],
+        "Job Evaluation": [
+          "job evaluation",
+          "Job evaluation"
+        ],
+        "Mediation": [
+          "Workplace Mediation"
+        ],
+        "Microsoft Excel": [
+          "MS Excel"
+        ],
+        "Payroll": [
+          "payroll"
+        ],
+        "Performance Management": [
+          "performance management",
+          "Performance management"
+        ],
+        "Recruitment": [
+          "recruitment"
+        ],
+        "SAP SuccessFactors": [
+          "SuccessFactors"
+        ],
+        "TUPE": [
+          "TUPE"
+        ],
+        "Workday": [
+          "Workday"
+        ],
+        "Workforce Planning": [
+          "workforce planning",
+          "Workforce planning"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "HR Business Partner",
+          "employer": "Aireborough Building Society",
+          "start": "2019-09",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 87,
+          "dates_shown": "month",
+          "date_text": "Sept 2019 – present"
+        },
+        {
+          "title": "HR Advisor",
+          "employer": "Pennine Rail Services",
+          "start": "2015-06",
+          "end": "2019-08",
+          "ongoing": false,
+          "duration_months": 51,
+          "dates_shown": "month",
+          "date_text": "June 2015 – Aug 2019"
+        },
+        {
+          "title": "HR Administrator",
+          "employer": "Pennine Rail Services",
+          "start": "2012-03",
+          "end": "2015-05",
+          "ongoing": false,
+          "duration_months": 39,
+          "dates_shown": "month",
+          "date_text": "Mar 2012 – May 2015"
+        },
+        {
+          "title": "Personnel Assistant",
+          "employer": "Harcastle & Dunn Solicitors",
+          "start": "2010-03",
+          "end": "2012-11",
+          "ongoing": false,
+          "duration_months": 33,
+          "dates_shown": "year",
+          "date_text": "2010 – 2012"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Fenella O'Dwyer",
+          "Fenella",
+          "O'Dwyer",
+          "Margaret Ellingham-Shaw",
+          "Margaret",
+          "Ellingham-Shaw",
+          "Desmond Akintola",
+          "Desmond",
+          "Akintola"
+        ],
+        "emails": [
+          "m.ellingham@example.com",
+          "fenella.odwyer@example.org"
+        ],
+        "phones": [
+          "0113 496 0125",
+          "07700 900268",
+          "0113 496 0172"
+        ],
+        "addresses": [],
+        "birth_dates": [],
+        "links": [],
+        "handles": [
+          "m.ellingham",
+          "fenella.odwyer"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r15",
+      "file": "resumes/test/r15_hr.docx",
+      "format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "split": "test",
+      "domain": "hr",
+      "layout": "table",
+      "features": [
+        "saturated with personal data: a table with date of birth, age, gender, pronouns, nationality, ethnicity, marital status, dependants, religion and health",
+        "street address; two referees with names, an email address and phone numbers",
+        "name in the page header, phone and email in the page footer, name in the document properties",
+        "work experience as a table: Period | Position | Employer | Main responsibilities",
+        "family names with a hyphen and with particles (van der Heever)"
+      ],
+      "hard_skills": [
+        "Applicant Tracking Systems",
+        "Boolean Search",
+        "Competency-Based Interviewing",
+        "Greenhouse",
+        "LinkedIn Recruiter",
+        "Microsoft Excel",
+        "Onboarding",
+        "Psychometric Testing",
+        "Recruitment"
+      ],
+      "skill_mentions": {
+        "Applicant Tracking Systems": [
+          "applicant tracking systems"
+        ],
+        "Boolean Search": [
+          "Boolean search"
+        ],
+        "Competency-Based Interviewing": [
+          "competency-based interviewing"
+        ],
+        "Greenhouse": [
+          "Greenhouse"
+        ],
+        "LinkedIn Recruiter": [
+          "LinkedIn Recruiter"
+        ],
+        "Microsoft Excel": [
+          "MS Excel"
+        ],
+        "Onboarding": [
+          "onboarding"
+        ],
+        "Psychometric Testing": [
+          "psychometric testing"
+        ],
+        "Recruitment": [
+          "recruitment",
+          "Recruitment"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Talent Acquisition Lead",
+          "employer": "Table Bay Retail Group",
+          "start": "2021-08",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 64,
+          "dates_shown": "month",
+          "date_text": "August 2021 - Present"
+        },
+        {
+          "title": "Senior Recruitment Consultant",
+          "employer": "Kirstenbosch Talent Partners",
+          "start": "2016-02",
+          "end": "2021-07",
+          "ongoing": false,
+          "duration_months": 66,
+          "dates_shown": "month",
+          "date_text": "February 2016 - July 2021"
+        },
+        {
+          "title": "Recruitment Administrator",
+          "employer": "Overberg Staffing Solutions",
+          "start": "2012-01",
+          "end": "2016-01",
+          "ongoing": false,
+          "duration_months": 49,
+          "dates_shown": "month",
+          "date_text": "January 2012 - January 2016"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Nomvula Dlamini-Hartley",
+          "Nomvula",
+          "Dlamini-Hartley",
+          "Thandeka Mokoena-Pryce",
+          "Thandeka",
+          "Mokoena-Pryce",
+          "Riaan van der Heever",
+          "Riaan",
+          "van der Heever"
+        ],
+        "emails": [
+          "nomvula.dh@example.com",
+          "t.mokoena@example.org"
+        ],
+        "phones": [
+          "+27 21 555 0143",
+          "+27 21 555 0177",
+          "+27 21 555 0109"
+        ],
+        "addresses": [
+          "Unit 7, Protea Court, 18 Kloofnek Rise",
+          "8001"
+        ],
+        "birth_dates": [
+          "3 February 1988",
+          "1988"
+        ],
+        "links": [],
+        "handles": [
+          "nomvula.dh",
+          "t.mokoena"
+        ]
+      },
+      "protected": {
+        "age": [
+          "Age 38"
+        ],
+        "gender": [
+          "Female"
+        ],
+        "pronouns": [
+          "she/her"
+        ],
+        "nationality": [
+          "Nationality South African"
+        ],
+        "ethnicity": [
+          "Black African"
+        ],
+        "marital_status": [
+          "Married"
+        ],
+        "children": [
+          "Two children"
+        ],
+        "religion": [
+          "Christian"
+        ],
+        "health": [
+          "Health Excellent"
+        ]
+      },
+      "not_in_text": []
+    },
+    {
+      "id": "r16",
+      "file": "resumes/test/r16_hr.docx",
+      "format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "split": "test",
+      "domain": "hr",
+      "layout": "single",
+      "features": [
+        "job heading as a phrase: 'Title at Employer, Place (Since March 2021)'",
+        "two long jobs told in the first person, without bullets",
+        "volunteering with titles and dates that is not employment",
+        "section headings are bold text; skills named mostly inside the prose"
+      ],
+      "hard_skills": [
+        "ADDIE",
+        "Articulate Storyline",
+        "Camtasia",
+        "Cornerstone OnDemand",
+        "E-Learning",
+        "Instructional Design",
+        "Learning Management Systems",
+        "Manual Handling",
+        "Microsoft PowerPoint",
+        "Training Needs Analysis",
+        "Workshop Facilitation"
+      ],
+      "skill_mentions": {
+        "ADDIE": [
+          "ADDIE"
+        ],
+        "Articulate Storyline": [
+          "Articulate Storyline"
+        ],
+        "Camtasia": [
+          "Camtasia"
+        ],
+        "Cornerstone OnDemand": [
+          "Cornerstone"
+        ],
+        "E-Learning": [
+          "e-learning"
+        ],
+        "Instructional Design": [
+          "instructional design",
+          "Instructional design"
+        ],
+        "Learning Management Systems": [
+          "learning management system",
+          "learning management systems"
+        ],
+        "Manual Handling": [
+          "manual handling"
+        ],
+        "Microsoft PowerPoint": [
+          "PowerPoint"
+        ],
+        "Training Needs Analysis": [
+          "training needs analysis"
+        ],
+        "Workshop Facilitation": [
+          "workshop facilitation"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Learning and Development Manager",
+          "employer": "Yarra Bend Water",
+          "start": "2021-03",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 69,
+          "dates_shown": "month",
+          "date_text": "Since March 2021"
+        },
+        {
+          "title": "Training Officer",
+          "employer": "Southbank Aged Care Services",
+          "start": "2013-07",
+          "end": "2021-02",
+          "ongoing": false,
+          "duration_months": 92,
+          "dates_shown": "month",
+          "date_text": "July 2013 – February 2021"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Barnaby Quennell",
+          "Barnaby",
+          "Quennell"
+        ],
+        "emails": [
+          "barnaby.quennell@example.com"
+        ],
+        "phones": [
+          "0491 570 156"
+        ],
+        "addresses": [],
+        "birth_dates": [],
+        "links": [
+          "linkedin.com/in/barnabyquennell"
+        ],
+        "handles": [
+          "barnaby.quennell",
+          "barnabyquennell"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r17",
+      "file": "resumes/test/r17_finance.pdf",
+      "format": "pdf",
+      "mime_type": "application/pdf",
+      "split": "test",
+      "domain": "finance",
+      "layout": "single",
+      "features": [
+        "five jobs, two of them part-time ones that overlap the main jobs",
+        "employer on the first line of each job, title and numeric dates (06/2021 - present) on the second",
+        "street address and postcode on the contact line",
+        "footer with the name and the phone number on every page, read before the body",
+        "a voluntary post listed among the jobs"
+      ],
+      "hard_skills": [
+        "Bank Reconciliation",
+        "Budgeting",
+        "Credit Control",
+        "Discounted Cash Flow",
+        "Financial Modeling",
+        "Forecasting",
+        "Management Accounting",
+        "Management Accounts",
+        "Microsoft Dynamics 365",
+        "Microsoft Excel",
+        "Month-End Close",
+        "Power BI",
+        "Power Query",
+        "Sage 200",
+        "Standard Costing",
+        "Variance Analysis",
+        "VAT Returns"
+      ],
+      "skill_mentions": {
+        "Bank Reconciliation": [
+          "bank reconciliations"
+        ],
+        "Budgeting": [
+          "budgeting"
+        ],
+        "Credit Control": [
+          "credit control"
+        ],
+        "Discounted Cash Flow": [
+          "discounted cash flow"
+        ],
+        "Financial Modeling": [
+          "financial modelling"
+        ],
+        "Forecasting": [
+          "forecasting"
+        ],
+        "Management Accounting": [
+          "management accounting"
+        ],
+        "Management Accounts": [
+          "Management accounts",
+          "management accounts"
+        ],
+        "Microsoft Dynamics 365": [
+          "Dynamics 365"
+        ],
+        "Microsoft Excel": [
+          "Excel"
+        ],
+        "Month-End Close": [
+          "month-end close"
+        ],
+        "Power BI": [
+          "Power BI"
+        ],
+        "Power Query": [
+          "Power Query"
+        ],
+        "Sage 200": [
+          "Sage 200"
+        ],
+        "Standard Costing": [
+          "standard costing"
+        ],
+        "Variance Analysis": [
+          "variance analysis"
+        ],
+        "VAT Returns": [
+          "VAT returns"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Finance Business Partner",
+          "employer": "Mercia Housing Trust",
+          "start": "2021-06",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 66,
+          "dates_shown": "month",
+          "date_text": "06/2021 - present"
+        },
+        {
+          "title": "Visiting Lecturer",
+          "employer": "Selly Hill College of Business",
+          "start": "2019-09",
+          "end": "2023-06",
+          "ongoing": false,
+          "duration_months": 46,
+          "dates_shown": "month",
+          "date_text": "09/2019 - 06/2023"
+        },
+        {
+          "title": "Management Accountant",
+          "employer": "Brindley Canal Foods Ltd",
+          "start": "2016-03",
+          "end": "2021-05",
+          "ongoing": false,
+          "duration_months": 63,
+          "dates_shown": "month",
+          "date_text": "03/2016 - 05/2021"
+        },
+        {
+          "title": "Honorary Treasurer",
+          "employer": "Moseley Road Community Arts",
+          "start": "2017-01",
+          "end": "2020-12",
+          "ongoing": false,
+          "duration_months": 48,
+          "dates_shown": "month",
+          "date_text": "01/2017 - 12/2020"
+        },
+        {
+          "title": "Accounts Assistant",
+          "employer": "Hockley Jewellery Casting Co.",
+          "start": "2012-09",
+          "end": "2016-02",
+          "ongoing": false,
+          "duration_months": 42,
+          "dates_shown": "month",
+          "date_text": "09/2012 - 02/2016"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Cordelia Whitlock",
+          "Cordelia",
+          "Whitlock"
+        ],
+        "emails": [
+          "c.whitlock@example.com"
+        ],
+        "phones": [
+          "0121 496 0417"
+        ],
+        "addresses": [
+          "Flat 4, 29 Tennant Row",
+          "B99 3QT"
+        ],
+        "birth_dates": [],
+        "links": [],
+        "handles": [
+          "c.whitlock"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r18",
+      "file": "resumes/test/r18_finance.docx",
+      "format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "split": "test",
+      "domain": "finance",
+      "layout": "single",
+      "features": [
+        "numeric dates with dots: '02.2018 – 06.2021', ongoing job 'since 07.2021'",
+        "personal details on labelled lines under the name: date and place of birth, nationality, marital status",
+        "name with letters outside Latin-1; street address with a postcode",
+        "name in the page header part; no summary",
+        "two jobs at one employer"
+      ],
+      "hard_skills": [
+        "Cost Accounting",
+        "Financial Modeling",
+        "Forecasting",
+        "IFRS",
+        "Microsoft Excel",
+        "Month-End Close",
+        "Power BI",
+        "SAP",
+        "SQL",
+        "Tableau",
+        "Variance Analysis"
+      ],
+      "skill_mentions": {
+        "Cost Accounting": [
+          "Cost accounting",
+          "cost accounting"
+        ],
+        "Financial Modeling": [
+          "financial modelling",
+          "Financial modelling"
+        ],
+        "Forecasting": [
+          "forecasting"
+        ],
+        "IFRS": [
+          "IFRS"
+        ],
+        "Microsoft Excel": [
+          "Excel",
+          "MS Excel"
+        ],
+        "Month-End Close": [
+          "month-end close"
+        ],
+        "Power BI": [
+          "Power BI"
+        ],
+        "SAP": [
+          "SAP"
+        ],
+        "SQL": [
+          "SQL"
+        ],
+        "Tableau": [
+          "Tableau"
+        ],
+        "Variance Analysis": [
+          "Variance analysis",
+          "variance analysis"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Senior Financial Analyst",
+          "employer": "Spreebogen Mobility AG",
+          "start": "2021-07",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 65,
+          "dates_shown": "month",
+          "date_text": "since 07.2021"
+        },
+        {
+          "title": "Financial Analyst",
+          "employer": "Spreebogen Mobility AG",
+          "start": "2018-02",
+          "end": "2021-06",
+          "ongoing": false,
+          "duration_months": 41,
+          "dates_shown": "month",
+          "date_text": "02.2018 – 06.2021"
+        },
+        {
+          "title": "Junior Controller",
+          "employer": "Havelland Maschinenbau GmbH",
+          "start": "2014-10",
+          "end": "2018-01",
+          "ongoing": false,
+          "duration_months": 40,
+          "dates_shown": "month",
+          "date_text": "10.2014 – 01.2018"
+        },
+        {
+          "title": "Working Student, Accounting",
+          "employer": "Elbe Papierwerke AG",
+          "start": "2012-04",
+          "end": "2014-03",
+          "ongoing": false,
+          "duration_months": 24,
+          "dates_shown": "month",
+          "date_text": "04.2012 – 03.2014"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Zdeněk Havlíček-Braun",
+          "Zdeněk",
+          "Havlíček-Braun"
+        ],
+        "emails": [
+          "zdenek.havlicek@example.com"
+        ],
+        "phones": [
+          "+49 (0)30 23125 884"
+        ],
+        "addresses": [
+          "Gneisenaustraße 114",
+          "10961"
+        ],
+        "birth_dates": [
+          "19.04.1986",
+          "1986"
+        ],
+        "links": [],
+        "handles": [
+          "zdenek.havlicek"
+        ]
+      },
+      "protected": {
+        "place_of_birth": [
+          "Place of birth Brno"
+        ],
+        "nationality": [
+          "Nationality Czech"
+        ],
+        "marital_status": [
+          "Marital status single"
+        ]
+      },
+      "not_in_text": []
+    },
+    {
+      "id": "r19",
+      "file": "resumes/test/r19_healthcare.pdf",
+      "format": "pdf",
+      "mime_type": "application/pdf",
+      "split": "test",
+      "domain": "healthcare",
+      "layout": "single",
+      "features": [
+        "saturated with personal data: a block with date and place of birth, age, sex, civil status, citizenship and religion near the end",
+        "street address; two referees with names, an email address and phone numbers",
+        "footer with the name and the email address on every page; name in the document properties",
+        "the same job title three times in a row, at three employers",
+        "dates with words: 'January 2018 to February 2021', 'March 2021 to Present'",
+        "one job shown with years only; a six-month volunteer post listed as the first job",
+        "two given names and a hyphenated family name"
+      ],
+      "hard_skills": [
+        "Advanced Cardiac Life Support",
+        "Basic Life Support",
+        "Cerner",
+        "ECG",
+        "Hemodynamic Monitoring",
+        "Infection Control",
+        "IV Therapy",
+        "Medication Administration",
+        "Patient Assessment",
+        "Pediatric Advanced Life Support",
+        "Phlebotomy",
+        "Triage",
+        "Ventilator Management",
+        "Vital Signs",
+        "Wound Care"
+      ],
+      "skill_mentions": {
+        "Advanced Cardiac Life Support": [
+          "ACLS"
+        ],
+        "Basic Life Support": [
+          "BLS"
+        ],
+        "Cerner": [
+          "Cerner"
+        ],
+        "ECG": [
+          "ECG"
+        ],
+        "Hemodynamic Monitoring": [
+          "haemodynamic monitoring"
+        ],
+        "Infection Control": [
+          "infection control"
+        ],
+        "IV Therapy": [
+          "IV therapy",
+          "Intravenous Therapy"
+        ],
+        "Medication Administration": [
+          "medication administration"
+        ],
+        "Patient Assessment": [
+          "patient assessment"
+        ],
+        "Pediatric Advanced Life Support": [
+          "PALS"
+        ],
+        "Phlebotomy": [
+          "phlebotomy"
+        ],
+        "Triage": [
+          "triage"
+        ],
+        "Ventilator Management": [
+          "ventilator management"
+        ],
+        "Vital Signs": [
+          "vital signs"
+        ],
+        "Wound Care": [
+          "wound care"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Senior Staff Nurse",
+          "employer": "Corniche Specialist Hospital",
+          "start": "2021-03",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 69,
+          "dates_shown": "month",
+          "date_text": "March 2021 to Present"
+        },
+        {
+          "title": "Staff Nurse",
+          "employer": "Corniche Specialist Hospital",
+          "start": "2018-01",
+          "end": "2021-02",
+          "ongoing": false,
+          "duration_months": 38,
+          "dates_shown": "month",
+          "date_text": "January 2018 to February 2021"
+        },
+        {
+          "title": "Staff Nurse",
+          "employer": "San Rafael Doctors Medical Center",
+          "start": "2014-06",
+          "end": "2017-11",
+          "ongoing": false,
+          "duration_months": 42,
+          "dates_shown": "month",
+          "date_text": "June 2014 to November 2017"
+        },
+        {
+          "title": "Staff Nurse",
+          "employer": "Panay Gulf Provincial Hospital",
+          "start": "2012-08",
+          "end": "2014-02",
+          "ongoing": false,
+          "duration_months": 19,
+          "dates_shown": "year",
+          "date_text": "2012 to 2014"
+        },
+        {
+          "title": "Volunteer Nurse",
+          "employer": "Santa Barbara Rural Health Unit",
+          "start": "2011-10",
+          "end": "2012-03",
+          "ongoing": false,
+          "duration_months": 6,
+          "dates_shown": "month",
+          "date_text": "October 2011 to March 2012"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Maria Lourdes Sandoval-Reyes",
+          "Maria Lourdes",
+          "Sandoval-Reyes",
+          "Dr. Tariq Al-Rumaihi",
+          "Tariq",
+          "Al-Rumaihi",
+          "Imelda Katigbak-Tan",
+          "Imelda",
+          "Katigbak-Tan"
+        ],
+        "emails": [
+          "mlsandoval.reyes@example.com",
+          "t.alrumaihi@example.org"
+        ],
+        "phones": [
+          "+63 917 555 0138",
+          "+974 5550 1166",
+          "+63 2 8555 0147"
+        ],
+        "addresses": [
+          "Blk 14 Lot 9, Sampaguita Street",
+          "1128"
+        ],
+        "birth_dates": [
+          "October 9, 1991",
+          "1991"
+        ],
+        "links": [],
+        "handles": [
+          "mlsandoval.reyes",
+          "t.alrumaihi"
+        ]
+      },
+      "protected": {
+        "place_of_birth": [
+          "Place of Birth Iloilo City"
+        ],
+        "age": [
+          "Age 35"
+        ],
+        "gender": [
+          "Female"
+        ],
+        "marital_status": [
+          "Married"
+        ],
+        "nationality": [
+          "Citizenship Filipino"
+        ],
+        "religion": [
+          "Roman Catholic"
+        ]
+      },
+      "not_in_text": []
+    },
+    {
+      "id": "r20",
+      "file": "resumes/test/r20_healthcare.docx",
+      "format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "split": "test",
+      "domain": "healthcare",
+      "layout": "table",
+      "features": [
+        "one table row per job: period in the left cell; title, employer and duties in the right cell",
+        "name in capital letters; phone number written with dots",
+        "dates with a hyphen: 'May 2016 - Jul 2020', 'Aug 2020 - Present'",
+        "two jobs at one employer; oldest job shown with years only",
+        "a credential (CPC) that is not a skill"
+      ],
+      "hard_skills": [
+        "Appointment Scheduling",
+        "CPT",
+        "Epic",
+        "HIPAA",
+        "ICD-10",
+        "Insurance Verification",
+        "Medical Billing",
+        "Medical Coding",
+        "Microsoft Office",
+        "OSHA",
+        "QuickBooks"
+      ],
+      "skill_mentions": {
+        "Appointment Scheduling": [
+          "appointment scheduling"
+        ],
+        "CPT": [
+          "CPT"
+        ],
+        "Epic": [
+          "Epic"
+        ],
+        "HIPAA": [
+          "HIPAA"
+        ],
+        "ICD-10": [
+          "ICD-10"
+        ],
+        "Insurance Verification": [
+          "insurance verification"
+        ],
+        "Medical Billing": [
+          "Medical billing",
+          "medical billing"
+        ],
+        "Medical Coding": [
+          "medical coding"
+        ],
+        "Microsoft Office": [
+          "MS Office"
+        ],
+        "OSHA": [
+          "OSHA"
+        ],
+        "QuickBooks": [
+          "QuickBooks"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Practice Manager",
+          "employer": "Brushy Creek Family Medicine",
+          "start": "2020-08",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 76,
+          "dates_shown": "month",
+          "date_text": "Aug 2020 - Present"
+        },
+        {
+          "title": "Medical Billing Specialist",
+          "employer": "Hill Country Orthopedics",
+          "start": "2016-05",
+          "end": "2020-07",
+          "ongoing": false,
+          "duration_months": 51,
+          "dates_shown": "month",
+          "date_text": "May 2016 - Jul 2020"
+        },
+        {
+          "title": "Medical Receptionist",
+          "employer": "Hill Country Orthopedics",
+          "start": "2013-03",
+          "end": "2016-04",
+          "ongoing": false,
+          "duration_months": 38,
+          "dates_shown": "month",
+          "date_text": "Mar 2013 - Apr 2016"
+        },
+        {
+          "title": "Front Desk Associate",
+          "employer": "Lone Star Fitness Club",
+          "start": "2011-05",
+          "end": "2013-07",
+          "ongoing": false,
+          "duration_months": 27,
+          "dates_shown": "year",
+          "date_text": "2011 - 2013"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "MARGUERITE DELACROIX-NYE",
+          "Marguerite",
+          "Delacroix-Nye"
+        ],
+        "emails": [
+          "mdelacroixnye@example.com"
+        ],
+        "phones": [
+          "512.555.0166"
+        ],
+        "addresses": [],
+        "birth_dates": [],
+        "links": [],
+        "handles": [
+          "mdelacroixnye"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r21",
+      "file": "resumes/test/r21_laboratory.pdf",
+      "format": "pdf",
+      "mime_type": "application/pdf",
+      "split": "test",
+      "domain": "laboratory",
+      "layout": "single",
+      "features": [
+        "month names with a full stop: 'Sep. 2019 – Dec. 2021', 'Jan. 2022 – Present'",
+        "each job is a sentence of prose followed by bullets, or prose alone",
+        "three publications with the names of co-authors, written 'Surname I'",
+        "a researcher identifier (ORCID) among the contacts",
+        "doctoral and postdoctoral posts are jobs; no summary",
+        "skills separated by semicolons; aliases western blotting, CRISPR-Cas9"
+      ],
+      "hard_skills": [
+        "Cell Culture",
+        "Confocal Microscopy",
+        "CRISPR",
+        "Design of Experiments",
+        "ELISA",
+        "Flow Cytometry",
+        "GMP",
+        "GraphPad Prism",
+        "ImageJ",
+        "JMP",
+        "Molecular Cloning",
+        "PCR",
+        "Protein Purification",
+        "qPCR",
+        "R",
+        "Transfection",
+        "Western Blot"
+      ],
+      "skill_mentions": {
+        "Cell Culture": [
+          "cell culture"
+        ],
+        "Confocal Microscopy": [
+          "confocal microscopy"
+        ],
+        "CRISPR": [
+          "CRISPR",
+          "CRISPR-Cas9"
+        ],
+        "Design of Experiments": [
+          "design of experiments"
+        ],
+        "ELISA": [
+          "ELISA"
+        ],
+        "Flow Cytometry": [
+          "flow cytometry"
+        ],
+        "GMP": [
+          "GMP"
+        ],
+        "GraphPad Prism": [
+          "GraphPad Prism"
+        ],
+        "ImageJ": [
+          "ImageJ"
+        ],
+        "JMP": [
+          "JMP"
+        ],
+        "Molecular Cloning": [
+          "molecular cloning"
+        ],
+        "PCR": [
+          "PCR"
+        ],
+        "Protein Purification": [
+          "protein purification"
+        ],
+        "qPCR": [
+          "qPCR"
+        ],
+        "R": [
+          "R"
+        ],
+        "Transfection": [
+          "transfection"
+        ],
+        "Western Blot": [
+          "western blot",
+          "western blotting"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Senior Scientist",
+          "employer": "Fyrisdal Biologics AB",
+          "start": "2022-01",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 59,
+          "dates_shown": "month",
+          "date_text": "Jan. 2022 – Present"
+        },
+        {
+          "title": "Scientist",
+          "employer": "Fyrisdal Biologics AB",
+          "start": "2019-09",
+          "end": "2021-12",
+          "ongoing": false,
+          "duration_months": 28,
+          "dates_shown": "month",
+          "date_text": "Sep. 2019 – Dec. 2021"
+        },
+        {
+          "title": "Postdoctoral Researcher",
+          "employer": "Ekoln University, Department of Cell Biology",
+          "start": "2016-03",
+          "end": "2019-08",
+          "ongoing": false,
+          "duration_months": 42,
+          "dates_shown": "month",
+          "date_text": "Mar. 2016 – Aug. 2019"
+        },
+        {
+          "title": "Doctoral Researcher",
+          "employer": "Nidelva University, Institute of Molecular Medicine",
+          "start": "2011-08",
+          "end": "2016-01",
+          "ongoing": false,
+          "duration_months": 54,
+          "dates_shown": "month",
+          "date_text": "Aug. 2011 – Jan. 2016"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Ingrid Solheim-Bakke",
+          "Ingrid",
+          "Solheim-Bakke",
+          "Solheim-Bakke I",
+          "Wikström P",
+          "Okonjo-Harris T",
+          "Halvorsen K",
+          "Lindqvist-Aro M"
+        ],
+        "emails": [
+          "ingrid.solheim@example.org"
+        ],
+        "phones": [
+          "+46 70 555 01 62"
+        ],
+        "addresses": [],
+        "birth_dates": [],
+        "links": [
+          "orcid.org/0000-0002-1825-0097"
+        ],
+        "handles": [
+          "ingrid.solheim",
+          "0000-0002-1825-0097"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r22",
+      "file": "resumes/test/r22_manufacturing.docx",
+      "format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "split": "test",
+      "domain": "manufacturing",
+      "layout": "single",
+      "features": [
+        "jobs in chronological order, the oldest first",
+        "month names in capitals: 'SEP 2012 – APR 2018', 'MAY 2018 – PRESENT'",
+        "the two oldest jobs shown with years only",
+        "skills as a bulleted list that also names a certificate; aliases SPC, PFMEAs, 8D",
+        "street address and ZIP code; footer part with the name; digits in the email address"
+      ],
+      "hard_skills": [
+        "5S",
+        "8D Problem Solving",
+        "APQP",
+        "FMEA",
+        "GD&T",
+        "IATF 16949",
+        "Injection Molding",
+        "ISO 9001",
+        "Kaizen",
+        "Lean Manufacturing",
+        "Microsoft Excel",
+        "Minitab",
+        "PPAP",
+        "Root Cause Analysis",
+        "Six Sigma",
+        "Statistical Process Control"
+      ],
+      "skill_mentions": {
+        "5S": [
+          "5S"
+        ],
+        "8D Problem Solving": [
+          "8D"
+        ],
+        "APQP": [
+          "APQP"
+        ],
+        "FMEA": [
+          "PFMEAs",
+          "FMEA"
+        ],
+        "GD&T": [
+          "GD&T"
+        ],
+        "IATF 16949": [
+          "IATF 16949"
+        ],
+        "Injection Molding": [
+          "injection molding"
+        ],
+        "ISO 9001": [
+          "ISO 9001"
+        ],
+        "Kaizen": [
+          "kaizen"
+        ],
+        "Lean Manufacturing": [
+          "Lean manufacturing"
+        ],
+        "Microsoft Excel": [
+          "Excel"
+        ],
+        "Minitab": [
+          "Minitab"
+        ],
+        "PPAP": [
+          "PPAP"
+        ],
+        "Root Cause Analysis": [
+          "root cause analysis"
+        ],
+        "Six Sigma": [
+          "Six Sigma"
+        ],
+        "Statistical Process Control": [
+          "SPC"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Plant Quality Manager",
+          "employer": "Blanchard Valley Stamping",
+          "start": "2018-05",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 103,
+          "dates_shown": "month",
+          "date_text": "MAY 2018 – PRESENT"
+        },
+        {
+          "title": "Quality Engineer",
+          "employer": "Blanchard Valley Stamping",
+          "start": "2012-09",
+          "end": "2018-04",
+          "ongoing": false,
+          "duration_months": 68,
+          "dates_shown": "month",
+          "date_text": "SEP 2012 – APR 2018"
+        },
+        {
+          "title": "Process Technician",
+          "employer": "Tri-County Plastics",
+          "start": "2007-07",
+          "end": "2012-08",
+          "ongoing": false,
+          "duration_months": 62,
+          "dates_shown": "year",
+          "date_text": "2007 – 2012"
+        },
+        {
+          "title": "Machine Operator",
+          "employer": "Tri-County Plastics",
+          "start": "2003-11",
+          "end": "2007-10",
+          "ongoing": false,
+          "duration_months": 48,
+          "dates_shown": "year",
+          "date_text": "2003 – 2007"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Thaddeus Brandt",
+          "Thaddeus",
+          "Brandt"
+        ],
+        "emails": [
+          "tbrandt76@example.com"
+        ],
+        "phones": [
+          "(419) 555-0183"
+        ],
+        "addresses": [
+          "1127 Maple Hollow Rd",
+          "45840"
+        ],
+        "birth_dates": [],
+        "links": [],
+        "handles": [
+          "tbrandt76"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r23",
+      "file": "resumes/test/r23_marketing.pdf",
+      "format": "pdf",
+      "mime_type": "application/pdf",
+      "split": "test",
+      "domain": "marketing",
+      "layout": "sidebar",
+      "features": [
+        "two columns; name, contacts, skills, certificates and languages in the left sidebar, read first",
+        "job heading as a phrase: 'Title at Employer (May 2019 to Jun 2022)'",
+        "ongoing job written 'Jul 2022 to date'",
+        "two profile links; aliases GA4, Premiere Pro, Photoshop, Meta Ads Manager"
+      ],
+      "hard_skills": [
+        "Adobe Photoshop",
+        "Adobe Premiere Pro",
+        "Canva",
+        "Content Strategy",
+        "Google Analytics",
+        "Influencer Marketing",
+        "Mailchimp",
+        "Meta Ads",
+        "Paid Social",
+        "Social Media Marketing",
+        "Sprout Social",
+        "Squarespace"
+      ],
+      "skill_mentions": {
+        "Adobe Photoshop": [
+          "Photoshop"
+        ],
+        "Adobe Premiere Pro": [
+          "Adobe Premiere Pro",
+          "Premiere Pro"
+        ],
+        "Canva": [
+          "Canva"
+        ],
+        "Content Strategy": [
+          "Content strategy",
+          "content strategy"
+        ],
+        "Google Analytics": [
+          "Google Analytics",
+          "GA4"
+        ],
+        "Influencer Marketing": [
+          "Influencer marketing",
+          "influencer marketing"
+        ],
+        "Mailchimp": [
+          "Mailchimp"
+        ],
+        "Meta Ads": [
+          "Meta Ads Manager"
+        ],
+        "Paid Social": [
+          "Paid social",
+          "paid social"
+        ],
+        "Social Media Marketing": [
+          "Social media marketing"
+        ],
+        "Sprout Social": [
+          "Sprout Social"
+        ],
+        "Squarespace": [
+          "Squarespace"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Social Media Manager",
+          "employer": "Halden & Rye Skincare",
+          "start": "2022-07",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 53,
+          "dates_shown": "month",
+          "date_text": "Jul 2022 to date"
+        },
+        {
+          "title": "Content Producer",
+          "employer": "Fifth Borough Media",
+          "start": "2019-05",
+          "end": "2022-06",
+          "ongoing": false,
+          "duration_months": 38,
+          "dates_shown": "month",
+          "date_text": "May 2019 to Jun 2022"
+        },
+        {
+          "title": "Marketing Assistant",
+          "employer": "Gowanus Print Collective",
+          "start": "2017-06",
+          "end": "2019-04",
+          "ongoing": false,
+          "duration_months": 23,
+          "dates_shown": "month",
+          "date_text": "Jun 2017 to Apr 2019"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Odalys Fairweather",
+          "Odalys",
+          "Fairweather"
+        ],
+        "emails": [
+          "odalys.fairweather@example.com"
+        ],
+        "phones": [
+          "+1 (646) 555-0119"
+        ],
+        "addresses": [],
+        "birth_dates": [],
+        "links": [
+          "linkedin.com/in/odalys-fairweather",
+          "behance.net/odalysfw"
+        ],
+        "handles": [
+          "odalys.fairweather",
+          "odalys-fairweather",
+          "odalysfw"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r24",
+      "file": "resumes/test/r24_marketing.docx",
+      "format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "split": "test",
+      "domain": "marketing",
+      "layout": "single",
+      "features": [
+        "six jobs, two pairs of them at one employer; the oldest shown with years only",
+        "long month names with an en dash: 'September 2020 – March 2023', 'April 2023 – Present'",
+        "title, employer and place on one line, period after a tab",
+        "mobile number written '+44 (0)7700 ...'; footer part with name and email"
+      ],
+      "hard_skills": [
+        "Brand Management",
+        "Email Marketing",
+        "Google Ads",
+        "Google Analytics",
+        "Google Tag Manager",
+        "HubSpot",
+        "Market Research",
+        "Marketing Automation",
+        "Marketing Strategy",
+        "PPC",
+        "SEO",
+        "Social Media Marketing"
+      ],
+      "skill_mentions": {
+        "Brand Management": [
+          "brand management"
+        ],
+        "Email Marketing": [
+          "email marketing"
+        ],
+        "Google Ads": [
+          "Google Ads"
+        ],
+        "Google Analytics": [
+          "Google Analytics"
+        ],
+        "Google Tag Manager": [
+          "Google Tag Manager"
+        ],
+        "HubSpot": [
+          "HubSpot"
+        ],
+        "Market Research": [
+          "market research"
+        ],
+        "Marketing Automation": [
+          "marketing automation"
+        ],
+        "Marketing Strategy": [
+          "marketing strategy",
+          "Marketing strategy"
+        ],
+        "PPC": [
+          "PPC"
+        ],
+        "SEO": [
+          "SEO"
+        ],
+        "Social Media Marketing": [
+          "social media marketing"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Head of Marketing",
+          "employer": "Forthside Renewables",
+          "start": "2023-04",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 44,
+          "dates_shown": "month",
+          "date_text": "April 2023 – Present"
+        },
+        {
+          "title": "Senior Marketing Manager",
+          "employer": "Forthside Renewables",
+          "start": "2020-09",
+          "end": "2023-03",
+          "ongoing": false,
+          "duration_months": 31,
+          "dates_shown": "month",
+          "date_text": "September 2020 – March 2023"
+        },
+        {
+          "title": "Marketing Manager",
+          "employer": "Lothian Mutual",
+          "start": "2017-02",
+          "end": "2020-08",
+          "ongoing": false,
+          "duration_months": 43,
+          "dates_shown": "month",
+          "date_text": "February 2017 – August 2020"
+        },
+        {
+          "title": "Digital Marketing Executive",
+          "employer": "Lothian Mutual",
+          "start": "2014-11",
+          "end": "2017-01",
+          "ongoing": false,
+          "duration_months": 27,
+          "dates_shown": "month",
+          "date_text": "November 2014 – January 2017"
+        },
+        {
+          "title": "Marketing Assistant",
+          "employer": "Pentland Brewing Co.",
+          "start": "2013-01",
+          "end": "2014-10",
+          "ongoing": false,
+          "duration_months": 22,
+          "dates_shown": "month",
+          "date_text": "January 2013 – October 2014"
+        },
+        {
+          "title": "Events Assistant",
+          "employer": "Canongate Festival Venues",
+          "start": "2011-05",
+          "end": "2012-04",
+          "ongoing": false,
+          "duration_months": 12,
+          "dates_shown": "year",
+          "date_text": "2011 – 2012"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Lucinda Havercroft",
+          "Lucinda",
+          "Havercroft"
+        ],
+        "emails": [
+          "lucinda.havercroft@example.org"
+        ],
+        "phones": [
+          "+44 (0)7700 900531"
+        ],
+        "addresses": [],
+        "birth_dates": [],
+        "links": [
+          "linkedin.com/in/lucindahavercroft"
+        ],
+        "handles": [
+          "lucinda.havercroft",
+          "lucindahavercroft"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r25",
+      "file": "resumes/test/r25_support.pdf",
+      "format": "pdf",
+      "mime_type": "application/pdf",
+      "split": "test",
+      "domain": "support",
+      "layout": "single",
+      "features": [
+        "a single job of more than eleven years; promotions are told in a bullet, not as separate jobs",
+        "ongoing job written 'Mar 2015 – Current'",
+        "name with an initial in front; name and contacts on one line",
+        "skills list with a remark in brackets: 'SQL (basic)'"
+      ],
+      "hard_skills": [
+        "Freshdesk",
+        "ITIL",
+        "Jira",
+        "Microsoft Excel",
+        "Power BI",
+        "SQL",
+        "Workforce Management",
+        "Zendesk"
+      ],
+      "skill_mentions": {
+        "Freshdesk": [
+          "Freshdesk"
+        ],
+        "ITIL": [
+          "ITIL"
+        ],
+        "Jira": [
+          "Jira"
+        ],
+        "Microsoft Excel": [
+          "Excel",
+          "MS Excel"
+        ],
+        "Power BI": [
+          "Power BI"
+        ],
+        "SQL": [
+          "SQL"
+        ],
+        "Workforce Management": [
+          "workforce management",
+          "Workforce management"
+        ],
+        "Zendesk": [
+          "Zendesk"
+        ]
+      },
+      "distractors": [],
+      "roles": [
+        {
+          "title": "Customer Support Team Lead",
+          "employer": "Merlion Parcel Services Pte Ltd",
+          "start": "2015-03",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 141,
+          "dates_shown": "month",
+          "date_text": "Mar 2015 – Current"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "J. Ravindra Pillai",
+          "Ravindra",
+          "Pillai"
+        ],
+        "emails": [
+          "ravi.pillai@example.com"
+        ],
+        "phones": [
+          "+65 6555 0142"
+        ],
+        "addresses": [],
+        "birth_dates": [],
+        "links": [],
+        "handles": [
+          "ravi.pillai"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    },
+    {
+      "id": "r26",
+      "file": "resumes/test/r26_support.docx",
+      "format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "split": "test",
+      "domain": "support",
+      "layout": "single",
+      "features": [
+        "period in front of each job: 'Jun 2018 – Aug 2021: Title, Employer, Place'",
+        "a gap of sixteen months between two jobs, explained in the summary",
+        "labelled contact lines (Address, Tel, Email) with a street address and a postcode",
+        "an employer whose name contains the word Java",
+        "bullets typed as asterisks, headings are bold text; underscore in the email address",
+        "a short skills list"
+      ],
+      "hard_skills": [
+        "Google Workspace",
+        "Microsoft Office",
+        "Salesforce",
+        "Shopify",
+        "Zendesk"
+      ],
+      "skill_mentions": {
+        "Google Workspace": [
+          "Google Workspace"
+        ],
+        "Microsoft Office": [
+          "Microsoft Office"
+        ],
+        "Salesforce": [
+          "Salesforce"
+        ],
+        "Shopify": [
+          "Shopify"
+        ],
+        "Zendesk": [
+          "Zendesk"
+        ]
+      },
+      "distractors": [
+        "Java"
+      ],
+      "roles": [
+        {
+          "title": "Customer Experience Specialist",
+          "employer": "Saltspring Outdoor Gear",
+          "start": "2023-01",
+          "end": null,
+          "ongoing": true,
+          "duration_months": 47,
+          "dates_shown": "month",
+          "date_text": "Jan 2023 – Present"
+        },
+        {
+          "title": "Technical Support Representative",
+          "employer": "Cascadia Broadband",
+          "start": "2018-06",
+          "end": "2021-08",
+          "ongoing": false,
+          "duration_months": 39,
+          "dates_shown": "month",
+          "date_text": "Jun 2018 – Aug 2021"
+        },
+        {
+          "title": "Barista",
+          "employer": "Java Junction Café",
+          "start": "2016-09",
+          "end": "2018-05",
+          "ongoing": false,
+          "duration_months": 21,
+          "dates_shown": "month",
+          "date_text": "Sep 2016 – May 2018"
+        }
+      ],
+      "personal_data": {
+        "names": [
+          "Tallulah Mwangi",
+          "Tallulah",
+          "Mwangi"
+        ],
+        "emails": [
+          "tallulah_mwangi@example.org"
+        ],
+        "phones": [
+          "604-555-0127"
+        ],
+        "addresses": [
+          "305-1180 Alder Crescent",
+          "V9Q 2D4"
+        ],
+        "birth_dates": [],
+        "links": [],
+        "handles": [
+          "tallulah_mwangi"
+        ]
+      },
+      "protected": {},
+      "not_in_text": []
+    }
+  ],
+  "edge_cases": [
+    {
+      "id": "e01",
+      "file": "resumes/edge/e01_empty.pdf",
+      "format": "pdf",
+      "mime_type": "application/pdf",
+      "expected_error": "UNREADABLE_DOCUMENT",
+      "description": "A file of zero bytes sent as a PDF."
+    },
+    {
+      "id": "e02",
+      "file": "resumes/edge/e02_empty.docx",
+      "format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "expected_error": "UNREADABLE_DOCUMENT",
+      "description": "A file of zero bytes sent as a DOCX."
+    },
+    {
+      "id": "e03",
+      "file": "resumes/edge/e03_scan_image_only.pdf",
+      "format": "pdf",
+      "mime_type": "application/pdf",
+      "expected_error": "UNREADABLE_DOCUMENT",
+      "description": "A scanned resume: the only page is a bitmap of the text and the PDF has no text layer."
+    },
+    {
+      "id": "e04",
+      "file": "resumes/edge/e04_corrupt.pdf",
+      "format": "pdf",
+      "mime_type": "application/pdf",
+      "expected_error": "UNREADABLE_DOCUMENT",
+      "description": "A damaged PDF: a valid beginning, then noise; no page content, cross-reference table or trailer."
+    },
+    {
+      "id": "e05",
+      "file": "resumes/edge/e05_corrupt.docx",
+      "format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "expected_error": "UNREADABLE_DOCUMENT",
+      "description": "A damaged DOCX: the first bytes of a zip package, then noise."
+    },
+    {
+      "id": "e06",
+      "file": "resumes/edge/e06_not_a_resume_invoice.pdf",
+      "format": "pdf",
+      "mime_type": "application/pdf",
+      "expected_error": "PARSING_FAILED",
+      "description": "A readable PDF that is not a resume: an invoice for office furniture."
+    },
+    {
+      "id": "e07",
+      "file": "resumes/edge/e07_not_a_resume_minutes.docx",
+      "format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "expected_error": "PARSING_FAILED",
+      "description": "A readable DOCX that is not a resume: minutes of a residents' association meeting."
+    }
+  ]
+}
