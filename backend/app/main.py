@@ -23,7 +23,11 @@ Prototype API of Hit&Quit (EP-01). Model 2 compares a candidate profile
 vector with historical employee profiles **of the same organisation (tenant)**
 and estimates tenure and early-exit risk with supporting matches.
 
-* Search: cosine similarity over pgvector, scoped to `tenant_id`;
+* Authentication: every `/api/v1` request needs `Authorization: Bearer <token>`.
+  The token names the caller's organisation (tenant) and role. No endpoint
+  accepts a tenant id from the request, and a record of another tenant is
+  answered with 404, exactly like a record that does not exist.
+* Search: cosine similarity over pgvector, scoped to the caller's tenant;
   up to K={DEFAULT_NEIGHBOR_LIMIT} eligible historical profiles are used.
 * At least N={DEFAULT_MINIMUM_NEIGHBORS} eligible profiles are needed; otherwise
   the response is `insufficient_data` with all metrics `null`.
@@ -51,7 +55,11 @@ OPENAPI_TAGS = [
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    configure_logging(get_settings().log_level)
+    settings = get_settings()
+    configure_logging(settings.log_level)
+    # Refuse to start, rather than fail on the first request, when requests
+    # cannot be authenticated.
+    settings.require_auth_jwt_secret()
     yield
     # Close the connection pool cleanly on shutdown.
     await engine.dispose()

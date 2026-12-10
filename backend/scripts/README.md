@@ -56,6 +56,24 @@ The embedding model and its revision are configured through
 384-dimensional normalized vectors, and both its name and revision are stored
 in `resumes.embedding_model`.
 
+# Issue a development access token
+
+Every `/api/v1/*` request needs `Authorization: Bearer <token>`. The tenant of
+a request is the `tenant_id` claim of the token; it is never sent in the body
+or the query. Until SSO exists, tokens are signed locally with
+`AUTH_JWT_SECRET` (environment or `backend/.env`), which must have the value
+the API was started with:
+
+```powershell
+python -m scripts.dev_token --tenant-id <tenant uuid>
+python -m scripts.dev_token --tenant-id <tenant uuid> --role viewer --ttl-minutes 15
+```
+
+Roles: `admin` and `hr_manager` (default) may create data; `analyst` and
+`viewer` only read. The token is valid for 60 minutes unless `--ttl-minutes`
+(1 to 1440) says otherwise. Anyone who knows the key can issue a token for any
+tenant, so keep the key out of the repository and out of shared channels.
+
 # Run a test prediction
 
 Start PostgreSQL and the API stack from the repository root:

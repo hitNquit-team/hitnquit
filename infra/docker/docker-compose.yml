@@ -29,6 +29,8 @@ services:
     environment:
       - DATABASE_URL=${DATABASE_URL}
       - LOG_LEVEL=${LOG_LEVEL}
+      # Empty or missing: the API refuses to start and says how to create a key.
+      - AUTH_JWT_SECRET=${AUTH_JWT_SECRET:-}
     volumes:
       - ../../backend/app:/app/backend/app
     depends_on:

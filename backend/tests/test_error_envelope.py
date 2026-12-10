@@ -37,7 +37,7 @@ class _HealthySession:
         return None
 
 
-def _client_with(session: object) -> AsyncClient:
+def _client_with(session: object, headers: dict[str, str]) -> AsyncClient:
     async def override_get_db():
         yield session
 
@@ -47,22 +47,23 @@ def _client_with(session: object) -> AsyncClient:
     return AsyncClient(
         transport=ASGITransport(app=app, raise_app_exceptions=False),
         base_url="http://test",
+        headers=headers,
     )
 
 
 @pytest_asyncio.fixture
-async def broken_client():
+async def broken_client(auth_headers):
     try:
-        async with _client_with(_BrokenSession()) as client:
+        async with _client_with(_BrokenSession(), auth_headers()) as client:
             yield client
     finally:
         app.dependency_overrides.pop(get_db, None)
 
 
 @pytest_asyncio.fixture
-async def healthy_client():
+async def healthy_client(auth_headers):
     try:
-        async with _client_with(_HealthySession()) as client:
+        async with _client_with(_HealthySession(), auth_headers()) as client:
             yield client
     finally:
         app.dependency_overrides.pop(get_db, None)
@@ -97,10 +98,7 @@ async def test_wrong_method_uses_the_envelope_and_keeps_the_allow_header(broken_
 
 @pytest.mark.asyncio
 async def test_request_validation_error_uses_the_envelope_with_details(broken_client) -> None:
-    response = await broken_client.get(
-        "/api/v1/predictions/not-a-uuid",
-        params={"tenant_id": str(uuid.uuid4())},
-    )
+    response = await broken_client.get("/api/v1/predictions/not-a-uuid")
 
     error = _assert_error(response, 422, "VALIDATION_ERROR")
     assert error["details"] == [
@@ -138,10 +136,7 @@ async def test_unexpected_exception_is_logged_with_the_request_id_and_not_shown(
     caplog,
 ) -> None:
     with caplog.at_level(logging.ERROR, logger="app.core.errors"):
-        response = await broken_client.get(
-            f"/api/v1/predictions/{uuid.uuid4()}",
-            params={"tenant_id": str(uuid.uuid4())},
-        )
+        response = await broken_client.get(f"/api/v1/predictions/{uuid.uuid4()}")
 
     error = _assert_error(response, 500, "INTERNAL_ERROR")
     assert error["message"] == "Internal server error."

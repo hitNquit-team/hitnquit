@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import Employee, Prediction, PredictionMatch, Resume
+from app.db.models import Employee, Prediction, PredictionMatch, Resume, Vacancy
 from app.services.similarity_search import (
     SimilarProfile,
     find_similar_profiles,
@@ -98,6 +98,14 @@ class PredictionRunResult:
 
 class PredictionPersistenceError(RuntimeError):
     """Raised when a prediction and its matches cannot be persisted."""
+
+
+class TenantResourceNotFoundError(LookupError):
+    """An employee, resume or vacancy does not exist for the caller's tenant.
+
+    A record of another tenant raises the same error with the same message as
+    a record that does not exist at all, so its existence is not disclosed.
+    """
 
 
 class PredictionCalculationError(RuntimeError):
@@ -246,7 +254,7 @@ async def _load_prediction_resume(
         )
     )
     if employee is None:
-        raise LookupError("employee does not belong to the authorized tenant")
+        raise TenantResourceNotFoundError("Employee not found for the authorized tenant.")
 
     resume = await session.scalar(
         select(Resume).where(
@@ -255,11 +263,27 @@ async def _load_prediction_resume(
         )
     )
     if resume is None:
-        raise LookupError("resume does not belong to the employee")
+        raise TenantResourceNotFoundError("Resume not found for the employee.")
     if resume.embedding is None:
         raise ValueError("resume embedding is required for prediction")
 
     return resume
+
+
+async def _require_tenant_vacancy(
+    session: AsyncSession,
+    *,
+    auth_context: AuthorizedTenantContext,
+    vacancy_id: uuid.UUID,
+) -> None:
+    found = await session.scalar(
+        select(Vacancy.id).where(
+            Vacancy.id == vacancy_id,
+            Vacancy.tenant_id == auth_context.tenant_id,
+        )
+    )
+    if found is None:
+        raise TenantResourceNotFoundError("Vacancy not found for the authorized tenant.")
 
 
 async def _run_prediction(
@@ -316,11 +340,13 @@ def _create_prediction_record(
     resume_id: uuid.UUID,
     values: PredictionValues | None,
     evidence: dict[str, Any],
+    vacancy_id: uuid.UUID | None = None,
 ) -> Prediction:
     return Prediction(
         id=uuid.uuid4(),
         employee_id=employee_id,
         resume_id=resume_id,
+        vacancy_id=vacancy_id,
         predicted_tenure=(
             None
             if values is None
@@ -372,8 +398,14 @@ async def create_prediction(
     neighbor_limit: int = DEFAULT_NEIGHBOR_LIMIT,
     minimum_neighbors: int | None = DEFAULT_MINIMUM_NEIGHBORS,
     candidate_embedding: Sequence[float] | None = None,
+    vacancy_id: uuid.UUID | None = None,
 ) -> PredictionRunResult:
-    """Create one immutable prediction using only the caller's tenant history."""
+    """Create one immutable prediction using only the caller's tenant history.
+
+    ``vacancy_id`` is stored with the prediction. The employee, the resume and
+    the vacancy must all belong to the caller's tenant; otherwise
+    ``TenantResourceNotFoundError`` is raised and nothing is written.
+    """
     required_neighbors = _validate_prediction_request(
         neighbor_limit=neighbor_limit,
         minimum_neighbors=minimum_neighbors,
@@ -384,6 +416,12 @@ async def create_prediction(
         employee_id=employee_id,
         resume_id=resume_id,
     )
+    if vacancy_id is not None:
+        await _require_tenant_vacancy(
+            session,
+            auth_context=auth_context,
+            vacancy_id=vacancy_id,
+        )
     resolved_embedding = (
         resume.embedding
         if candidate_embedding is None
@@ -413,6 +451,7 @@ async def create_prediction(
     prediction = _create_prediction_record(
         employee_id=employee_id,
         resume_id=resume_id,
+        vacancy_id=vacancy_id,
         values=values,
         evidence=evidence,
     )

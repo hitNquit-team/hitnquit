@@ -251,35 +251,36 @@ class PredictionServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(1, evidence["prediction"]["neighbor_count"])
 
     def test_model2_request_validates_required_fields_and_embedding_dimension(self) -> None:
-        tenant_id = uuid.uuid4()
         vacancy_id = uuid.uuid4()
         valid_vector = [1.0] + [0.0] * 383
 
         request = Model2PredictionRequest(
-            tenant_id=tenant_id,
             candidate_embedding=valid_vector,
             vacancy_id=vacancy_id,
         )
-        self.assertEqual(tenant_id, request.tenant_id)
         self.assertEqual(vacancy_id, request.vacancy_id)
         self.assertEqual(384, len(request.candidate_embedding))
 
         with self.assertRaises(ValidationError):
             Model2PredictionRequest(
-                tenant_id=tenant_id,
                 candidate_embedding=[0.0] * 384,
                 vacancy_id=vacancy_id,
             )
         with self.assertRaises(ValidationError):
             Model2PredictionRequest(
-                tenant_id=tenant_id,
                 candidate_embedding=[1.0] * 383,
                 vacancy_id=vacancy_id,
             )
         with self.assertRaises(ValidationError):
             Model2PredictionRequest(
-                tenant_id=tenant_id,
                 candidate_embedding=valid_vector,
+            )
+        # The tenant is taken from the access token; a request may not name one.
+        with self.assertRaises(ValidationError):
+            Model2PredictionRequest(
+                tenant_id=uuid.uuid4(),
+                candidate_embedding=valid_vector,
+                vacancy_id=vacancy_id,
             )
 
     async def test_model2_adapter_returns_explicit_insufficient_metrics(self) -> None:

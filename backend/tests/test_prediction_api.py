@@ -10,15 +10,12 @@ from app.db.models import Prediction, PredictionMatch
 from app.schemas.prediction import Model2PredictionResponse
 from app.services.similarity_search import SimilarProfile
 
-_VACANCY_ID = uuid.UUID("00000000-0000-0000-0000-000000000201")
 
-
-def _request_payload(scenario: dict, *, vacancy_id: uuid.UUID = _VACANCY_ID) -> dict:
+def _request_payload(scenario: dict, *, vacancy_id: uuid.UUID | None = None) -> dict:
     return {
-        "tenant_id": str(scenario["tenant_id"]),
         "employee_id": str(scenario["candidate_id"]),
         "resume_id": str(scenario["resume_id"]),
-        "vacancy_id": str(vacancy_id),
+        "vacancy_id": str(vacancy_id or scenario["vacancy_id"]),
         "candidate_embedding": scenario["candidate_embedding"],
     }
 
@@ -26,7 +23,7 @@ def _request_payload(scenario: dict, *, vacancy_id: uuid.UUID = _VACANCY_ID) -> 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "invalid_request",
-    ["short_embedding", "zero_embedding", "out_of_range", "missing_vacancy", "extra_field"],
+    ["short_embedding", "zero_embedding", "out_of_range", "missing_vacancy", "extra_field", "tenant_in_body"],
 )
 async def test_prediction_api_validates_request_schema(
     api_client,
@@ -43,6 +40,9 @@ async def test_prediction_api_validates_request_schema(
         payload["candidate_embedding"] = [1.1] + [0.0] * 383
     elif invalid_request == "missing_vacancy":
         del payload["vacancy_id"]
+    elif invalid_request == "tenant_in_body":
+        # The tenant comes from the token only; naming one is an error, not ignored.
+        payload["tenant_id"] = str(scenario["tenant_id"])
     else:
         payload["unexpected"] = True
 
@@ -74,13 +74,14 @@ async def test_prediction_api_persists_successful_prediction_and_matches(
     assert result.risk_score == 0.4167
     assert result.likely_reason == "relocation"
     assert result.confidence == 0.3333
-    assert result.evidence["vacancy_id"] == str(_VACANCY_ID)
+    assert result.evidence["vacancy_id"] == str(scenario["vacancy_id"])
     assert result.evidence["status"] == "completed"
 
     prediction = await test_db_session.scalar(
         select(Prediction).where(Prediction.employee_id == scenario["candidate_id"])
     )
     assert prediction is not None
+    assert prediction.vacancy_id == scenario["vacancy_id"]
     matches = await test_db_session.scalars(
         select(PredictionMatch)
         .where(PredictionMatch.prediction_id == prediction.id)
@@ -184,12 +185,10 @@ async def test_saving_another_prediction_does_not_mutate_saved_prediction_or_mat
 
     second_response = await api_client.post(
         "/api/v1/predictions/test-model2",
-        json=_request_payload(
-            scenario,
-            vacancy_id=uuid.UUID("00000000-0000-0000-0000-000000000202"),
-        ),
+        json=_request_payload(scenario, vacancy_id=scenario["second_vacancy_id"]),
     )
     assert second_response.status_code == 200
+    assert second_response.json()["evidence"]["vacancy_id"] == str(scenario["second_vacancy_id"])
 
     saved_prediction = await test_db_session.scalar(
         select(Prediction).where(Prediction.id == original_id)
@@ -216,15 +215,15 @@ async def test_saving_another_prediction_does_not_mutate_saved_prediction_or_mat
         for match in saved_matches
     ] == original_match_values
 
-    read_response = await api_client.get(
-        f"/api/v1/predictions/{original_id}",
-        params={"tenant_id": str(scenario["tenant_id"])},
-    )
+    read_response = await api_client.get(f"/api/v1/predictions/{original_id}")
     assert read_response.status_code == 200
     read_result = Model2PredictionResponse.model_validate(read_response.json())
     assert read_result.status == "completed"
     assert read_result.predicted_tenure == float(original_values[0])
     assert read_result.risk_score == float(original_values[1])
+    # A stored prediction reads exactly as the POST that created it returned it,
+    # vacancy and model version included.
+    assert read_response.json() == first_response.json()
 
 
 @pytest.mark.asyncio

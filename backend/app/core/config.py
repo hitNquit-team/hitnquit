@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL, make_url
 
@@ -20,12 +20,18 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 ASYNC_DRIVER = "postgresql+asyncpg"
 SYNC_DRIVER = "postgresql+psycopg2"
 
+# HS256 needs a key of at least 256 bits.
+MIN_JWT_SECRET_LENGTH = 32
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=BACKEND_DIR / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        # A rejected value may be a password or a signing key: name the
+        # setting in the error, never print what was supplied.
+        hide_input_in_errors=True,
     )
 
     database_url: str = Field(
@@ -39,6 +45,14 @@ class Settings(BaseSettings):
         default="INFO",
         description="Level of the application log (case-insensitive).",
     )
+    auth_jwt_secret: SecretStr | None = Field(
+        default=None,
+        description=(
+            "Key that signs and verifies access tokens (HS256), at least "
+            f"{MIN_JWT_SECRET_LENGTH} characters. The API does not start without "
+            "it; tools that only need the database (Alembic, seed) do."
+        ),
+    )
 
     @field_validator("database_url")
     @classmethod
@@ -50,6 +64,28 @@ class Settings(BaseSettings):
     @classmethod
     def _upper_case_level(cls, value: object) -> object:
         return value.strip().upper() if isinstance(value, str) else value
+
+    @field_validator("auth_jwt_secret", mode="before")
+    @classmethod
+    def _blank_secret_is_unset(cls, value: object) -> object:
+        # AUTH_JWT_SECRET= in a .env copied from the example means "not set yet".
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @field_validator("auth_jwt_secret")
+    @classmethod
+    def _reject_weak_secret(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None and len(value.get_secret_value()) < MIN_JWT_SECRET_LENGTH:
+            raise ValueError(f"must be at least {MIN_JWT_SECRET_LENGTH} characters long")
+        return value
+
+    def require_auth_jwt_secret(self) -> str:
+        """Return the signing key, or fail loudly: nothing may be served without it."""
+        if self.auth_jwt_secret is None:
+            raise RuntimeError(
+                "AUTH_JWT_SECRET is not set, so requests cannot be authenticated. "
+                "Generate one: python -c \"import secrets; print(secrets.token_urlsafe(48))\""
+            )
+        return self.auth_jwt_secret.get_secret_value()
 
     @property
     def async_database_url(self) -> URL:

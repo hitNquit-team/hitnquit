@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import WRITE_ROLES, AuthenticatedRoute, get_tenant_context, require_role
 from app.core.errors import InvalidRequestError, NotFoundError, PersistenceError
 from app.db.models import Employee, Prediction
 from app.db.session import get_db
@@ -16,10 +17,12 @@ from app.schemas.errors import ErrorResponse
 from app.schemas.prediction import Model2PredictionApiRequest, Model2PredictionResponse
 from app.schemas.prediction_examples import (
     COMPLETED_RESPONSE_EXAMPLE,
-    NOT_FOUND_EXAMPLE,
+    FORBIDDEN_EXAMPLE,
+    NOT_FOUND_EXAMPLES,
     PERSISTENCE_ERROR_EXAMPLE,
     PREDICTION_RESPONSE_EXAMPLES,
     REQUEST_EXAMPLES,
+    UNAUTHORIZED_EXAMPLE,
     VALIDATION_ERROR_EXAMPLES,
 )
 from app.services.prediction_service import (
@@ -28,6 +31,7 @@ from app.services.prediction_service import (
     EVIDENCE_MATCH_COUNT,
     AuthorizedTenantContext,
     PredictionPersistenceError,
+    TenantResourceNotFoundError,
     WeightedRetentionPredictor,
     create_prediction,
 )
@@ -37,15 +41,19 @@ MODEL2_TAG = "Model 2"
 POST_PREDICTION_DESCRIPTION = f"""
 Invoke Model 2 and atomically persist an immutable prediction record.
 
-1. Checks that `employee_id` belongs to `tenant_id` and `resume_id` to the
-   employee; otherwise 422 `VALIDATION_ERROR`.
+The organisation is the tenant of the access token; the body has no tenant
+field. Roles `admin` and `hr_manager` may call this endpoint.
+
+1. Checks that `employee_id`, its `resume_id` and `vacancy_id` belong to the
+   caller's tenant; otherwise 404 `NOT_FOUND`, whether the record belongs to
+   another tenant or does not exist.
 2. Finds up to {DEFAULT_NEIGHBOR_LIMIT} eligible historical profiles of the
    same tenant by cosine similarity to `candidate_embedding`.
 3. With at least {DEFAULT_MINIMUM_NEIGHBORS} profiles returns `completed` with
    metrics; otherwise `insufficient_data` with all metrics `null`.
-4. Saves a new `predictions` row and one `prediction_matches` row per match in
-   one transaction. Repeating a request creates another record; earlier
-   records are never changed.
+4. Saves a new `predictions` row, with its vacancy, and one
+   `prediction_matches` row per match in one transaction. Repeating a request
+   creates another record; earlier records are never changed.
 
 `evidence.neighbors` contains the top {EVIDENCE_MATCH_COUNT} matches. The
 request examples use the demo dataset created by `scripts/demo_model2.py`.
@@ -53,33 +61,44 @@ request examples use the demo dataset created by `scripts/demo_model2.py`.
 
 _PERSISTENCE_ERROR_MESSAGE = "Prediction and evidence could not be saved atomically."
 
-_STORED_COMPLETED_EXAMPLE = {
-    **COMPLETED_RESPONSE_EXAMPLE,
-    "evidence": {
-        key: value
-        for key, value in COMPLETED_RESPONSE_EXAMPLE["evidence"].items()
-        if key not in {"vacancy_id", "model_version"}
+# Responses every authenticated endpoint can return.
+AUTH_ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
+    401: {
+        "model": ErrorResponse,
+        "description": "UNAUTHORIZED: the access token is missing, invalid or expired.",
+        "content": {"application/json": {"example": UNAUTHORIZED_EXAMPLE}},
     },
 }
 
-router = APIRouter(prefix="/predictions", tags=[MODEL2_TAG])
+FORBIDDEN_RESPONSE: dict[int | str, dict[str, Any]] = {
+    403: {
+        "model": ErrorResponse,
+        "description": "FORBIDDEN: the role in the token may not create data.",
+        "content": {"application/json": {"example": FORBIDDEN_EXAMPLE}},
+    },
+}
+
+router = APIRouter(prefix="/predictions", tags=[MODEL2_TAG], route_class=AuthenticatedRoute)
 
 
-def _prediction_response(
-    prediction: Prediction,
-    *,
-    status: str,
-    evidence: dict[str, Any],
-) -> Model2PredictionResponse:
-    """Build the public DTO from a stored prediction record."""
+def to_prediction_response(prediction: Prediction) -> Model2PredictionResponse:
+    """Build the public DTO of a stored prediction.
+
+    Every endpoint that returns a prediction uses this function, so a record
+    reads the same wherever it is shown.
+    """
 
     def as_float(value: Any) -> float | None:
         return None if value is None else float(value)
 
+    evidence = dict(prediction.evidence or {})
+    if prediction.vacancy_id is not None:
+        evidence["vacancy_id"] = str(prediction.vacancy_id)
+    evidence["model_version"] = prediction.model_version
     return Model2PredictionResponse.model_validate(
         {
             "prediction_id": prediction.id,
-            "status": status,
+            "status": evidence.get("status", "completed"),
             "predicted_tenure": as_float(prediction.predicted_tenure),
             "risk_score": as_float(prediction.risk_score),
             "likely_reason": prediction.likely_reason,
@@ -98,16 +117,32 @@ def _prediction_response(
         "Prediction with status completed (all metrics set) or "
         "insufficient_data (all metrics null)."
     ),
+    dependencies=[Depends(require_role(*WRITE_ROLES))],
     responses={
         200: {
             "content": {"application/json": {"examples": PREDICTION_RESPONSE_EXAMPLES}},
         },
+        **AUTH_ERROR_RESPONSES,
+        **FORBIDDEN_RESPONSE,
+        404: {
+            "model": ErrorResponse,
+            "description": (
+                "NOT_FOUND: the employee, its resume or the vacancy does not "
+                "exist for the caller's tenant. Nothing is persisted."
+            ),
+            "content": {
+                "application/json": {
+                    "examples": {name: NOT_FOUND_EXAMPLES[name] for name in ("employee", "vacancy")},
+                },
+            },
+        },
         422: {
             "model": ErrorResponse,
             "description": (
-                "VALIDATION_ERROR: missing or unknown fields, invalid UUIDs, "
-                "an invalid or zero embedding, or an employee/resume that does "
-                "not belong to the tenant. Nothing is persisted."
+                "VALIDATION_ERROR: missing or unknown fields (a tenant_id in "
+                "the body is an unknown field), invalid UUIDs, an invalid or "
+                "zero embedding, or a resume without a stored embedding. "
+                "Nothing is persisted."
             ),
             "content": {"application/json": {"examples": VALIDATION_ERROR_EXAMPLES}},
         },
@@ -126,15 +161,17 @@ async def test_model2_prediction(
         Model2PredictionApiRequest,
         Body(openapi_examples=REQUEST_EXAMPLES),
     ],
+    tenant: AuthorizedTenantContext = Depends(get_tenant_context),
     db: AsyncSession = Depends(get_db),
 ) -> Model2PredictionResponse:
     """Invoke Model 2 and atomically persist an immutable prediction record."""
     try:
         run = await create_prediction(
             db,
-            auth_context=AuthorizedTenantContext(tenant_id=payload.tenant_id),
+            auth_context=tenant,
             employee_id=payload.employee_id,
             resume_id=payload.resume_id,
+            vacancy_id=payload.vacancy_id,
             predictor=WeightedRetentionPredictor(),
             candidate_embedding=payload.candidate_embedding,
         )
@@ -142,45 +179,45 @@ async def test_model2_prediction(
     except (PredictionPersistenceError, SQLAlchemyError) as exc:
         await db.rollback()
         raise PersistenceError(_PERSISTENCE_ERROR_MESSAGE) from exc
-    except (LookupError, ValueError) as exc:
+    except TenantResourceNotFoundError as exc:
+        await db.rollback()
+        raise NotFoundError(str(exc)) from exc
+    except ValueError as exc:
         await db.rollback()
         raise InvalidRequestError(str(exc)) from exc
 
-    evidence = dict(run.prediction.evidence or {})
-    evidence["vacancy_id"] = str(payload.vacancy_id)
-    evidence.setdefault("model_version", run.prediction.model_version)
-    return _prediction_response(run.prediction, status=run.status, evidence=evidence)
+    return to_prediction_response(run.prediction)
 
 
 @router.get(
     "/{prediction_id}",
     response_model=Model2PredictionResponse,
-    summary="Read a persisted prediction of the tenant",
-    response_description=(
-        "The stored prediction. Stored evidence has no vacancy_id and "
-        "model_version, because they are not persisted in the prototype."
-    ),
+    summary="Read a persisted prediction of the caller's tenant",
+    response_description="The stored prediction, exactly as the POST that created it returned it.",
     responses={
         200: {
-            "content": {"application/json": {"example": _STORED_COMPLETED_EXAMPLE}},
+            "content": {"application/json": {"example": COMPLETED_RESPONSE_EXAMPLE}},
         },
+        **AUTH_ERROR_RESPONSES,
         404: {
             "model": ErrorResponse,
             "description": "NOT_FOUND: the prediction does not exist or belongs to another tenant.",
-            "content": {"application/json": {"example": NOT_FOUND_EXAMPLE}},
+            "content": {
+                "application/json": {"example": NOT_FOUND_EXAMPLES["prediction"]["value"]},
+            },
         },
         422: {
             "model": ErrorResponse,
-            "description": "VALIDATION_ERROR: invalid UUID or missing tenant_id.",
+            "description": "VALIDATION_ERROR: prediction_id is not a UUID.",
         },
     },
 )
 async def get_prediction(
     prediction_id: uuid.UUID,
-    tenant_id: uuid.UUID,
+    tenant: AuthorizedTenantContext = Depends(get_tenant_context),
     db: AsyncSession = Depends(get_db),
 ) -> Model2PredictionResponse:
-    """Read one immutable tenant-scoped prediction record.
+    """Read one immutable prediction record of the caller's tenant.
 
     A prediction of another tenant is reported as 404, so its existence is
     not disclosed.
@@ -190,15 +227,9 @@ async def get_prediction(
         .join(Prediction.employee)
         .where(
             Prediction.id == prediction_id,
-            Employee.tenant_id == tenant_id,
+            Employee.tenant_id == tenant.tenant_id,
         )
     )
     if prediction is None:
         raise NotFoundError("Prediction not found for the authorized tenant.")
-
-    evidence = dict(prediction.evidence or {})
-    return _prediction_response(
-        prediction,
-        status=evidence.get("status", "completed"),
-        evidence=evidence,
-    )
+    return to_prediction_response(prediction)

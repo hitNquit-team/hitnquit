@@ -18,6 +18,16 @@ Copy-Item .env.example .env
 postgresql+asyncpg://postgres:<password>@db:5432/app_db
 ```
 
+Задайте також `AUTH_JWT_SECRET` — ключ підпису токенів доступу, щонайменше 32
+символи. Без нього контейнер `web` не стартує. Згенерувати ключ:
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Усі запити до `/api/v1/*` потребують токена; як його видати, описано в
+[`docs/model2/RUNBOOK.md`](../../docs/model2/RUNBOOK.md), крок 9.
+
 ## Запуск API
 
 Запустіть базу та FastAPI:
