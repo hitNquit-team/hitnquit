@@ -502,11 +502,10 @@ async def create_prediction(
             auth_context=auth_context,
             vacancy_id=vacancy_id,
         )
-    resolved_embedding = (
-        resume.embedding
-        if candidate_embedding is None
-        else candidate_embedding
-    )
+    source_embedding = resume.embedding if candidate_embedding is None else candidate_embedding
+    # A stored vector is a list or a numpy array, depending on the pgvector
+    # version, and "not array" raises for an array. Work with a plain list.
+    resolved_embedding = [] if source_embedding is None else [float(value) for value in source_embedding]
     if not resolved_embedding:
         raise ValueError("candidate_embedding must not be empty")
     if not any(value != 0 for value in resolved_embedding):

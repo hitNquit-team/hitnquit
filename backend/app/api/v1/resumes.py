@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import time
 import uuid
 from typing import Annotated
 
@@ -122,6 +123,7 @@ async def upload_resume(
     settings: Settings = Depends(get_settings),
 ) -> ResumeUploadAccepted:
     """Store the original, create the candidate and queue a parse_and_predict job."""
+    started = time.perf_counter()
     limit = settings.max_upload_bytes
     data = await file.read(limit + 1)
     if len(data) > limit:
@@ -155,11 +157,22 @@ async def upload_resume(
         raise PersistenceError("The upload could not be saved.") from exc
 
     # Ids only: neither the file name nor anything from the document is logged.
+    outcome = "accepted" if accepted.created else "repeated"
+    duration_ms = round((time.perf_counter() - started) * 1000, 1)
     logger.info(
-        "resume upload %s: job %s for employee %s",
-        "accepted" if accepted.created else "repeated",
+        "resume upload %s: job %s for employee %s in %.0f ms",
+        outcome,
         accepted.job_id,
         accepted.employee_id,
+        duration_ms,
+        extra={
+            "step": "upload",
+            "outcome": outcome,
+            "duration_ms": duration_ms,
+            "job_id": str(accepted.job_id),
+            "employee_id": str(accepted.employee_id),
+            "size_bytes": len(data),
+        },
     )
     response.headers["Location"] = f"/api/v1/jobs/{accepted.job_id}"
     return ResumeUploadAccepted(

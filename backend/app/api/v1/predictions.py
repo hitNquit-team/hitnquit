@@ -39,6 +39,11 @@ from app.services.prediction_service import (
 MODEL2_TAG = "Model 2"
 
 POST_PREDICTION_DESCRIPTION = f"""
+**Debug endpoint.** It is served only when the API is started with
+`ENABLE_MODEL2_DEBUG_ENDPOINT=true`; otherwise the route does not exist. The
+product path is `POST /api/v1/resumes/upload`, where the vector comes from
+the resume.
+
 Invoke Model 2 and atomically persist an immutable prediction record.
 
 The organisation is the tenant of the access token; the body has no tenant
@@ -79,6 +84,8 @@ FORBIDDEN_RESPONSE: dict[int | str, dict[str, Any]] = {
 }
 
 router = APIRouter(prefix="/predictions", tags=[MODEL2_TAG], route_class=AuthenticatedRoute)
+# Served only when ENABLE_MODEL2_DEBUG_ENDPOINT is on; see app/api/v1/router.py.
+debug_router = APIRouter(prefix="/predictions", tags=[MODEL2_TAG], route_class=AuthenticatedRoute)
 
 
 def to_prediction_response(prediction: Prediction) -> Model2PredictionResponse:
@@ -108,10 +115,10 @@ def to_prediction_response(prediction: Prediction) -> Model2PredictionResponse:
     )
 
 
-@router.post(
+@debug_router.post(
     "/test-model2",
     response_model=Model2PredictionResponse,
-    summary="Run Model 2 for a candidate and persist the prediction",
+    summary="Debug: run Model 2 on a supplied vector and persist the prediction",
     description=POST_PREDICTION_DESCRIPTION,
     response_description=(
         "Prediction with status completed (all metrics set) or "

@@ -9,6 +9,8 @@ can quote one value that is also present in the server logs.
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from contextvars import ContextVar
 
 from starlette.datastructures import Headers, MutableHeaders
@@ -23,6 +25,20 @@ _current_request_id: ContextVar[str | None] = ContextVar("request_id", default=N
 def current_request_id() -> str | None:
     """Return the id of the request being handled, or None outside a request."""
     return _current_request_id.get()
+
+
+@contextmanager
+def request_id_scope(request_id: object | None) -> Iterator[None]:
+    """Make ``request_id`` the current one outside an HTTP request.
+
+    The worker uses it while it processes a job, so its log lines carry the
+    id of the request that created the job.
+    """
+    token = _current_request_id.set(None if request_id is None else str(request_id))
+    try:
+        yield
+    finally:
+        _current_request_id.reset(token)
 
 
 def request_id_of(request: Request) -> str:

@@ -16,13 +16,19 @@
 
 | Метод і шлях | Призначення | Успіх | Помилки |
 |---|---|---|---|
-| `POST /api/v1/predictions/test-model2` | Запустити Модель 2 для кандидата та зберегти прогноз | `200` | `401`, `403`, `404`, `422`, `503` |
+| `POST /api/v1/predictions/test-model2` | **Debug-ендпоінт.** Запустити Модель 2 для переданого вектора та зберегти прогноз. Працює лише з `ENABLE_MODEL2_DEBUG_ENDPOINT=true` | `200` | `401`, `403`, `404`, `422`, `503` |
 | `GET /api/v1/predictions/{prediction_id}` | Прочитати збережений прогноз своєї організації | `200` | `401`, `404`, `422` |
 | `GET /health` | Перевірити API і з'єднання з PostgreSQL | `200` | `503` |
 
-Завантаження резюме (`POST /api/v1/resumes/upload`) і стан фонових задач
-(`GET /api/v1/jobs/{job_id}`) описано в окремому документі:
+Основний шлях продукту — завантаження резюме: `POST /api/v1/resumes/upload`,
+стан задачі `GET /api/v1/jobs/{job_id}` і профіль кандидата
+`GET /api/v1/employees/{employee_id}`. Їх описано в окремому документі:
 [`docs/ingestion/CONTRACT.md`](../ingestion/CONTRACT.md).
+
+`POST /api/v1/predictions/test-model2` лишився як засіб налагодження Моделі 2:
+він приймає готовий вектор замість резюме. Типово його вимкнено; без прапорця
+`ENABLE_MODEL2_DEBUG_ENDPOINT=true` маршруту не існує і його немає в OpenAPI
+запущеного сервісу. Знімок `openapi.json` у репозиторії завжди містить його.
 
 ### Автентифікація та організація
 
@@ -360,3 +366,7 @@ Swagger UI.
 | 5 | `likely_reason` і `evidence.neighbors[].matched_exit_reason` | Для `completed` завжди рядок | Можуть бути `null`, якщо історія не містить причин звільнення |
 | 5 | `confidence` | Сума схожості топ-профілів з причиною `likely_reason`, поділена на m | Близькість × узгодженість результатів і причин (розділ 3); визначена без причин |
 | 5 | Версія моделі | `weighted-neighbors-v1` | `weighted-neighbors-v2`. Формули `predicted_tenure` і `risk_score` не змінилися; збережені прогнози не перераховуються |
+| 6 | `POST /api/v1/predictions/test-model2` | Завжди доступний | Debug-ендпоінт: лише з `ENABLE_MODEL2_DEBUG_ENDPOINT=true`, типово вимкнено |
+| 6 | Результат задачі | Задачі лишалися `queued`: обробника не було | Worker виконує `parse_and_predict`; `GET /api/v1/jobs/{job_id}` повертає прогноз для `completed` |
+| 6 | Коди помилок задачі | `INTERNAL_ERROR`, `WORKER_TIMEOUT` | Додано `UNREADABLE_DOCUMENT`, `PARSING_FAILED`, `EMBEDDING_FAILED`, `PREDICTION_FAILED` |
+| 6 | Профіль кандидата | Немає | `GET /api/v1/employees/{employee_id}`: профіль `parsed-profile-v1` і стан обробки, без оригіналу резюме |

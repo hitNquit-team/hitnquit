@@ -2,7 +2,8 @@
 #
 # One Dockerfile, three images (docker-compose.yml selects one with `target`):
 #   web     the API; no ML libraries
-#   worker  background jobs; the only image with sentence-transformers
+#   worker  background jobs; the only image with sentence-transformers and
+#           the embedding model
 #   seed    the worker image plus the pinned HR datasets for scripts/seed_db.py
 
 FROM python:3.11-slim AS python-base
@@ -36,6 +37,18 @@ COPY backend/requirements-worker.txt backend/requirements-worker.txt
 # CPU-only PyTorch first: the default wheel bundles gigabytes of CUDA libraries.
 RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
     && pip install --no-cache-dir -r backend/requirements-worker.txt
+
+# The embedding model is part of the image: the worker and the seed start
+# without a download and cannot drift to another revision. To use another
+# model, build with these two arguments and run with the same two variables.
+ARG EMBEDDING_MODEL_PATH=sentence-transformers/all-MiniLM-L6-v2
+ARG EMBEDDING_MODEL_REVISION=1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+USER app
+RUN python -c "import sys; from sentence_transformers import SentenceTransformer; SentenceTransformer(sys.argv[1], revision=sys.argv[2])" \
+    "$EMBEDDING_MODEL_PATH" "$EMBEDDING_MODEL_REVISION"
+USER root
+# From here on the model comes from the image only; nothing is fetched at run time.
+ENV HF_HUB_OFFLINE=1
 
 
 FROM web-deps AS web

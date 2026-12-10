@@ -44,10 +44,15 @@ class JobResponse(BaseModel):
     attempts: int = Field(ge=0, description="How many times a worker has started the job.")
     error_code: JobErrorCode | None = Field(
         description=(
-            "Set only when status is failed. INTERNAL_ERROR: unexpected "
-            "failure on every attempt. WORKER_TIMEOUT: the worker stopped "
-            "answering on every attempt. A code, never a message: the "
-            "details are in the worker log under the job id."
+            "Set only when status is failed. UNREADABLE_DOCUMENT: no text "
+            "could be read from the file (empty, corrupt, protected, or a "
+            "scan without a text layer). PARSING_FAILED: the text is not a "
+            "resume the parser can turn into a profile. EMBEDDING_FAILED: the "
+            "profile could not be vectorized. PREDICTION_FAILED: Model 2 "
+            "could not calculate or save a prediction. INTERNAL_ERROR: "
+            "unexpected failure on every attempt. WORKER_TIMEOUT: the worker "
+            "stopped answering on every attempt. A code, never a message: "
+            "the details are in the worker log under the job id."
         ),
     )
     prediction: Model2PredictionResponse | None = Field(
@@ -110,13 +115,12 @@ JOB_RESPONSE_EXAMPLES: dict[str, dict[str, Any]] = {
         ),
     },
     "failed": {
-        "summary": "Every attempt failed",
+        "summary": "Failed: the file has no readable text (for example a scan)",
         "value": _job_example(
             "failed",
-            attempts=3,
-            error_code="INTERNAL_ERROR",
-            updated_at="2027-01-15T10:00:21Z",
-            finished_at="2027-01-15T10:00:21Z",
+            error_code="UNREADABLE_DOCUMENT",
+            updated_at="2027-01-15T10:00:01Z",
+            finished_at="2027-01-15T10:00:01Z",
         ),
     },
 }

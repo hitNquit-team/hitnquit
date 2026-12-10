@@ -47,6 +47,22 @@ class Settings(BaseSettings):
         default="INFO",
         description="Level of the application log (case-insensitive).",
     )
+    log_format: Literal["text", "json"] = Field(
+        default="text",
+        description=(
+            "Shape of a log line: `text` for people, `json` (one object per "
+            "line, with request_id, job_id, step and duration_ms as fields) "
+            "for log collectors."
+        ),
+    )
+    enable_model2_debug_endpoint: bool = Field(
+        default=False,
+        description=(
+            "Serve POST /api/v1/predictions/test-model2, which runs Model 2 on "
+            "a vector supplied by the caller. A debugging aid: the product "
+            "path is the resume upload. Off unless switched on."
+        ),
+    )
     auth_jwt_secret: SecretStr | None = Field(
         default=None,
         description=(
@@ -103,6 +119,11 @@ class Settings(BaseSettings):
     @classmethod
     def _upper_case_level(cls, value: object) -> object:
         return value.strip().upper() if isinstance(value, str) else value
+
+    @field_validator("log_format", mode="before")
+    @classmethod
+    def _lower_case_format(cls, value: object) -> object:
+        return value.strip().lower() if isinstance(value, str) else value
 
     @field_validator("auth_jwt_secret", mode="before")
     @classmethod

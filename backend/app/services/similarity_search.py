@@ -280,7 +280,7 @@ async def find_similar_profiles(
     candidate's vector was produced; only history produced the same way is
     searched (see ``eligibility_conditions``).
     """
-    if not candidate_embedding:
+    if len(candidate_embedding) == 0:
         raise ValueError("candidate_embedding must not be empty")
     if not any(value != 0 for value in candidate_embedding):
         raise ValueError("candidate_embedding must not be a zero vector")

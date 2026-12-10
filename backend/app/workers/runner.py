@@ -22,6 +22,8 @@ from dataclasses import dataclass
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.core.logging_config import job_scope
+from app.core.request_id import request_id_scope
 from app.db.models import Job
 from app.domain.statuses import JobErrorCode
 from app.services.job_queue import RetryPolicy, claim_next_job, complete_job, fail_job
@@ -80,8 +82,19 @@ class Worker:
         return True
 
     async def _process(self, job: Job) -> None:
+        # Every line written while the job runs carries the job id and the id
+        # of the HTTP request that created the job.
+        with job_scope(job.id), request_id_scope(job.request_id):
+            await self._run(job)
+
+    async def _run(self, job: Job) -> None:
         started = time.perf_counter()
-        logger.info("job %s (%s) started, attempt %d of %d", job.id, job.type, job.attempts, self._policy.max_attempts)
+        fields = {"job_type": job.type, "attempt": job.attempts}
+        logger.info(
+            "job %s (%s) started, attempt %d of %d",
+            job.id, job.type, job.attempts, self._policy.max_attempts,
+            extra=fields,
+        )
 
         async with self._session_factory() as session:
             try:
@@ -97,20 +110,23 @@ class Worker:
                 outcome = await self._record_failure(session, job, exc.code, retryable=exc.retryable)
             except Exception:
                 # The traceback goes to the log; the job row gets a code only.
-                logger.exception("job %s (%s) raised an unexpected error", job.id, job.type)
+                logger.exception("job %s (%s) raised an unexpected error", job.id, job.type, extra=fields)
                 await session.rollback()
                 outcome = await self._record_failure(session, job, "INTERNAL_ERROR", retryable=True)
 
         elapsed_ms = (time.perf_counter() - started) * 1000
+        fields["duration_ms"] = round(elapsed_ms, 1)
         if outcome is None:
             logger.warning(
                 "job %s (%s): attempt %d ran past its lock and was taken over; its result is discarded (%.0f ms)",
                 job.id, job.type, job.attempts, elapsed_ms,
+                extra={**fields, "outcome": "discarded"},
             )
         else:
             logger.info(
                 "job %s (%s) %s after attempt %d in %.0f ms",
                 job.id, job.type, outcome, job.attempts, elapsed_ms,
+                extra={**fields, "outcome": outcome},
             )
 
     async def _record_failure(
