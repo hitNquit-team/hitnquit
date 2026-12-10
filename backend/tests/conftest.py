@@ -1,19 +1,24 @@
 from __future__ import annotations
 
+import io
 import math
 import os
 import uuid
+import zipfile
 from collections.abc import AsyncIterator, Callable, Sequence
 from contextlib import asynccontextmanager
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any, NoReturn
 
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy.engine import make_url
+from sqlalchemy import text
+from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 # The key must be in the environment before any application module reads the
 # settings, and tests must never depend on (or learn) a developer's real key.
@@ -23,6 +28,7 @@ os.environ["AUTH_JWT_SECRET"] = TEST_JWT_SECRET
 
 from app.core.security import create_access_token  # noqa: E402
 from app.db.models import Employee, ExitFeedback, Resume, Tenant, Vacancy  # noqa: E402
+from app.services.file_storage import LocalFileStorage  # noqa: E402
 from app.services.similarity_search import SimilarProfile  # noqa: E402
 
 EMBEDDING_DIMENSION = 384
@@ -159,14 +165,16 @@ def profile_factory() -> Callable[..., SimilarProfile]:
     return build
 
 
-@pytest_asyncio.fixture
-async def test_db_session() -> AsyncSession:
+def _test_database_url() -> URL:
     database_url = os.getenv("TEST_DATABASE_URL")
     if not database_url:
         _skip_or_fail("TEST_DATABASE_URL is required for PostgreSQL integration tests")
+    return make_url(database_url).set(drivername="postgresql+asyncpg")
 
-    url = make_url(database_url).set(drivername="postgresql+asyncpg")
-    engine = create_async_engine(url)
+
+@pytest_asyncio.fixture
+async def test_db_session() -> AsyncSession:
+    engine = create_async_engine(_test_database_url())
     try:
         connection = await engine.connect()
     except (OSError, SQLAlchemyError) as exc:
@@ -373,3 +381,115 @@ async def anonymous_client(test_db_session: AsyncSession) -> AsyncClient:
     """Client that sends no access token."""
     async with _api_client(test_db_session) as client:
         yield client
+
+
+# --------------------------------------------------------------------------
+# Resume files and their storage
+# --------------------------------------------------------------------------
+
+def make_pdf(body: bytes = b"resume", *, size: int | None = None) -> bytes:
+    """Bytes with a PDF signature; ``size`` pads them to an exact length."""
+    data = b"%PDF-1.7\n" + body + b"\n%%EOF\n"
+    if size is not None:
+        assert size >= len(data)
+        data += b"\0" * (size - len(data))
+    return data
+
+
+def make_zip(entries: dict[str, bytes]) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, content in entries.items():
+            archive.writestr(name, content)
+    return buffer.getvalue()
+
+
+def make_docx(text: str = "resume") -> bytes:
+    """A ZIP archive with the parts every Word document has."""
+    return make_zip(
+        {
+            "[Content_Types].xml": b"<Types/>",
+            "word/document.xml": f"<w:document><w:t>{text}</w:t></w:document>".encode(),
+        }
+    )
+
+
+@pytest.fixture
+def file_storage(tmp_path: Path) -> LocalFileStorage:
+    """A storage in a temporary directory, used by the API for the test."""
+    from app.main import app
+    from app.services.file_storage import get_file_storage
+
+    storage = LocalFileStorage(tmp_path / "storage")
+    app.dependency_overrides[get_file_storage] = lambda: storage
+    try:
+        yield storage
+    finally:
+        app.dependency_overrides.pop(get_file_storage, None)
+
+
+def stored_files(storage: LocalFileStorage) -> list[Path]:
+    """Every file the storage holds."""
+    root = storage._root
+    return sorted(path for path in root.rglob("*") if path.is_file()) if root.exists() else []
+
+
+# --------------------------------------------------------------------------
+# Committed data, for code that uses several connections
+# --------------------------------------------------------------------------
+
+_PURGE_TENANTS = (
+    "DELETE FROM jobs WHERE tenant_id = ANY(:ids)",
+    "DELETE FROM prediction_matches WHERE prediction_id IN ("
+    "SELECT p.id FROM predictions p JOIN employees e ON e.id = p.employee_id WHERE e.tenant_id = ANY(:ids))",
+    "DELETE FROM predictions WHERE employee_id IN (SELECT id FROM employees WHERE tenant_id = ANY(:ids))",
+    "DELETE FROM exit_feedbacks WHERE employee_id IN (SELECT id FROM employees WHERE tenant_id = ANY(:ids))",
+    "DELETE FROM resumes WHERE employee_id IN (SELECT id FROM employees WHERE tenant_id = ANY(:ids))",
+    "DELETE FROM employees WHERE tenant_id = ANY(:ids)",
+    "DELETE FROM vacancies WHERE tenant_id = ANY(:ids)",
+    "DELETE FROM users WHERE tenant_id = ANY(:ids)",
+    "DELETE FROM tenants WHERE id = ANY(:ids)",
+)
+
+
+@dataclass
+class CommittedDatabase:
+    """Sessions that really commit. Rows must belong to a tenant from ``new_tenant()``."""
+
+    session_factory: async_sessionmaker[AsyncSession]
+    tenant_ids: list[uuid.UUID] = field(default_factory=list)
+
+    async def new_tenant(self) -> uuid.UUID:
+        tenant_id = uuid.uuid4()
+        self.tenant_ids.append(tenant_id)
+        async with self.session_factory() as session:
+            session.add(Tenant(id=tenant_id, name=f"committed test {tenant_id}"))
+            await session.commit()
+        return tenant_id
+
+
+@pytest_asyncio.fixture
+async def committed_db() -> AsyncIterator[CommittedDatabase]:
+    """A database whose changes are visible to other connections.
+
+    The job queue and the worker open their own connections, so their tests
+    cannot run inside the rolled-back transaction of ``test_db_session``.
+    Everything that belongs to the tenants created here is deleted afterwards.
+    """
+    engine = create_async_engine(_test_database_url())
+    try:
+        async with engine.connect():
+            pass
+    except (OSError, SQLAlchemyError) as exc:
+        await engine.dispose()
+        _skip_or_fail(f"test database is unavailable: {exc}")
+
+    database = CommittedDatabase(async_sessionmaker(engine, expire_on_commit=False))
+    try:
+        yield database
+    finally:
+        if database.tenant_ids:
+            async with engine.begin() as connection:
+                for statement in _PURGE_TENANTS:
+                    await connection.execute(text(statement), {"ids": database.tenant_ids})
+        await engine.dispose()

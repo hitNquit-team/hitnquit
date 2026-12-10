@@ -7,8 +7,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.api import health
+from app.api.v1.jobs import INGESTION_TAG
 from app.api.v1.predictions import MODEL2_TAG
 from app.api.v1.router import api_v1_router
+from app.core.body_limit import BodySizeLimitMiddleware
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging_config import configure_logging
@@ -17,6 +19,9 @@ from app.db.session import engine
 from app.services.prediction_service import DEFAULT_MINIMUM_NEIGHBORS, DEFAULT_NEIGHBOR_LIMIT
 
 API_VERSION = "0.1.0"
+
+# Room for the multipart framing and the form fields around an uploaded file.
+MULTIPART_OVERHEAD_BYTES = 64 * 1024
 
 API_DESCRIPTION = f"""
 Prototype API of Hit&Quit (EP-01). Model 2 compares a candidate profile
@@ -35,6 +40,9 @@ and estimates tenure and early-exit risk with supporting matches.
   `similarity` are dimensionless values in [0, 1].
 * Every accepted prediction request creates a new immutable record in
   `predictions` plus its matches in `prediction_matches`.
+* Resume ingestion: `POST /api/v1/resumes/upload` stores the file and answers
+  `202` with a `job_id`; `GET /api/v1/jobs/{{job_id}}` reports the job. The
+  original file is never returned by the API.
 * Every error, on every route, has one envelope:
   `{{"error": {{"code", "message", "request_id"}}}}`. The same `request_id` is
   returned in the `X-Request-ID` response header of every response; send your
@@ -45,6 +53,10 @@ for a hiring decision. Human-readable contract: `docs/model2/CONTRACT.md`.
 """
 
 OPENAPI_TAGS = [
+    {
+        "name": INGESTION_TAG,
+        "description": "Upload a resume and follow the background job that processes it.",
+    },
     {
         "name": MODEL2_TAG,
         "description": "Tenant-scoped similarity search and retention prediction.",
@@ -72,6 +84,11 @@ def create_app() -> FastAPI:
         description=API_DESCRIPTION,
         openapi_tags=OPENAPI_TAGS,
         lifespan=lifespan,
+    )
+    # Added first, so it runs inside RequestIdMiddleware and its 413 carries the request id.
+    application.add_middleware(
+        BodySizeLimitMiddleware,
+        max_bytes=get_settings().max_upload_bytes + MULTIPART_OVERHEAD_BYTES,
     )
     application.add_middleware(RequestIdMiddleware)
     register_exception_handlers(application)

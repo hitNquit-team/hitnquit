@@ -32,6 +32,9 @@ _CODE_BY_STATUS: dict[int, ErrorCode] = {
     403: "FORBIDDEN",
     404: "NOT_FOUND",
     405: "METHOD_NOT_ALLOWED",
+    409: "CONFLICT",
+    413: "PAYLOAD_TOO_LARGE",
+    415: "UNSUPPORTED_MEDIA_TYPE",
     422: "VALIDATION_ERROR",
     503: "SERVICE_UNAVAILABLE",
 }
@@ -83,6 +86,27 @@ class NotFoundError(AppError):
 
     def __init__(self, message: str) -> None:
         super().__init__(404, "NOT_FOUND", message)
+
+
+class ConflictError(AppError):
+    """The request contradicts what an earlier request established (409)."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(409, "CONFLICT", message)
+
+
+class PayloadTooLargeError(AppError):
+    """The request body or an uploaded file exceeds its limit (413)."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(413, "PAYLOAD_TOO_LARGE", message)
+
+
+class UnsupportedMediaTypeError(AppError):
+    """The uploaded content is not of an accepted type (415)."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(415, "UNSUPPORTED_MEDIA_TYPE", message)
 
 
 class PersistenceError(AppError):

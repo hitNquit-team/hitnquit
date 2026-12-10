@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, PositiveFloat, PositiveInt, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL, make_url
 
@@ -22,6 +22,8 @@ SYNC_DRIVER = "postgresql+psycopg2"
 
 # HS256 needs a key of at least 256 bits.
 MIN_JWT_SECRET_LENGTH = 32
+
+MEBIBYTE = 1024 * 1024
 
 
 class Settings(BaseSettings):
@@ -52,6 +54,43 @@ class Settings(BaseSettings):
             f"{MIN_JWT_SECRET_LENGTH} characters. The API does not start without "
             "it; tools that only need the database (Alembic, seed) do."
         ),
+    )
+
+    file_storage_dir: Path = Field(
+        default=BACKEND_DIR / "var" / "resumes",
+        description=(
+            "Directory of the local file storage, where uploaded resume "
+            "originals are kept. The API writes to it and the worker reads "
+            "from it, so in Docker both mount the same volume."
+        ),
+    )
+    max_upload_bytes: PositiveInt = Field(
+        default=5 * MEBIBYTE,
+        description="Largest accepted resume file, in bytes.",
+    )
+    job_max_attempts: PositiveInt = Field(
+        default=3,
+        description="How many times a worker may start one job before it is failed for good.",
+    )
+    job_retry_base_seconds: float = Field(
+        default=5.0,
+        ge=0,
+        description=(
+            "Delay before the first retry of a failed job; it doubles with "
+            "every further attempt (5 s, 10 s, ...)."
+        ),
+    )
+    job_lock_seconds: PositiveFloat = Field(
+        default=120.0,
+        description=(
+            "How long a worker may hold a job. After that the job is treated "
+            "as abandoned (the worker crashed) and another worker takes it, "
+            "so the value must exceed the longest expected job."
+        ),
+    )
+    worker_poll_seconds: PositiveFloat = Field(
+        default=1.0,
+        description="Pause of an idle worker between two looks at the queue.",
     )
 
     @field_validator("database_url")

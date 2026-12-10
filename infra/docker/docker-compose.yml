@@ -22,25 +22,60 @@ services:
     build:
       context: ../..
       dockerfile: infra/docker/Dockerfile
+      target: web
     container_name: fastapi_app
     restart: unless-stopped
     ports:
       - "8000:8000"
     environment:
       - DATABASE_URL=${DATABASE_URL}
+      # Optional; the default is the one in .env.example.
+      - MAX_UPLOAD_BYTES=${MAX_UPLOAD_BYTES:-5242880}
       - LOG_LEVEL=${LOG_LEVEL}
       # Empty or missing: the API refuses to start and says how to create a key.
       - AUTH_JWT_SECRET=${AUTH_JWT_SECRET:-}
     volumes:
       - ../../backend/app:/app/backend/app
+      # Uploaded originals: written by web, read by worker.
+      - resume_files:/var/lib/hitnquit/resumes
     depends_on:
       db:
+        condition: service_healthy
+    healthcheck:
+      # Healthy means: the migrations are applied and the API answers with a working database.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+      target: worker
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      # Optional queue settings; the defaults are the ones in .env.example.
+      - JOB_MAX_ATTEMPTS=${JOB_MAX_ATTEMPTS:-3}
+      - JOB_RETRY_BASE_SECONDS=${JOB_RETRY_BASE_SECONDS:-5}
+      - JOB_LOCK_SECONDS=${JOB_LOCK_SECONDS:-120}
+      - WORKER_POLL_SECONDS=${WORKER_POLL_SECONDS:-1}
+      - LOG_LEVEL=${LOG_LEVEL}
+    volumes:
+      - ../../backend/app:/app/backend/app
+      - resume_files:/var/lib/hitnquit/resumes
+    depends_on:
+      # web applies the migrations when it starts; the queue table must exist.
+      web:
         condition: service_healthy
 
   seed:
     build:
       context: ../..
       dockerfile: infra/docker/Dockerfile
+      target: seed
     container_name: fastapi_seed
     profiles:
       - seed
@@ -62,3 +97,4 @@ services:
 
 volumes:
   postgres_data:
+  resume_files:

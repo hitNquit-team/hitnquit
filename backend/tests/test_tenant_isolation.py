@@ -11,9 +11,11 @@ import uuid
 import pytest
 from sqlalchemy import func, select
 
-from app.db.models import Prediction
+from app.db.models import Job, Prediction
+from tests.conftest import make_pdf, stored_files
 
 _PREDICTIONS = "/api/v1/predictions"
+_UPLOAD = "/api/v1/resumes/upload"
 
 
 def _payload(scenario: dict, **overrides: uuid.UUID) -> dict:
@@ -136,3 +138,82 @@ async def test_tenant_in_the_request_cannot_override_the_token(
         params={"tenant_id": str(scenario["other_tenant_id"])},
     )
     assert in_query.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_job_of_another_tenant_reads_as_not_found(
+    api_client,
+    auth_headers,
+    prediction_scenario,
+    file_storage,
+) -> None:
+    scenario = await prediction_scenario()
+    uploaded = await api_client.post(
+        _UPLOAD,
+        files={"file": ("resume.pdf", make_pdf(), "application/pdf")},
+        data={"vacancy_id": str(scenario["vacancy_id"])},
+    )
+    assert uploaded.status_code == 202
+    job_id = uploaded.json()["job_id"]
+    other_tenant = auth_headers(scenario["other_tenant_id"])
+
+    foreign = await api_client.get(f"/api/v1/jobs/{job_id}", headers=other_tenant)
+    missing = await api_client.get(f"/api/v1/jobs/{uuid.uuid4()}", headers=other_tenant)
+
+    assert foreign.status_code == missing.status_code == 404
+    assert _without_request_id(foreign.json()) == _without_request_id(missing.json())
+    assert (await api_client.get(f"/api/v1/jobs/{job_id}")).status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_resume_cannot_be_uploaded_for_a_vacancy_of_another_tenant(
+    api_client,
+    prediction_scenario,
+    test_db_session,
+    file_storage,
+) -> None:
+    scenario = await prediction_scenario()
+
+    def upload(vacancy_id: uuid.UUID):
+        return api_client.post(
+            _UPLOAD,
+            files={"file": ("resume.pdf", make_pdf(), "application/pdf")},
+            data={"vacancy_id": str(vacancy_id)},
+        )
+
+    foreign = await upload(scenario["other_vacancy_id"])
+    missing = await upload(uuid.uuid4())
+
+    assert foreign.status_code == missing.status_code == 404
+    assert _without_request_id(foreign.json()) == _without_request_id(missing.json())
+    assert await test_db_session.scalar(select(func.count()).select_from(Job)) == 0
+    assert stored_files(file_storage) == []
+
+
+@pytest.mark.asyncio
+async def test_idempotency_key_of_another_tenant_reveals_nothing(
+    api_client,
+    auth_headers,
+    prediction_scenario,
+    file_storage,
+) -> None:
+    """The same key and the same file from another tenant is simply a new upload."""
+    scenario = await prediction_scenario()
+    data = make_pdf()
+
+    ours = await api_client.post(
+        _UPLOAD,
+        files={"file": ("resume.pdf", data, "application/pdf")},
+        data={"vacancy_id": str(scenario["vacancy_id"])},
+        headers={"Idempotency-Key": "same-key"},
+    )
+    theirs = await api_client.post(
+        _UPLOAD,
+        files={"file": ("resume.pdf", data, "application/pdf")},
+        data={"vacancy_id": str(scenario["other_vacancy_id"])},
+        headers={"Idempotency-Key": "same-key", **auth_headers(scenario["other_tenant_id"])},
+    )
+
+    assert ours.status_code == theirs.status_code == 202
+    assert ours.json()["job_id"] != theirs.json()["job_id"]
+    assert ours.json()["employee_id"] != theirs.json()["employee_id"]
