@@ -1,11 +1,12 @@
 import uuid
-from datetime import datetime, date
-from typing import List, Optional, Any
+from datetime import date, datetime
+from typing import Any, List, Optional
 
-from sqlalchemy import String, Text, Numeric, Date, DateTime, ForeignKey, func
-from sqlalchemy.dialects.postgresql import UUID, JSONB
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from pgvector.sqlalchemy import Vector
+from sqlalchemy import Date, DateTime, ForeignKey, Numeric, Text, func
+from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
 
 class Base(DeclarativeBase):
     """Базовий клас для всіх моделей SQLAlchemy"""
@@ -43,7 +44,7 @@ class Employee(Base):
     resumes: Mapped[List["Resume"]] = relationship(back_populates="employee", cascade="all, delete-orphan")
     feedbacks: Mapped[List["ExitFeedback"]] = relationship(back_populates="employee", cascade="all, delete-orphan")
     predictions: Mapped[List["Prediction"]] = relationship(back_populates="employee", cascade="all, delete-orphan")
-    
+
     # Зв'язок для випадків, коли цей працівник виступає як історичний збіг (matched_employee)
     matched_in_predictions: Mapped[List["PredictionMatch"]] = relationship(back_populates="matched_employee")
 
@@ -55,10 +56,10 @@ class Resume(Base):
     employee_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('employees.id'), nullable=False, index=True)
     parsed_skills: Mapped[Optional[dict]] = mapped_column(JSONB)
     profile_text: Mapped[Optional[str]] = mapped_column(Text)
-    
+
     # Розмірність 384 відповідає моделі all-MiniLM-L6-v2 з ваших налаштувань
     embedding: Mapped[Optional[Any]] = mapped_column(Vector(384))
-    
+
     source_uri: Mapped[Optional[str]] = mapped_column(Text)
     parser_version: Mapped[Optional[str]] = mapped_column(Text)
     embedding_model: Mapped[Optional[str]] = mapped_column(Text)

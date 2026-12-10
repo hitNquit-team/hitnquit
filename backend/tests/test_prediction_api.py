@@ -10,7 +10,6 @@ from app.db.models import Prediction, PredictionMatch
 from app.schemas.prediction import Model2PredictionResponse
 from app.services.similarity_search import SimilarProfile
 
-
 _VACANCY_ID = uuid.UUID("00000000-0000-0000-0000-000000000201")
 
 
@@ -97,6 +96,7 @@ async def test_prediction_api_persists_successful_prediction_and_matches(
         for employee_id, similarity in zip(
             scenario["neighbor_ids"],
             (1.0, 0.8, 0.6),
+            strict=True,
         )
     }
 

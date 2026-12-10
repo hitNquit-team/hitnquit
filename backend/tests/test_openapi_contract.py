@@ -12,8 +12,8 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from app.main import app
+from app.schemas.errors import ErrorResponse
 from app.schemas.prediction import (
-    ErrorResponse,
     Model2PredictionApiRequest,
     Model2PredictionResponse,
 )

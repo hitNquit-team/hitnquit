@@ -15,7 +15,9 @@ Expected metrics are recalculated independently from the documented formulas
 
 Usage (from ``backend/``, with the API running on port 8000)::
 
-    python -m scripts.demo_model2 --database-url postgresql+asyncpg://postgres:postgres@localhost:5432/app_db --report ../docs/model2/demo_run.md
+    python -m scripts.demo_model2 \
+        --database-url postgresql+asyncpg://postgres:postgres@localhost:5432/app_db \
+        --report ../docs/model2/demo_run.md
 
 The dataset uses stable IDs and is upserted, so the script can be rerun. Each
 run adds new prediction records, as the history is append-only by design.
@@ -45,16 +47,14 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.db.models import Employee, ExitFeedback, Prediction, PredictionMatch, Resume, Tenant
+from app.schemas.errors import ErrorResponse
 from app.schemas.prediction import (
     EMBEDDING_DIMENSION,
-    ErrorResponse,
     Model2PredictionResponse,
 )
 from app.schemas.prediction_examples import (
     DEMO_CANDIDATE_A_EMPLOYEE_ID,
-    DEMO_CANDIDATE_A_RESUME_ID,
     DEMO_CANDIDATE_B_EMPLOYEE_ID,
-    DEMO_CANDIDATE_B_RESUME_ID,
     DEMO_TENANT_A_ID,
     DEMO_TENANT_A_NAME,
     DEMO_TENANT_B_ID,
@@ -63,7 +63,6 @@ from app.schemas.prediction_examples import (
     DEMO_VACANCY_2_ID,
     demo_uuid,
 )
-
 
 DATASET = "demo-model2"
 FEEDBACK_SUBMITTED_AT = datetime(2025, 1, 1, tzinfo=timezone.utc)
@@ -147,7 +146,7 @@ A_NOT_ELIGIBLE = PROFILE_BY_EMPLOYEE[demo_uuid("a107")]
 # --------------------------------------------------------------------------
 
 def cosine(left: list[float], right: list[float]) -> float:
-    dot = sum(a * b for a, b in zip(left, right))
+    dot = sum(a * b for a, b in zip(left, right, strict=True))
     norm = math.sqrt(sum(a * a for a in left)) * math.sqrt(sum(b * b for b in right))
     return dot / norm
 
@@ -308,7 +307,8 @@ async def seed(session: AsyncSession) -> None:
 
 def dataset_table() -> list[str]:
     rows = [
-        "| Профіль | Організація | Схожість до кандидата своєї організації | Стаж, міс. | Причина звільнення | Роль у демо |",
+        "| Профіль | Організація | Схожість до кандидата своєї організації | Стаж, міс. "
+        "| Причина звільнення | Роль у демо |",
         "|---|---|---:|---:|---|---|",
     ]
     for profile in PROFILES:
@@ -528,7 +528,13 @@ async def scenario_isolation(
     )
     after = await _prediction_count(session, CANDIDATE_A.employee_id)
     run.check(title, "Відхилений запит нічого не зберіг", after == before, f"{before} → {after}")
-    run.section(title, "Запит з чужим tenant_id:", _json_block(_short_request(payload)), "Відповідь API:", _json_block(body))
+    run.section(
+        title,
+        "Запит з чужим tenant_id:",
+        _json_block(_short_request(payload)),
+        "Відповідь API:",
+        _json_block(body),
+    )
 
     if completed is not None:
         url = f"/api/v1/predictions/{completed.prediction_id}"
@@ -598,7 +604,7 @@ async def scenario_history(
         len(actual_matches) == len(expected_matches)
         and all(
             a_id == e_id and abs(a_sim - e_sim) <= TOLERANCE
-            for (a_id, a_sim), (e_id, e_sim) in zip(actual_matches, expected_matches)
+            for (a_id, a_sim), (e_id, e_sim) in zip(actual_matches, expected_matches, strict=True)
         ),
         ", ".join(f"{_label(i)}={s:.4f}" for i, s in actual_matches),
     )

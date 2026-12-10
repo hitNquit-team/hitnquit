@@ -15,7 +15,6 @@ from app.services.similarity_search import (
     find_similar_profiles,
 )
 
-
 DEFAULT_MINIMUM_NEIGHBORS = 3
 DEFAULT_NEIGHBOR_LIMIT = 10
 EARLY_EXIT_HORIZON_MONTHS = 12

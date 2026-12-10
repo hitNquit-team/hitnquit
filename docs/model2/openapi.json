@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Hit&Quit API",
-    "description": "\nPrototype API of Hit&Quit (EP-01). Model 2 compares a candidate profile\nvector with historical employee profiles **of the same organisation (tenant)**\nand estimates tenure and early-exit risk with supporting matches.\n\n* Search: cosine similarity over pgvector, scoped to `tenant_id`;\n  up to K=10 eligible historical profiles are used.\n* At least N=3 eligible profiles are needed; otherwise\n  the response is `insufficient_data` with all metrics `null`.\n* Units: `predicted_tenure` in months; `risk_score`, `confidence` and\n  `similarity` are dimensionless values in [0, 1].\n* Every accepted prediction request creates a new immutable record in\n  `predictions` plus its matches in `prediction_matches`.\n* Errors on `/api/v1` share one envelope:\n  `{\"error\": {\"code\", \"message\", \"request_id\"}}`.\n\nThe prediction is decision support only and must not be the sole basis\nfor a hiring decision. Human-readable contract: `docs/model2/CONTRACT.md`.\n",
+    "description": "\nPrototype API of Hit&Quit (EP-01). Model 2 compares a candidate profile\nvector with historical employee profiles **of the same organisation (tenant)**\nand estimates tenure and early-exit risk with supporting matches.\n\n* Search: cosine similarity over pgvector, scoped to `tenant_id`;\n  up to K=10 eligible historical profiles are used.\n* At least N=3 eligible profiles are needed; otherwise\n  the response is `insufficient_data` with all metrics `null`.\n* Units: `predicted_tenure` in months; `risk_score`, `confidence` and\n  `similarity` are dimensionless values in [0, 1].\n* Every accepted prediction request creates a new immutable record in\n  `predictions` plus its matches in `prediction_matches`.\n* Every error, on every route, has one envelope:\n  `{\"error\": {\"code\", \"message\", \"request_id\"}}`. The same `request_id` is\n  returned in the `X-Request-ID` response header of every response; send your\n  own UUID in that request header to set it.\n\nThe prediction is decision support only and must not be the sole basis\nfor a hiring decision. Human-readable contract: `docs/model2/CONTRACT.md`.\n",
     "version": "0.1.0"
   },
   "paths": {
@@ -12,13 +12,26 @@
           "System"
         ],
         "summary": "Check API and database connectivity",
+        "description": "Run a minimal query, so `healthy` means the database really answers.",
         "operationId": "health_check_health_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE: the database did not answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           }
@@ -1336,7 +1349,7 @@
                     "value": {
                       "error": {
                         "code": "VALIDATION_ERROR",
-                        "message": "The prediction request contains missing or invalid fields.",
+                        "message": "The request contains missing or invalid fields.",
                         "request_id": "0b9a1c52-7d3e-4f60-8e21-5a4c3b2d1e0f",
                         "details": [
                           {
@@ -1344,20 +1357,7 @@
                             "loc": [
                               "body"
                             ],
-                            "msg": "Value error, candidate_embedding must contain exactly 384 values",
-                            "input": {
-                              "tenant_id": "de000000-0000-4000-8000-00000000a000",
-                              "employee_id": "de000000-0000-4000-8000-00000000a100",
-                              "resume_id": "de000000-0000-4000-8000-00000000a200",
-                              "vacancy_id": "de000000-0000-4000-8000-00000000c001",
-                              "candidate_embedding": [
-                                1.0,
-                                0.0
-                              ]
-                            },
-                            "ctx": {
-                              "error": {}
-                            }
+                            "msg": "Value error, candidate_embedding must contain exactly 384 values"
                           }
                         ]
                       }
@@ -1524,10 +1524,14 @@
             "enum": [
               "VALIDATION_ERROR",
               "NOT_FOUND",
-              "PERSISTENCE_ERROR"
+              "METHOD_NOT_ALLOWED",
+              "PERSISTENCE_ERROR",
+              "SERVICE_UNAVAILABLE",
+              "INTERNAL_ERROR",
+              "HTTP_ERROR"
             ],
             "title": "Code",
-            "description": "VALIDATION_ERROR (422): invalid request, or employee/resume outside the tenant. NOT_FOUND (404): no such prediction for the tenant. PERSISTENCE_ERROR (503): prediction and matches were not saved; nothing was written."
+            "description": "Stable machine-readable error code. VALIDATION_ERROR (422): invalid request, or employee/resume outside the tenant. NOT_FOUND (404): no such route, or no such resource for the tenant. METHOD_NOT_ALLOWED (405). PERSISTENCE_ERROR (503): prediction and matches were not saved; nothing was written. SERVICE_UNAVAILABLE (503): a dependency such as the database is down. INTERNAL_ERROR (500): unexpected failure; details are only in the server log. HTTP_ERROR: any other HTTP error status."
           },
           "message": {
             "type": "string",
@@ -1538,7 +1542,7 @@
             "type": "string",
             "format": "uuid",
             "title": "Request Id",
-            "description": "Unique ID of this error response."
+            "description": "ID of the request, also returned in the X-Request-ID response header and written to the server log. Quote it when reporting a problem."
           },
           "details": {
             "anyOf": [
@@ -1554,7 +1558,7 @@
               }
             ],
             "title": "Details",
-            "description": "Field-level errors (loc, msg, type). Present only when the request failed schema validation."
+            "description": "Field-level errors, each with exactly type, loc and msg. Present only when the request failed schema validation. The rejected input is never echoed."
           }
         },
         "type": "object",
@@ -1576,7 +1580,27 @@
           "error"
         ],
         "title": "ErrorResponse",
-        "description": "Error envelope shared by all /api/v1 endpoints."
+        "description": "Error envelope returned by every endpoint for every error status."
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "healthy",
+            "title": "Status"
+          },
+          "database": {
+            "type": "string",
+            "const": "connected",
+            "title": "Database"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "database"
+        ],
+        "title": "HealthResponse"
       },
       "Model2PredictionApiRequest": {
         "properties": {
