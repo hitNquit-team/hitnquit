@@ -89,6 +89,7 @@ MINIMUM_NEIGHBORS = 3
 NEIGHBOR_LIMIT = 10
 EVIDENCE_MATCHES = 5
 EARLY_EXIT_MONTHS = 12
+MODEL_VERSION = "weighted-neighbors-v2"
 TOLERANCE = 1e-4
 
 
@@ -100,6 +101,7 @@ class DemoProfile:
     tenure_months: int | None
     exit_reason: str | None
     note: str
+    status: str = "exited"
 
     @property
     def employee_id(self) -> uuid.UUID:
@@ -130,7 +132,7 @@ class DemoProfile:
 
 
 PROFILES: tuple[DemoProfile, ...] = (
-    DemoProfile("a", 0, {0: 1.0}, None, None, "candidate of organisation A"),
+    DemoProfile("a", 0, {0: 1.0}, None, None, "candidate of organisation A", status="candidate"),
     DemoProfile("a", 1, {0: 0.96, 1: 0.28}, 6, "relocation", "left early"),
     DemoProfile("a", 2, {0: 12 / 13, 2: 5 / 13}, 8, "relocation", "left early"),
     DemoProfile("a", 3, {0: 0.8, 3: 0.6}, 30, "management", "long tenure"),
@@ -139,9 +141,10 @@ PROFILES: tuple[DemoProfile, ...] = (
     DemoProfile("a", 6, {0: 8 / 17, 6: 15 / 17}, 4, "relocation", "6th match: metrics only, not in top 5"),
     DemoProfile(
         "a", 7, {0: 0.99, 7: math.sqrt(1 - 0.99**2)}, 12, None,
-        "very similar but has no exit feedback: not eligible",
+        "very similar but still employed: not eligible",
+        status="active",
     ),
-    DemoProfile("b", 0, {0: 1.0}, None, None, "candidate of organisation B"),
+    DemoProfile("b", 0, {0: 1.0}, None, None, "candidate of organisation B", status="candidate"),
     DemoProfile(
         "b", 1, {0: 1.0}, 3, "team_conflict",
         "identical to A's candidate (similarity 1.0): must never reach A",
@@ -157,7 +160,7 @@ A_NOT_ELIGIBLE = PROFILE_BY_EMPLOYEE[demo_uuid("a107")]
 
 
 # --------------------------------------------------------------------------
-# Independent reference calculation (docs/model2/CONTRACT.md, section 4)
+# Independent reference calculation (docs/model2/CONTRACT.md, section 3)
 # --------------------------------------------------------------------------
 
 def cosine(left: list[float], right: list[float]) -> float:
@@ -171,7 +174,7 @@ def reference_prediction(candidate: DemoProfile) -> dict[str, Any]:
     for profile in PROFILES:
         if profile.tenant != candidate.tenant or profile is candidate:
             continue
-        if not profile.exit_reason or profile.tenure_months is None or profile.tenure_months < 0:
+        if profile.status != "exited" or profile.tenure_months is None or profile.tenure_months < 0:
             continue
         similarity = cosine(candidate.embedding, profile.embedding)
         if similarity > 0:
@@ -192,14 +195,29 @@ def reference_prediction(candidate: DemoProfile) -> dict[str, Any]:
     risk = sum(
         similarity for similarity, p in neighbors if p.tenure_months <= EARLY_EXIT_MONTHS
     ) / total
+    # Explanation, from the top matches only. Each of them votes with its
+    # similarity on the outcome (left within the horizon, or later) and, when
+    # it has an exit reason, for that reason.
     weights: dict[str, float] = {}
     first_rank: dict[str, int] = {}
+    early = later = 0.0
     for rank, (similarity, profile) in enumerate(top):
-        weights[profile.exit_reason] = weights.get(profile.exit_reason, 0.0) + similarity
-        first_rank.setdefault(profile.exit_reason, rank)
-    likely = min(weights, key=lambda reason: (-weights[reason], first_rank[reason], reason))
+        if profile.exit_reason:
+            weights[profile.exit_reason] = weights.get(profile.exit_reason, 0.0) + similarity
+            first_rank.setdefault(profile.exit_reason, rank)
+        if profile.tenure_months <= EARLY_EXIT_MONTHS:
+            early += similarity
+        else:
+            later += similarity
+    likely = (
+        min(weights, key=lambda reason: (-weights[reason], first_rank[reason], reason))
+        if weights
+        else None
+    )
     top_total = sum(similarity for similarity, _ in top)
-    confidence = (top_total / len(top)) * (weights[likely] / top_total)
+    closeness = top_total / len(top)
+    agreement = (max(early, later) + weights.get(likely, 0.0)) / (early + later + sum(weights.values()))
+    confidence = closeness * agreement
     result.update(
         status="completed",
         predicted_tenure=round(tenure, 2),
@@ -316,7 +334,7 @@ async def seed(session: AsyncSession) -> None:
         employee = {
             "id": profile.employee_id,
             "tenant_id": profile.tenant_id,
-            "status": "exited" if profile.exit_reason else "active",
+            "status": profile.status,
             "source_dataset": DATASET,
             "source_record_id": profile.label,
             "job_title": "Demo profile",
@@ -476,12 +494,12 @@ async def scenario_completed(
         "evidence: schema_version, vacancy_id, model_version",
         result.evidence.get("schema_version") == "prediction-evidence-v1"
         and result.evidence.get("vacancy_id") == str(DEMO_VACANCY_A1_ID)
-        and result.evidence.get("model_version") == "weighted-neighbors-v1",
+        and result.evidence.get("model_version") == MODEL_VERSION,
         {k: result.evidence.get(k) for k in ("schema_version", "vacancy_id", "model_version")},
     )
     run.check(
         title,
-        "Профіль без exit feedback (A-07) не використано, хоч він дуже схожий",
+        "Профіль чинного працівника (A-07) не використано, хоч він дуже схожий",
         A_NOT_ELIGIBLE.employee_id not in neighbor_ids,
     )
     run.section(
@@ -741,7 +759,7 @@ async def scenario_history(
         and float(stored["risk_score"]) == second.risk_score
         and float(stored["confidence"]) == second.confidence
         and stored["likely_reason"] == second.likely_reason
-        and stored["model_version"] == "weighted-neighbors-v1",
+        and stored["model_version"] == MODEL_VERSION,
     )
 
     if insufficient is not None:

@@ -32,23 +32,40 @@ Normalization rules:
   is assumed.
 - `OverTime` becomes a nullable boolean and `WorkLifeBalance` a nullable
   integer.
-- Empty or invalid values remain `NULL` and are rendered as `unknown` in the
-  embedding text. No exit reason is inferred; `exit_reason` remains `NULL`
-  when the source has none.
-- The embedding text is the fixed sequence `Job title`, `Tenure`, `Overtime`,
-  `Monthly income`, `Work-life balance`. Embeddings use
-  `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions, normalized).
+- Empty or invalid values remain `NULL`. No exit reason is inferred;
+  `exit_reason` remains `NULL` when the source has none.
+- The embedding text follows the `profile-text-v2` template, the same one a
+  parsed resume goes through (`app/services/profile_text.py`): `Position`,
+  `Department`, `Experience` (whole years before hiring) and `Education`. A
+  feature the source does not have is left out. Only what is known when a
+  person is hired goes into the text: tenure, attrition, pay, overtime, survey
+  scores and personal attributes never do. The column-by-column decisions are
+  in the docstring of `scripts/seed_db.py`.
+- Embeddings use `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions,
+  normalized). Every vector is stored with `parser_version` (`hr-seed-v2`),
+  `profile_text_version` and `embedding_model`; Model 2 compares a candidate
+  only with history that has the same template and model.
 
 Each row receives a deterministic key from `(tenant, file name, source ID)`.
 If a source has no ID, a SHA-256 hash of the row is used. A second run reports
 those rows as `skipped` and does not create duplicates. The final JSON summary
-contains counts plus non-sensitive `skip_reasons`, `rejection_reasons`, and
-`normalization_reasons` (including `already_imported`, `missing_employee_key`,
-`employee_not_found`, `missing_attrition`, and `invalid_attrition`); rejected
-rows are logged with dataset and row number, never with row contents.
+contains the counts `imported`, `updated`, `skipped` and `rejected` plus
+non-sensitive `skip_reasons`, `rejection_reasons`, and `normalization_reasons`
+(including `already_imported`, `empty_row`, `missing_employee_key`,
+`employee_not_found`, `duplicate_source_id`, `no_profile_features`,
+`unknown_education_level`, `inconsistent_experience` and
+`legacy_profile_retired`); rejected rows are logged with dataset and row
+number, never with row contents.
 
-On subsequent runs, existing resume IDs are checked before loading the embedding
-model, so embeddings are generated only for new employee rows.
+Rows are compared with what is stored before anything is written. A second run
+therefore changes nothing and does not load the embedding model. A database
+seeded by the earlier `hr-seed-v1` import is updated in place, with the same
+ids: run the migration and the seed once (about two minutes on a CPU). Until
+then its vectors have no template version and match no new candidate.
+
+`python scripts/evaluate_model2_offline.py --data-dir <dir>` measures Model 2
+on the same files without a database (leave-one-out); the results are in
+[`docs/model2/OFFLINE_EVALUATION.md`](../../docs/model2/OFFLINE_EVALUATION.md).
 
 The embedding model and its revision are configured through
 `EMBEDDING_MODEL_PATH` and `EMBEDDING_MODEL_REVISION`. The default revision is

@@ -69,6 +69,62 @@ async def test_prediction_boundary_at_zero_n_minus_one_and_n(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("neighbor_count", "expected_status"),
+    [
+        (2, "insufficient_data"),
+        (3, "completed"),
+    ],
+)
+async def test_prediction_boundary_does_not_depend_on_exit_reasons(
+    neighbor_count,
+    expected_status,
+    profile_factory,
+    candidate_embedding,
+) -> None:
+    neighbors = [
+        profile_factory(
+            f"no-reason-{index}",
+            similarity=1.0 - index * 0.1,
+            tenure=6 + index * 12,
+            exit_reason=None,
+        )
+        for index in range(neighbor_count)
+    ]
+
+    status, values, evidence = await _run_prediction(
+        predictor=WeightedRetentionPredictor(),
+        candidate_embedding=candidate_embedding,
+        neighbors=neighbors,
+        required_neighbors=3,
+    )
+
+    assert status == expected_status
+    assert [neighbor["matched_exit_reason"] for neighbor in evidence["neighbors"]] == [None] * neighbor_count
+    response = Model2PredictionResponse.model_validate(
+        {
+            "status": status,
+            "predicted_tenure": None if values is None else values.predicted_tenure,
+            "risk_score": None if values is None else values.risk_score,
+            "likely_reason": None if values is None else values.likely_reason,
+            "confidence": None if values is None else values.confidence,
+            "evidence": evidence,
+        }
+    )
+    assert response.likely_reason is None
+    if expected_status == "insufficient_data":
+        assert values is None
+        assert response.confidence is None
+    else:
+        assert values is not None
+        # Tenures 6, 18, 30 with similarities 1.0, 0.9, 0.8: closeness 0.9,
+        # 1.7 of the 2.7 outcome votes are "longer than 12 months".
+        assert response.predicted_tenure == 17.11
+        assert response.risk_score == 0.3704
+        assert response.confidence == 0.5667
+
+
+@pytest.mark.asyncio
 async def test_prediction_returns_at_most_k_matches(
     test_db_session,
     prediction_scenario,

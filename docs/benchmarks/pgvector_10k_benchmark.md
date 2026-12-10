@@ -13,22 +13,27 @@ benchmark script, not the function the API runs.
 
 - Target tenant: `benchmark-target`
 - Minimum for the criterion: 10,000 eligible profiles in the target tenant. A
-  profile is eligible when the search may return it: a non-zero embedding, a
-  known tenure and a non-empty exit reason
+  profile is eligible when the search may return it: the employee has the
+  status `exited` and a known tenure, the embedding is non-zero and was made
+  from the same profile text template by the same embedding model as the
+  candidate's. An exit reason is not required
 - Secondary tenants: `benchmark-secondary-a`, `benchmark-secondary-b`. Their
   vectors are in the same HNSW index, so the tenant filter does real work
 - Default benchmark distribution (dataset `pgvector-benchmark-v2`):
 
   | Tenant | Employees | Resumes | Eligible profiles |
   |---|---:|---:|---:|
-  | `benchmark-target` | 12,000 | 12,600 | 10,320 |
-  | `benchmark-secondary-a` | 2,000 | 2,100 | 1,720 |
-  | `benchmark-secondary-b` | 2,000 | 2,100 | 1,720 |
-  | Total | 16,000 | 16,800 | 13,760 |
+  | `benchmark-target` | 12,000 | 12,600 | 10,560 |
+  | `benchmark-secondary-a` | 2,000 | 2,100 | 1,760 |
+  | `benchmark-secondary-b` | 2,000 | 2,100 | 1,760 |
+  | Total | 16,000 | 16,800 | 14,080 |
 
-- In every tenant 10% of the employees have no exit feedback, 2% only a blank
-  exit reason and 2% an unknown tenure, which leaves 86% eligible; 5% have a
-  second resume and 4% an older feedback row
+- In every tenant 10% of the employees are still employed (status `active`, no
+  exit feedback) and 2% have an unknown tenure, which leaves 88% eligible; 2%
+  have only a blank exit reason and are returned without a reason; 5% have a
+  second resume and 4% an older feedback row. Until ticket 5 of Epic 2 an
+  exit reason was required, and 86% were eligible (10,320 in the target
+  tenant); the first two runs below were measured with that rule
 - Deterministic seed: `20260402`
 - Vector dimension: 384
 - Vector model label: `benchmark-deterministic-384-v1`
@@ -109,7 +114,7 @@ the index answer cannot be trusted:
        ORDER BY similarity DESC, employee_id
        LIMIT :k
    ) top
-   JOIN LATERAL (<latest non-empty exit reason of top.employee_id>) latest_feedback ON true
+   LEFT JOIN LATERAL (<latest non-empty exit reason of top.employee_id>) latest_feedback ON true
    ORDER BY top.similarity DESC, top.employee_id;
    ```
 
@@ -180,11 +185,12 @@ FAIL: otherwise
 
 ## Measured results
 
-Overall status: **PASS in both runs, the second one at the limit**. Recall@10
-is 0.9925. p95 was 28.19 ms in the first run and 50.00 ms (below the threshold
-before rounding) in the second, which started at 79% host CPU load; database
-time was the same in both, about 14.5 ms at p50, so the difference is client
-time on a busy machine.
+Overall status: **PASS in all three runs, the second one at the limit**.
+Recall@10 is 0.9925. p95 was 28.19 ms in the first run and 50.00 ms (below the
+threshold before rounding) in the second, which started at 79% host CPU load;
+database time was the same in both, about 14.5 ms at p50, so the difference is
+client time on a busy machine. The third run repeats the measurement with the
+current eligibility rule: p95 20.69 ms.
 
 First run, 2026-12-10 13:20 UTC:
 
@@ -230,6 +236,28 @@ Second run, 2026-12-10 13:21 UTC:
 | one round trip (`SELECT 1`) | 3.15 | 12.63 | | | |
 
 Recall@10 0.9925, 187 of 200 results identical, 0 exact fallbacks.
+
+Third run, 2026-12-10 14:07 UTC, with the current eligibility rule (status
+`exited`, same template and model, exit reason optional; 10,560 eligible
+profiles). Host load was not recorded for this run:
+
+| Metric | p50, ms | p95, ms | p99, ms | mean, ms | max, ms |
+|---|---:|---:|---:|---:|---:|
+| service call | 18.89 | 20.69 | 24.13 | 19.47 | 92.86 |
+| database: planning + execution | 12.20 | 12.91 | | | |
+| one round trip (`SELECT 1`) | 1.48 | 3.13 | | | |
+| exact statement (fallback path) | 80.78 | 83.38 | | | |
+
+Recall@10 0.9925, 187 of 200 results identical, 0 exact fallbacks; 50 of 50
+plans use the index.
+
+The template and the model are compared as `column = :value`, or `column IS
+NULL` when the candidate has no value on record. The first version of the rule
+used `IS NOT DISTINCT FROM`. PostgreSQL has no statistics for that operator
+and expected a single matching row, so none of 50 plans used the index: p50
+121.07 ms, p95 129.17 ms (run of 14:05 UTC, recall 1.0 because the scan was
+exact). Keep that in mind when a condition is added to
+`eligibility_conditions()`: repeat this benchmark.
 
 For comparison, on the same data and machine:
 

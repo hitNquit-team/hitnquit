@@ -18,7 +18,12 @@ from app.services.similarity_search import (
 DEFAULT_MINIMUM_NEIGHBORS = 3
 DEFAULT_NEIGHBOR_LIMIT = 10
 EARLY_EXIT_HORIZON_MONTHS = 12
-PREDICTOR_MODEL_VERSION = "weighted-neighbors-v1"
+# v2 differs from weighted-neighbors-v1 only in the explanation: a neighbor no
+# longer needs an exit reason, likely_reason may be null and confidence is
+# defined without reasons (see `_reason_and_confidence`). predicted_tenure and
+# risk_score are calculated exactly as in v1. Stored v1 predictions keep their
+# model_version and are not recalculated.
+PREDICTOR_MODEL_VERSION = "weighted-neighbors-v2"
 EVIDENCE_MATCH_COUNT = 5
 EVIDENCE_SCHEMA_VERSION = "prediction-evidence-v1"
 
@@ -49,7 +54,17 @@ class RetentionPredictor(Protocol):
 
 
 class WeightedRetentionPredictor:
-    """Calculate MVP metrics from deterministic, similarity-weighted neighbors."""
+    """Calculate MVP metrics from deterministic, similarity-weighted neighbors.
+
+    With ``s`` the cosine similarity and ``t`` the tenure in months of each of
+    the up to K nearest eligible neighbors:
+
+    * ``predicted_tenure = sum(s * t) / sum(s)``, rounded to 2 decimals;
+    * ``risk_score = sum(s for t <= 12) / sum(s)``, rounded to 4 decimals.
+
+    A neighbor needs a tenure, not an exit reason. ``likely_reason`` and
+    ``confidence`` are added by ``_run_prediction``.
+    """
 
     async def predict(
         self,
@@ -119,6 +134,8 @@ async def predict_model2(
     candidate_embedding: Sequence[float],
     vacancy_id: uuid.UUID,
     employee_id: uuid.UUID | None = None,
+    profile_text_version: str | None = None,
+    embedding_model: str | None = None,
 ) -> dict[str, Any]:
     """Call the Model 2 adapter and return the public prediction response shape."""
     neighbors = await find_similar_profiles(
@@ -127,6 +144,8 @@ async def predict_model2(
         candidate_embedding=candidate_embedding,
         limit=DEFAULT_NEIGHBOR_LIMIT,
         candidate_employee_id=employee_id,
+        profile_text_version=profile_text_version,
+        embedding_model=embedding_model,
     )
     status, values, evidence = await _run_prediction(
         predictor=WeightedRetentionPredictor(),
@@ -171,13 +190,23 @@ def _is_metric_neighbor(neighbor: SimilarProfile) -> bool:
     )
 
 
+def _known_exit_reason(neighbor: SimilarProfile) -> str | None:
+    """The neighbor's exit reason, or None when none is on record."""
+    reason = neighbor.exit_reason
+    if reason is None or not reason.strip():
+        return None
+    return reason.strip()
+
+
 def _neighbor_evidence(neighbors: Sequence[SimilarProfile]) -> list[dict[str, Any]]:
     return [
         {
             "rank": rank,
             "employee_id": str(neighbor.employee_id),
             "similarity": round(neighbor.similarity, 4),
-            "matched_exit_reason": neighbor.exit_reason,
+            "matched_exit_reason": (
+                None if _known_exit_reason(neighbor) is None else neighbor.exit_reason
+            ),
         }
         for rank, neighbor in enumerate(neighbors, start=1)
     ]
@@ -186,29 +215,80 @@ def _neighbor_evidence(neighbors: Sequence[SimilarProfile]) -> list[dict[str, An
 def _reason_and_confidence(
     neighbors: Sequence[SimilarProfile],
 ) -> tuple[str | None, float | None]:
-    """Derive explanation fields only from the ordered nearest matches."""
+    """Derive explanation fields only from the ordered nearest matches.
+
+    Both fields describe the evidence neighbors: the first
+    ``EVIDENCE_MATCH_COUNT`` matches, ``m`` of them, with similarities ``s``.
+
+    ``likely_reason`` is the exit reason with the largest summed similarity
+    among the evidence neighbors that have a reason; on a tie the reason of
+    the nearer neighbor wins, then the alphabetically smaller one. It is None
+    when no evidence neighbor has a reason.
+
+    ``confidence = round(clamp(closeness * agreement, 0, 1), 4)``:
+
+    * ``closeness = sum(s) / m`` - how similar the nearest history is;
+    * ``agreement = (O_major + R_likely) / (O + R)`` - the share of the
+      evidence neighbors' votes, weighted by similarity, that go the same way.
+      Every neighbor with a usable tenure votes on the outcome, "left within
+      ``EARLY_EXIT_HORIZON_MONTHS``" or "stayed longer": ``O`` is the weight
+      of all outcome votes and ``O_major`` of the larger side. Every neighbor
+      with an exit reason also votes for that reason: ``R`` is the weight of
+      all reason votes and ``R_likely`` of ``likely_reason``.
+
+    Without any exit reason ``R = R_likely = 0`` and agreement is the share on
+    the majority side of the horizon, so confidence is defined for histories
+    that record no reasons at all. Each known reason adds one vote: it raises
+    agreement when it matches ``likely_reason`` and lowers it when it does
+    not, so there is no jump between "no reasons" and "some reasons".
+
+    Confidence is high when the nearest history is both close to the candidate
+    and tells one story. It is a deterministic score, not a probability: it is
+    not calibrated against observed outcomes and must not be read as the
+    chance that the prediction is right.
+    """
     evidence_neighbors = neighbors[:EVIDENCE_MATCH_COUNT]
     if not evidence_neighbors:
         return None, None
 
     reason_weights: dict[str, float] = {}
     first_reason_rank: dict[str, int] = {}
+    early_weight = 0.0
+    later_weight = 0.0
     for rank, neighbor in enumerate(evidence_neighbors):
-        reason = neighbor.exit_reason.strip()
-        reason_weights[reason] = reason_weights.get(reason, 0.0) + neighbor.similarity
-        first_reason_rank.setdefault(reason, rank)
+        if neighbor.similarity <= 0:
+            # The search never returns such a match; it gets no vote.
+            continue
+        reason = _known_exit_reason(neighbor)
+        if reason is not None:
+            reason_weights[reason] = reason_weights.get(reason, 0.0) + neighbor.similarity
+            first_reason_rank.setdefault(reason, rank)
+        if _is_metric_neighbor(neighbor):
+            if neighbor.tenure_months <= EARLY_EXIT_HORIZON_MONTHS:
+                early_weight += neighbor.similarity
+            else:
+                later_weight += neighbor.similarity
 
-    likely_reason = min(
-        reason_weights,
-        key=lambda reason: (-reason_weights[reason], first_reason_rank[reason], reason),
+    likely_reason = (
+        min(
+            reason_weights,
+            key=lambda reason: (-reason_weights[reason], first_reason_rank[reason], reason),
+        )
+        if reason_weights
+        else None
     )
+
     total_weight = sum(neighbor.similarity for neighbor in evidence_neighbors)
-    if total_weight <= 0:
+    vote_weight = early_weight + later_weight + sum(reason_weights.values())
+    if total_weight <= 0 or vote_weight <= 0:
         return likely_reason, 0.0
 
-    mean_similarity = total_weight / len(evidence_neighbors)
-    agreement = reason_weights[likely_reason] / total_weight
-    confidence = round(max(0.0, min(1.0, mean_similarity * agreement)), 4)
+    agreeing_weight = max(early_weight, later_weight)
+    if likely_reason is not None:
+        agreeing_weight += reason_weights[likely_reason]
+    closeness = total_weight / len(evidence_neighbors)
+    agreement = agreeing_weight / vote_weight
+    confidence = round(max(0.0, min(1.0, closeness * agreement)), 4)
     return likely_reason, confidence
 
 
@@ -440,6 +520,8 @@ async def create_prediction(
         candidate_embedding=resolved_embedding,
         limit=neighbor_limit,
         candidate_employee_id=employee_id,
+        profile_text_version=resume.profile_text_version,
+        embedding_model=resume.embedding_model,
     )
     status, values, evidence = await _run_prediction(
         predictor=predictor,

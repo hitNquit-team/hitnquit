@@ -10,8 +10,14 @@ from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.db.models import Prediction
-from app.schemas.prediction import Model2PredictionRequest
+from app.schemas.prediction import (
+    EVIDENCE_JSON_SCHEMA,
+    EVIDENCE_NEIGHBOR_JSON_SCHEMA,
+    Model2PredictionRequest,
+    Model2PredictionResponse,
+)
 from app.services.prediction_service import (
+    EVIDENCE_SCHEMA_VERSION,
     PredictionCalculationError,
     PredictionPersistenceError,
     PredictionValues,
@@ -75,7 +81,7 @@ class PredictionServiceTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(19.5, values.predicted_tenure)
         self.assertEqual(0.4167, values.risk_score)
-        self.assertEqual("weighted-neighbors-v1", values.model_version)
+        self.assertEqual("weighted-neighbors-v2", values.model_version)
 
     async def test_prediction_explanation_uses_top_five_and_is_deterministic(self) -> None:
         predictor = DemoPredictor()
@@ -113,7 +119,10 @@ class PredictionServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(5, len(first[2]["neighbors"]))
         self.assertEqual(1, first[2]["neighbors"][0]["rank"])
         self.assertEqual(first[2]["confidence"], second[2]["confidence"])
-        self.assertEqual(0.48, first[2]["confidence"])
+        # Top five: closeness 4.0 / 5 = 0.8. All five left after 18 months, so
+        # the outcome votes agree (4.0 of 4.0); relocation has 2.4 of the 4.0
+        # reason votes: agreement (4.0 + 2.4) / 8.0 = 0.8. The sixth is ignored.
+        self.assertEqual(0.64, first[2]["confidence"])
 
     async def test_missing_tenure_reduces_metric_neighbor_count(self) -> None:
         predictor = DemoPredictor()
@@ -249,6 +258,90 @@ class PredictionServiceTests(unittest.IsolatedAsyncioTestCase):
             evidence["neighbors"][0]["matched_exit_reason"],
         )
         self.assertEqual(1, evidence["prediction"]["neighbor_count"])
+
+    async def test_model2_adapter_completes_on_history_without_exit_reasons(self) -> None:
+        vacancy_id = uuid.uuid4()
+        neighbors = [
+            SimilarProfile(
+                employee_id=uuid.uuid4(),
+                similarity=similarity,
+                exit_reason=None,
+                tenure_months=tenure,
+            )
+            for similarity, tenure in ((0.9, 6), (0.8, 30), (0.7, 8))
+        ]
+
+        with patch(
+            "app.services.prediction_service.find_similar_profiles",
+            new=AsyncMock(return_value=neighbors),
+        ):
+            result = await predict_model2(
+                Mock(),
+                tenant_id=uuid.uuid4(),
+                candidate_embedding=[1.0] + [0.0] * 383,
+                vacancy_id=vacancy_id,
+            )
+
+        self.assertEqual("completed", result["status"])
+        self.assertEqual(14.58, result["predicted_tenure"])
+        self.assertEqual(0.6667, result["risk_score"])
+        self.assertIsNone(result["likely_reason"])
+        # closeness 2.4 / 3 = 0.8; 1.6 of the 2.4 outcome votes are "within 12 months"
+        self.assertEqual(0.5333, result["confidence"])
+        self.assertEqual("weighted-neighbors-v2", result["evidence"]["model_version"])
+        self.assertEqual(
+            [None, None, None],
+            [neighbor["matched_exit_reason"] for neighbor in result["evidence"]["neighbors"]],
+        )
+        response = Model2PredictionResponse.model_validate(result)
+        self.assertIsNone(response.likely_reason)
+        self.assertEqual(0.5333, response.confidence)
+
+    def test_record_created_by_weighted_neighbors_v1_is_still_a_valid_response(self) -> None:
+        stored = {
+            "prediction_id": str(uuid.uuid4()),
+            "status": "completed",
+            "predicted_tenure": 19.5,
+            "risk_score": 0.4167,
+            "likely_reason": "relocation",
+            "confidence": 0.3333,
+            "evidence": {
+                "schema_version": "prediction-evidence-v1",
+                "status": "completed",
+                "neighbors": [
+                    {
+                        "rank": rank,
+                        "employee_id": str(uuid.uuid4()),
+                        "similarity": similarity,
+                        "matched_exit_reason": reason,
+                    }
+                    for rank, (similarity, reason) in enumerate(
+                        ((1.0, "relocation"), (0.8, "management"), (0.6, "resignation")),
+                        start=1,
+                    )
+                ],
+                "likely_reason": "relocation",
+                "confidence": 0.3333,
+                "model_version": "weighted-neighbors-v1",
+            },
+        }
+
+        response = Model2PredictionResponse.model_validate(stored)
+
+        self.assertEqual(0.3333, response.confidence)
+        self.assertEqual("relocation", response.likely_reason)
+        self.assertEqual("weighted-neighbors-v1", response.evidence["model_version"])
+        self.assertEqual(EVIDENCE_SCHEMA_VERSION, response.evidence["schema_version"])
+
+    def test_evidence_schema_allows_a_neighbor_without_exit_reason(self) -> None:
+        reason_schema = EVIDENCE_NEIGHBOR_JSON_SCHEMA["properties"]["matched_exit_reason"]
+
+        self.assertEqual(["string", "null"], reason_schema["type"])
+        self.assertIn("matched_exit_reason", EVIDENCE_NEIGHBOR_JSON_SCHEMA["required"])
+        self.assertEqual(
+            ["string", "null"],
+            EVIDENCE_JSON_SCHEMA["properties"]["likely_reason"]["type"],
+        )
 
     def test_model2_request_validates_required_fields_and_embedding_dimension(self) -> None:
         vacancy_id = uuid.uuid4()

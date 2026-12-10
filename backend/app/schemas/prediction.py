@@ -181,9 +181,11 @@ class Model2PredictionApiRequest(Model2PredictionRequest):
 
 _ELIGIBLE_PROFILE_RULE = (
     "An eligible historical profile belongs to the caller's tenant, is not "
-    "the candidate, has a non-zero resume embedding with positive cosine "
-    "similarity, a known tenure_months >= 0 and a latest non-empty exit "
-    "feedback reason."
+    "the candidate, has employment status exited with a known "
+    "tenure_months >= 0, and has a non-zero resume embedding with positive "
+    "cosine similarity that was built with the same profile text template "
+    "and embedding model as the candidate's. An exit reason is not required; "
+    "it is used only for likely_reason."
 )
 
 EVIDENCE_NEIGHBOR_JSON_SCHEMA: dict[str, Any] = {
@@ -210,8 +212,11 @@ EVIDENCE_NEIGHBOR_JSON_SCHEMA: dict[str, Any] = {
             ),
         },
         "matched_exit_reason": {
-            "type": "string",
-            "description": "Latest non-empty exit feedback reason of the matched employee.",
+            "type": ["string", "null"],
+            "description": (
+                "Latest non-empty exit feedback reason of the matched employee; "
+                "null when no exit reason is on record."
+            ),
         },
     },
     "additionalProperties": False,
@@ -246,7 +251,10 @@ EVIDENCE_JSON_SCHEMA: dict[str, Any] = {
         },
         "likely_reason": {
             "type": ["string", "null"],
-            "description": "Same value as the top-level likely_reason. Only for completed.",
+            "description": (
+                "Same value as the top-level likely_reason. Only for completed; "
+                "null when no listed neighbor has an exit reason."
+            ),
         },
         "confidence": {
             "type": ["number", "null"],
@@ -257,7 +265,7 @@ EVIDENCE_JSON_SCHEMA: dict[str, Any] = {
         "prediction": {
             "type": "object",
             "additionalProperties": True,
-            "description": "Optional predictor-specific details. Not emitted by weighted-neighbors-v1.",
+            "description": f"Optional predictor-specific details. Not emitted by {PREDICTOR_MODEL_VERSION}.",
         },
         "vacancy_id": {
             "type": "string",
@@ -329,10 +337,11 @@ class Model2PredictionResponse(BaseModel):
     likely_reason: str | None = Field(
         default=None,
         description=(
-            "Exit reason with the largest summed similarity among the top "
-            f"{EVIDENCE_MATCH_COUNT} matches; ties go to the higher-ranked "
-            "reason, then alphabetical order. Free text from exit feedback. "
-            "null for insufficient_data."
+            "Exit reason with the largest summed similarity among those of "
+            f"the top {EVIDENCE_MATCH_COUNT} matches that have an exit reason; "
+            "ties go to the higher-ranked reason, then alphabetical order. "
+            "Free text from exit feedback. null when none of these matches "
+            "has an exit reason, and for insufficient_data."
         ),
         examples=["relocation"],
     )
@@ -346,12 +355,16 @@ class Model2PredictionResponse(BaseModel):
         le=1.0,
         description=(
             "Dimensionless score in [0, 1]: mean similarity of the top "
-            f"(up to {EVIDENCE_MATCH_COUNT}) matches multiplied by the "
-            "similarity-weighted share of likely_reason among them, rounded "
-            "to 4 decimals. It is not a calibrated probability. null for "
-            "insufficient_data."
+            f"(up to {EVIDENCE_MATCH_COUNT}) matches multiplied by their "
+            "agreement, the similarity-weighted share of their votes that go "
+            "the same way. Each match votes on the outcome (tenure <= "
+            f"{EARLY_EXIT_HORIZON_MONTHS} months, or longer) and, when it has "
+            "an exit reason, for that reason; the votes for the majority "
+            "outcome and for likely_reason are the agreeing ones. It is "
+            "defined when no match has an exit reason. Rounded to 4 decimals. "
+            "It is not a calibrated probability. null for insufficient_data."
         ),
-        examples=[0.3766],
+        examples=[0.4007],
     )
 
 

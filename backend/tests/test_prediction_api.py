@@ -73,7 +73,9 @@ async def test_prediction_api_persists_successful_prediction_and_matches(
     assert result.predicted_tenure == 19.5
     assert result.risk_score == 0.4167
     assert result.likely_reason == "relocation"
-    assert result.confidence == 0.3333
+    # Similarities 1.0, 0.8, 0.6 (closeness 0.8); the larger outcome side has
+    # 1.4 of 2.4 and the likely reason 1.0 of 2.4, so agreement is 0.5.
+    assert result.confidence == 0.4
     assert result.evidence["vacancy_id"] == str(scenario["vacancy_id"])
     assert result.evidence["status"] == "completed"
 

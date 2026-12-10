@@ -315,11 +315,11 @@
                             }
                           ],
                           "likely_reason": "relocation",
-                          "confidence": 0.3766,
+                          "confidence": 0.4007,
                           "vacancy_id": "de000000-0000-4000-8000-00000000c001",
-                          "model_version": "weighted-neighbors-v1"
+                          "model_version": "weighted-neighbors-v2"
                         },
-                        "confidence": 0.3766
+                        "confidence": 0.4007
                       },
                       "created_at": "2027-01-15T10:00:00Z",
                       "updated_at": "2027-01-15T10:00:04Z",
@@ -1643,11 +1643,11 @@
                           }
                         ],
                         "likely_reason": "relocation",
-                        "confidence": 0.3766,
+                        "confidence": 0.4007,
                         "vacancy_id": "de000000-0000-4000-8000-00000000c001",
-                        "model_version": "weighted-neighbors-v1"
+                        "model_version": "weighted-neighbors-v2"
                       },
-                      "confidence": 0.3766
+                      "confidence": 0.4007
                     }
                   },
                   "insufficient_data": {
@@ -1898,11 +1898,11 @@
                       }
                     ],
                     "likely_reason": "relocation",
-                    "confidence": 0.3766,
+                    "confidence": 0.4007,
                     "vacancy_id": "de000000-0000-4000-8000-00000000c001",
-                    "model_version": "weighted-neighbors-v1"
+                    "model_version": "weighted-neighbors-v2"
                   },
-                  "confidence": 0.3766
+                  "confidence": 0.4007
                 }
               }
             }
@@ -2269,7 +2269,7 @@
               "insufficient_data"
             ],
             "title": "Status",
-            "description": "completed: at least N=3 eligible historical profiles of the tenant were found and all metrics are set. insufficient_data: fewer than 3 were found; all metrics are null and are never estimated. Both outcomes return HTTP 200 and are persisted. An eligible historical profile belongs to the caller's tenant, is not the candidate, has a non-zero resume embedding with positive cosine similarity, a known tenure_months >= 0 and a latest non-empty exit feedback reason."
+            "description": "completed: at least N=3 eligible historical profiles of the tenant were found and all metrics are set. insufficient_data: fewer than 3 were found; all metrics are null and are never estimated. Both outcomes return HTTP 200 and are persisted. An eligible historical profile belongs to the caller's tenant, is not the candidate, has employment status exited with a known tenure_months >= 0, and has a non-zero resume embedding with positive cosine similarity that was built with the same profile text template and embedding model as the candidate's. An exit reason is not required; it is used only for likely_reason."
           },
           "predicted_tenure": {
             "anyOf": [
@@ -2313,7 +2313,7 @@
               }
             ],
             "title": "Likely Reason",
-            "description": "Exit reason with the largest summed similarity among the top 5 matches; ties go to the higher-ranked reason, then alphabetical order. Free text from exit feedback. null for insufficient_data.",
+            "description": "Exit reason with the largest summed similarity among those of the top 5 matches that have an exit reason; ties go to the higher-ranked reason, then alphabetical order. Free text from exit feedback. null when none of these matches has an exit reason, and for insufficient_data.",
             "examples": [
               "relocation"
             ]
@@ -2355,8 +2355,11 @@
                       "description": "Cosine similarity (1 - cosine distance), dimensionless, rounded to 4 decimals."
                     },
                     "matched_exit_reason": {
-                      "type": "string",
-                      "description": "Latest non-empty exit feedback reason of the matched employee."
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Latest non-empty exit feedback reason of the matched employee; null when no exit reason is on record."
                     }
                   },
                   "additionalProperties": false,
@@ -2377,7 +2380,7 @@
                   "string",
                   "null"
                 ],
-                "description": "Same value as the top-level likely_reason. Only for completed."
+                "description": "Same value as the top-level likely_reason. Only for completed; null when no listed neighbor has an exit reason."
               },
               "confidence": {
                 "type": [
@@ -2391,7 +2394,7 @@
               "prediction": {
                 "additionalProperties": true,
                 "type": "object",
-                "description": "Optional predictor-specific details. Not emitted by weighted-neighbors-v1."
+                "description": "Optional predictor-specific details. Not emitted by weighted-neighbors-v2."
               },
               "vacancy_id": {
                 "type": "string",
@@ -2403,7 +2406,7 @@
                   "string",
                   "null"
                 ],
-                "description": "Predictor version, currently weighted-neighbors-v1; null for insufficient_data."
+                "description": "Predictor version, currently weighted-neighbors-v2; null for insufficient_data."
               }
             },
             "additionalProperties": true,
@@ -2428,9 +2431,9 @@
               }
             ],
             "title": "Confidence",
-            "description": "Dimensionless score in [0, 1]: mean similarity of the top (up to 5) matches multiplied by the similarity-weighted share of likely_reason among them, rounded to 4 decimals. It is not a calibrated probability. null for insufficient_data.",
+            "description": "Dimensionless score in [0, 1]: mean similarity of the top (up to 5) matches multiplied by their agreement, the similarity-weighted share of their votes that go the same way. Each match votes on the outcome (tenure <= 12 months, or longer) and, when it has an exit reason, for that reason; the votes for the majority outcome and for likely_reason are the agreeing ones. It is defined when no match has an exit reason. Rounded to 4 decimals. It is not a calibrated probability. null for insufficient_data.",
             "examples": [
-              0.3766
+              0.4007
             ]
           }
         },

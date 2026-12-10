@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any, Sequence
 
-from sqlalchemy import ColumnElement, Integer, Select, bindparam, exists, func, select, text, true
+from sqlalchemy import ColumnElement, Integer, Select, String, bindparam, func, select, text, true
 from sqlalchemy.engine import Row
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -77,7 +77,8 @@ _SCAN_SETTINGS = text(
 class SimilarProfile:
     employee_id: uuid.UUID
     similarity: float
-    exit_reason: str
+    # None when the employee left without a recorded reason.
+    exit_reason: str | None
     tenure_months: int | None
 
 
@@ -90,32 +91,66 @@ def _has_exit_reason() -> ColumnElement[bool]:
     return func.btrim(ExitFeedback.exit_reason) != ""
 
 
-def eligibility_conditions() -> tuple[ColumnElement[bool], ...]:
+def _made_the_same_way(column: Any, parameter: str, *, known: bool) -> ColumnElement[bool]:
+    """NULL-safe equality of ``column`` and the candidate's value.
+
+    Written as ``column = :value`` or ``column IS NULL`` and not as ``IS NOT
+    DISTINCT FROM``: PostgreSQL has no statistics for the latter, takes almost
+    no row to match and then prefers a sequential scan to the HNSW index
+    (measured: p95 129 ms against 28 ms on the benchmark dataset).
+    """
+    if known:
+        return column == bindparam(parameter, type_=String)
+    return column.is_(None)
+
+
+def eligibility_conditions(
+    *,
+    known_template: bool = False,
+    known_model: bool = False,
+) -> tuple[ColumnElement[bool], ...]:
     """Which stored profiles may serve as historical neighbours.
 
     This is the only definition of eligibility: the index-assisted and the
-    exact statement are both built from it. A change of the selection rule
-    (for example making exit feedback optional or requiring a status) belongs
-    here.
+    exact statement are both built from it.
+
+    A neighbour has left the organisation with a known tenure, and its vector
+    was produced the same way as the candidate's: from the same profile text
+    template by the same embedding model. Vectors of different templates or
+    models are not comparable, so they never meet in one search. With
+    ``known_template`` / ``known_model`` the value is the bind parameter
+    ``profile_text_version`` / ``embedding_model``; without, the candidate has
+    none on record and only meets history that has none either. An exit reason
+    is not required; the employee's status says that they left.
     """
     return (
+        Employee.status == "exited",
         Resume.embedding.is_not(None),
         func.vector_norm(Resume.embedding) != 0,
         Employee.tenure_months.is_not(None),
         Employee.tenure_months >= 0,
-        exists().where(ExitFeedback.employee_id == Employee.id, _has_exit_reason()),
+        _made_the_same_way(Resume.profile_text_version, "profile_text_version", known=known_template),
+        _made_the_same_way(Resume.embedding_model, "embedding_model", known=known_model),
     )
 
 
 @lru_cache(maxsize=None)
-def search_statement(*, approximate: bool, exclude_candidate: bool) -> Select[Any]:
+def search_statement(
+    *,
+    approximate: bool,
+    exclude_candidate: bool,
+    known_template: bool = False,
+    known_model: bool = False,
+) -> Select[Any]:
     """Build the search statement; ``approximate`` adds the HNSW index ordering.
 
     Bind parameters: ``tenant_id``, ``query_embedding``, ``result_limit``,
-    ``candidate_employee_id`` (with ``exclude_candidate``) and ``pool`` (with
-    ``approximate``). The approximate statement also returns ``pool_floor``,
-    the lowest similarity in the candidate pool, which ``find_similar_profiles``
-    needs to judge the result.
+    ``profile_text_version`` (with ``known_template``), ``embedding_model``
+    (with ``known_model``), ``candidate_employee_id`` (with
+    ``exclude_candidate``) and ``pool`` (with ``approximate``). The
+    approximate statement also returns ``pool_floor``, the lowest similarity
+    in the candidate pool, which ``find_similar_profiles`` needs to judge the
+    result.
 
     The statement is public so that the benchmark can EXPLAIN exactly what
     the API runs.
@@ -130,7 +165,10 @@ def search_statement(*, approximate: bool, exclude_candidate: bool) -> Select[An
         )
         .select_from(Resume)
         .join(Employee, Employee.id == Resume.employee_id)
-        .where(Employee.tenant_id == bindparam("tenant_id"), *eligibility_conditions())
+        .where(
+            Employee.tenant_id == bindparam("tenant_id"),
+            *eligibility_conditions(known_template=known_template, known_model=known_model),
+        )
     )
     if exclude_candidate:
         eligible_resumes = eligible_resumes.where(Employee.id != bindparam("candidate_employee_id"))
@@ -185,7 +223,8 @@ def search_statement(*, approximate: bool, exclude_candidate: bool) -> Select[An
     return (
         select(*columns)
         .select_from(top)
-        .join(latest_feedback, true())
+        # Outer join: a neighbour without a recorded reason is still returned.
+        .outerjoin(latest_feedback, true())
         .order_by(top.c.similarity.desc(), top.c.employee_id.asc())
     )
 
@@ -226,6 +265,9 @@ async def find_similar_profiles(
     candidate_embedding: Sequence[float],
     limit: int = 10,
     candidate_employee_id: uuid.UUID | None = None,
+    *,
+    profile_text_version: str | None = None,
+    embedding_model: str | None = None,
 ) -> list[SimilarProfile]:
     """Return the deterministic, tenant-scoped nearest historical profiles.
 
@@ -233,6 +275,10 @@ async def find_similar_profiles(
     best-matching resume), ordered by ``similarity DESC, employee_id ASC``.
     If the tenant has at least ``limit`` eligible profiles with a positive
     similarity, ``limit`` rows are returned.
+
+    ``profile_text_version`` and ``embedding_model`` describe how the
+    candidate's vector was produced; only history produced the same way is
+    searched (see ``eligibility_conditions``).
     """
     if not candidate_embedding:
         raise ValueError("candidate_embedding must not be empty")
@@ -241,25 +287,31 @@ async def find_similar_profiles(
     if limit <= 0:
         raise ValueError("limit must be greater than zero")
 
-    exclude_candidate = candidate_employee_id is not None
+    variant = {
+        "exclude_candidate": candidate_employee_id is not None,
+        "known_template": profile_text_version is not None,
+        "known_model": embedding_model is not None,
+    }
+    # A statement reads only the parameters its variant has; the rest is ignored.
     parameters: dict[str, Any] = {
         "tenant_id": tenant_id,
         "query_embedding": list(candidate_embedding),
         "result_limit": limit,
+        "candidate_employee_id": candidate_employee_id,
+        "profile_text_version": profile_text_version,
+        "embedding_model": embedding_model,
     }
-    if exclude_candidate:
-        parameters["candidate_employee_id"] = candidate_employee_id
 
     pool = candidate_pool_size(limit)
     await apply_scan_settings(session, pool)
     result = await session.execute(
-        search_statement(approximate=True, exclude_candidate=exclude_candidate),
+        search_statement(approximate=True, **variant),
         {**parameters, "pool": pool},
     )
     rows = result.all()
     if _needs_exact_search(rows, limit=limit):
         result = await session.execute(
-            search_statement(approximate=False, exclude_candidate=exclude_candidate),
+            search_statement(approximate=False, **variant),
             parameters,
         )
         rows = result.all()

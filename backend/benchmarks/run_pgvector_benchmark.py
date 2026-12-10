@@ -89,10 +89,12 @@ _VECTOR_LITERAL = re.compile(r"'\[[^']*\]'")
 
 @dataclass(frozen=True, slots=True)
 class Query:
-    """A stored profile used as the candidate: its vector and its own employee id."""
+    """A stored profile used as the candidate: its vector, how the vector was made, its employee id."""
 
     employee_id: uuid.UUID
     embedding: list[float]
+    profile_text_version: str | None
+    embedding_model: str | None
 
 
 class explain(Executable, ClauseElement):
@@ -150,6 +152,21 @@ def search_parameters(tenant_id: uuid.UUID, query: Query, limit: int) -> dict[st
         "query_embedding": query.embedding,
         "result_limit": limit,
         "candidate_employee_id": query.employee_id,
+        **vector_origin(query),
+    }
+
+
+def vector_origin(query: Query) -> dict[str, str | None]:
+    """The template and the model of the query vector; the search only meets history made the same way."""
+    return {"profile_text_version": query.profile_text_version, "embedding_model": query.embedding_model}
+
+
+def statement_variant(query: Query) -> dict[str, bool]:
+    """The flags of ``search_statement`` that ``find_similar_profiles()`` derives for this query."""
+    return {
+        "exclude_candidate": True,
+        "known_template": query.profile_text_version is not None,
+        "known_model": query.embedding_model is not None,
     }
 
 
@@ -197,7 +214,7 @@ async def server_environment(session: AsyncSession) -> dict[str, Any]:
     return {"postgresql": version, "pgvector": pgvector, "settings": settings}
 
 
-async def dataset_summary(session: AsyncSession, tenant_id: uuid.UUID) -> dict[str, Any]:
+async def dataset_summary(session: AsyncSession, tenant_id: uuid.UUID, query: Query) -> dict[str, Any]:
     in_tenant = Employee.tenant_id == tenant_id
     resumes_of_employees = select(func.count()).select_from(Resume).join(Employee, Employee.id == Resume.employee_id)
     summary = {
@@ -207,7 +224,14 @@ async def dataset_summary(session: AsyncSession, tenant_id: uuid.UUID) -> dict[s
             select(func.count(func.distinct(Employee.id)))
             .select_from(Resume)
             .join(Employee, Employee.id == Resume.employee_id)
-            .where(in_tenant, *eligibility_conditions())
+            .where(
+                in_tenant,
+                *eligibility_conditions(
+                    known_template=query.profile_text_version is not None,
+                    known_model=query.embedding_model is not None,
+                ),
+            ),
+            vector_origin(query),
         ),
         "other_tenant_resumes": await session.scalar(resumes_of_employees.where(Employee.tenant_id != tenant_id)),
         "indexed_resumes": await session.scalar(
@@ -240,15 +264,23 @@ async def load_queries(session: AsyncSession, tenant_id: uuid.UUID, count: int) 
     chosen = [employee_ids[position * len(employee_ids) // count] for position in range(count)]
 
     rows = await session.execute(
-        select(Resume.employee_id, Resume.embedding)
+        select(Resume.employee_id, Resume.embedding, Resume.profile_text_version, Resume.embedding_model)
         .where(Resume.employee_id.in_(chosen), Resume.embedding.is_not(None))
         .order_by(Resume.employee_id, Resume.id)
     )
-    first_embedding: dict[uuid.UUID, list[float]] = {}
-    for employee_id, embedding in rows:
-        first_embedding.setdefault(employee_id, list(embedding))
+    first_resume: dict[uuid.UUID, Query] = {}
+    for employee_id, embedding, profile_text_version, embedding_model in rows:
+        first_resume.setdefault(
+            employee_id,
+            Query(
+                employee_id=employee_id,
+                embedding=list(embedding),
+                profile_text_version=profile_text_version,
+                embedding_model=embedding_model,
+            ),
+        )
     await session.rollback()
-    return [Query(employee_id=employee_id, embedding=first_embedding[employee_id]) for employee_id in chosen]
+    return [first_resume[employee_id] for employee_id in chosen]
 
 
 async def effective_search_settings(session: AsyncSession, pool: int) -> dict[str, Any]:
@@ -303,6 +335,7 @@ async def measure_service(
             candidate_embedding=query.embedding,
             limit=limit,
             candidate_employee_id=query.employee_id,
+            **vector_origin(query),
         )
         elapsed = (perf_counter() - started) * 1000
         await session.rollback()
@@ -321,7 +354,8 @@ async def measure_recall(
     limit: int,
 ) -> dict[str, Any]:
     """Compare the service result with the exact statement for every query vector."""
-    exact_statement = search_statement(approximate=False, exclude_candidate=True)
+    # Every query vector comes from the same dataset, hence from one template and model.
+    exact_statement = search_statement(approximate=False, **statement_variant(queries[0]))
     recalls: list[float] = []
     identical = 0
     exact_latencies: list[float] = []
@@ -332,6 +366,7 @@ async def measure_recall(
             candidate_embedding=query.embedding,
             limit=limit,
             candidate_employee_id=query.employee_id,
+            **vector_origin(query),
         )
         await session.rollback()
 
@@ -372,7 +407,9 @@ async def measure_database_time(
 ) -> dict[str, Any]:
     """EXPLAIN (ANALYZE, BUFFERS) the statement the service runs, with its settings."""
     pool = candidate_pool_size(limit)
-    statement = explain(search_statement(approximate=True, exclude_candidate=True), "ANALYZE, BUFFERS, FORMAT JSON")
+    statement = explain(
+        search_statement(approximate=True, **statement_variant(queries[0])), "ANALYZE, BUFFERS, FORMAT JSON"
+    )
     planning: list[float] = []
     execution: list[float] = []
     total: list[float] = []
@@ -404,7 +441,7 @@ async def measure_database_time(
 async def sample_plan(session: AsyncSession, tenant_id: uuid.UUID, query: Query, *, limit: int) -> str:
     pool = candidate_pool_size(limit)
     await apply_scan_settings(session, pool)
-    statement = explain(search_statement(approximate=True, exclude_candidate=True), "ANALYZE, BUFFERS")
+    statement = explain(search_statement(approximate=True, **statement_variant(query)), "ANALYZE, BUFFERS")
     result = await session.execute(statement, {**search_parameters(tenant_id, query, limit), "pool": pool})
     lines = [_VECTOR_LITERAL.sub("'[...]'", row[0]) for row in result]
     await session.rollback()
@@ -424,8 +461,8 @@ async def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
             if tenant_id is None:
                 raise RuntimeError(f"tenant {args.tenant_name!r} not found; run with --seed to create the dataset")
             server = await server_environment(session)
-            dataset = await dataset_summary(session, tenant_id)
             queries = await load_queries(session, tenant_id, args.query_vectors)
+            dataset = await dataset_summary(session, tenant_id, queries[0])
 
             print("measuring the service call ...", file=sys.stderr)
             latencies, fallbacks = await measure_service(

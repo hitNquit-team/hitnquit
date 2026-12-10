@@ -7,7 +7,7 @@ bash. Усі шляхи відносні до кореня репозиторі�
 | Крок | Що отримаємо | Очікуваний результат |
 |---|---|---|
 | 1 | PostgreSQL 16 + pgvector і FastAPI у Docker | `/health` → `healthy`, `connected` |
-| 2 | Міграції | `alembic_version` = `f3c7e9a1d524` |
+| 2 | Міграції | `alembic_version` = `d2b6f0a4c8e1` |
 | 3 | Датасети HR | 3 файли з перевіреним SHA-256 |
 | 4 | Наповнення БД історичними профілями | JSON-підсумок імпорту, повтор → `already_imported` |
 | 5 | Python-середовище для тестів, демо і benchmark | `pip install` без помилок |
@@ -74,7 +74,7 @@ docker compose exec db psql -U postgres -d app_db -c "SELECT extversion FROM pg_
 docker compose exec web alembic -c backend/alembic.ini upgrade head
 ```
 
-Очікувано: `f3c7e9a1d524` (єдиний head), pgvector `0.8.x` або новіший.
+Очікувано: `d2b6f0a4c8e1` (єдиний head), pgvector `0.8.x` або новіший.
 
 ## 3. Підготовка датасетів
 
@@ -185,8 +185,8 @@ python -m benchmarks.run_pgvector_benchmark --database-url "postgresql+asyncpg:/
 ```
 
 З `--seed` команда ідемпотентно створює набір `pgvector-benchmark-v2`
-(16 000 працівників, 16 800 резюме; 10 320 придатних профілів у
-`benchmark-target` і по 1 720 у двох інших організаціях) і виконує
+(16 000 працівників, 16 800 резюме; 10 560 придатних профілів у
+`benchmark-target` і по 1 760 у двох інших організаціях) і виконує
 `VACUUM (ANALYZE)`. Перше наповнення триває кілька хвилин, бо кожен вектор
 додається в HNSW-індекс; повторні запуски його пропускають.
 
@@ -196,9 +196,10 @@ p95 < 50 мс і recall@10 ≥ 0,95, інакше з кодом 1. Конфіг�
 процедура і зафіксовані результати описані в
 [`docs/benchmarks/pgvector_10k_benchmark.md`](../benchmarks/pgvector_10k_benchmark.md).
 
-Прогін 2026-12-10 (Celeron J4105, Docker, pgvector 1.0.0): p95 28,19 мс,
-recall@10 0,9925. Повторний прогін на завантаженій машині дав p95 50,00 мс,
-тобто на межі порогу, тому міряйте на вільній машині.
+Прогони 2026-12-10 (Celeron J4105, Docker, pgvector 1.0.0): p95 20,69 мс,
+recall@10 0,9925 з поточним правилом відбору; до нього — p95 28,19 мс, а на
+завантаженій машині 50,00 мс, тобто на межі порогу. Міряйте на вільній
+машині.
 
 Для звіту зафіксуйте p50, p95 і recall@10, а також CPU, RAM, ОС і версії
 PostgreSQL та pgvector.

@@ -2,9 +2,10 @@
 
 The dataset gives ``find_similar_profiles()`` real filtering work: one large
 target tenant, secondary tenants whose vectors share the same HNSW index, and
-inside every tenant a fixed share of profiles the search must skip (no exit
-feedback, only a blank exit reason, unknown tenure), plus employees with a
-second resume and with an older feedback row.
+inside every tenant a fixed share of profiles the search must skip (still
+employed, unknown tenure), profiles it must return without a reason (only a
+blank exit reason), plus employees with a second resume and with an older
+feedback row.
 
 Every id, vector and timestamp is derived from ``SEED`` and the row index, so
 two databases seeded with the same arguments hold identical rows and a second
@@ -68,15 +69,15 @@ class ProfileShape:
     def eligible(self) -> bool:
         """Whether the profile is meant to be a valid search neighbour.
 
-        Such a profile has left the organisation, has a known tenure and a
-        non-empty exit reason, so it stays eligible if the selection rule is
-        later relaxed to "exited with a known tenure".
+        Such a profile has left the organisation (the seed gives exactly the
+        employees with feedback the status ``exited``) and has a known tenure.
+        The exit reason may be blank: the search does not require one.
         """
-        return self.has_feedback and not self.blank_feedback and self.tenure_known
+        return self.has_feedback and self.tenure_known
 
 
 def profile_shape(index: int) -> ProfileShape:
-    """Return the deterministic shape of employee ``index``: 86% are eligible."""
+    """Return the deterministic shape of employee ``index``: 88% are eligible."""
     return ProfileShape(
         has_feedback=index % 10 != 9,
         blank_feedback=index % 50 == 1,
@@ -307,7 +308,7 @@ def main() -> int:
         "--target-tenant-count",
         type=int,
         default=DEFAULT_TARGET_TENANT_COUNT,
-        help="employees in the target tenant; 86%% of them are eligible profiles (default: %(default)s)",
+        help="employees in the target tenant; 88%% of them are eligible profiles (default: %(default)s)",
     )
     parser.add_argument(
         "--secondary-count",
