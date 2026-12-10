@@ -1,0 +1,21 @@
+# The build context is the repository root. Keep out of it everything an image
+# does not need, and above all local secrets and local data.
+.git
+.github
+.venv
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.ruff_cache
+
+# Local settings hold passwords and the token signing key.
+**/.env
+**/.env.*
+
+# Local datasets and uploaded resumes are personal data. The seed image
+# downloads its own pinned datasets.
+backend/data
+backend/var
+
+docs

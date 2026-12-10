@@ -28,17 +28,43 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 Усі запити до `/api/v1/*` потребують токена; як його видати, описано в
 [`docs/model2/RUNBOOK.md`](../../docs/model2/RUNBOOK.md), крок 9.
 
+## Сервіси
+
+| Сервіс | Образ (target у `Dockerfile`) | Що робить |
+|---|---|---|
+| `db` | `pgvector/pgvector:pg16` | PostgreSQL з pgvector; дані в томі `postgres_data` |
+| `web` | `web` | FastAPI: приймає запити, зокрема файли резюме, і ставить задачі в чергу. Без бібліотек ML |
+| `worker` | `worker` | Виконує задачі з черги (`python -m app.workers.main`). Містить бібліотеки ML |
+| `seed` | `seed` | Одноразовий імпорт datasets; запускається лише з profile `seed` |
+
+`web` і `worker` мають спільний том `resume_files` з оригіналами завантажених
+резюме: `web` записує файл, `worker` його читає. Обидва працюють від
+непривілейованого користувача (uid 10001). Контракт завантаження і черги:
+[`docs/ingestion/CONTRACT.md`](../../docs/ingestion/CONTRACT.md).
+
 ## Запуск API
 
-Запустіть базу та FastAPI:
+Запустіть базу, FastAPI та worker:
 
 ```powershell
 docker compose up --build -d
 ```
 
 Контейнер `web` чекає, поки PostgreSQL стане healthy, автоматично виконує
-`alembic upgrade head`, а потім запускає FastAPI без `--reload`. Seed не
-запускається під час звичайного старту, оскільки має Compose profile `seed`.
+`alembic upgrade head`, а потім запускає FastAPI без `--reload`. Контейнер
+`worker` стартує після того, як `web` стане healthy, тобто вже на готовій
+схемі бази. Seed не запускається під час звичайного старту, оскільки має
+Compose profile `seed`.
+
+Перша збірка образу `worker` завантажує PyTorch (CPU) і триває кілька хвилин;
+образ `web` збирається швидко, бо бібліотек ML не містить.
+
+Кілька worker-ів можна запустити одночасно — задачу отримає лише один з них:
+
+```powershell
+docker compose up -d --scale worker=2
+docker compose logs -f worker
+```
 
 Перевірте статус і API:
 
@@ -108,6 +134,6 @@ docker compose exec db psql -U postgres -d app_db -c "SELECT COUNT(*) FROM tenan
 docker compose exec db psql -U postgres -d app_db -c "SELECT COUNT(*) FROM employees;"
 ```
 
-`docker compose down` зберігає named volume `postgres_data`. Команда
-`docker compose down -v` видаляє volume разом із даними і призначена лише для
-повного очищення локального середовища.
+`docker compose down` зберігає named volumes `postgres_data` і `resume_files`.
+Команда `docker compose down -v` видаляє їх разом із даними та завантаженими
+резюме і призначена лише для повного очищення локального середовища.

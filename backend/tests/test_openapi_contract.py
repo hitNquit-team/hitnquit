@@ -13,6 +13,12 @@ from httpx import ASGITransport, AsyncClient
 
 from app.main import app
 from app.schemas.errors import ErrorResponse
+from app.schemas.jobs import (
+    JOB_RESPONSE_EXAMPLES,
+    UPLOAD_ACCEPTED_EXAMPLE,
+    JobResponse,
+    ResumeUploadAccepted,
+)
 from app.schemas.prediction import (
     Model2PredictionApiRequest,
     Model2PredictionResponse,
@@ -29,6 +35,8 @@ from app.schemas.prediction_examples import (
 
 POST_PATH = "/api/v1/predictions/test-model2"
 GET_PATH = "/api/v1/predictions/{prediction_id}"
+UPLOAD_PATH = "/api/v1/resumes/upload"
+JOB_PATH = "/api/v1/jobs/{job_id}"
 ERROR_REF = "#/components/schemas/ErrorResponse"
 
 
@@ -100,6 +108,50 @@ def test_api_v1_operations_require_a_bearer_token(spec: dict) -> None:
         for method, operation in item.items():
             secured = operation.get("security") == [{"HTTPBearer": []}]
             assert secured is path.startswith("/api/v1/"), f"{method.upper()} {path}"
+
+
+def test_upload_documents_its_form_the_idempotency_key_and_all_outcomes(spec: dict) -> None:
+    operation = spec["paths"][UPLOAD_PATH]["post"]
+    form_ref = operation["requestBody"]["content"]["multipart/form-data"]["schema"]["$ref"]
+    form = _schema(spec, form_ref.rsplit("/", 1)[-1])
+
+    assert set(form["required"]) == {"file", "vacancy_id"}
+    assert "tenant_id" not in form["properties"]
+    assert [(item["in"], item["name"], item["required"]) for item in operation["parameters"]] == [
+        ("header", "Idempotency-Key", False),
+    ]
+    assert set(operation["responses"]) == {"202", "401", "403", "404", "409", "413", "415", "422", "503"}
+    accepted = operation["responses"]["202"]
+    assert accepted["content"]["application/json"]["schema"] == {"$ref": "#/components/schemas/ResumeUploadAccepted"}
+    assert "Location" in accepted["headers"]
+    for code in ("401", "403", "404", "409", "413", "415", "422", "503"):
+        assert operation["responses"][code]["content"]["application/json"]["schema"] == {"$ref": ERROR_REF}
+
+
+def test_job_documents_its_states_and_what_each_of_them_carries(spec: dict) -> None:
+    operation = spec["paths"][JOB_PATH]["get"]
+    job = _schema(spec, "JobResponse")
+    statuses = ["queued", "processing", "completed", "failed"]
+
+    assert set(operation["responses"]) == {"200", "401", "404", "422"}
+    assert set(operation["responses"]["200"]["content"]["application/json"]["examples"]) == set(statuses)
+    assert job["properties"]["status"]["enum"] == statuses
+    assert all(status in job["properties"]["status"]["description"] for status in statuses)
+    assert _schema(spec, "ResumeUploadAccepted")["properties"]["status"]["enum"] == statuses
+    assert "failed" in job["properties"]["error_code"]["description"]
+    assert "completed" in job["properties"]["prediction"]["description"]
+    # The tenant is not a parameter: only the path id is.
+    assert [(item["in"], item["name"]) for item in operation["parameters"]] == [("path", "job_id")]
+
+
+def test_documented_job_examples_match_the_models() -> None:
+    ResumeUploadAccepted.model_validate(UPLOAD_ACCEPTED_EXAMPLE)
+    jobs = {name: JobResponse.model_validate(example["value"]) for name, example in JOB_RESPONSE_EXAMPLES.items()}
+
+    assert {name: job.status for name, job in jobs.items()} == {name: name for name in jobs}
+    assert [name for name, job in jobs.items() if job.prediction is not None] == ["completed"]
+    assert [name for name, job in jobs.items() if job.error_code is not None] == ["failed"]
+    assert [name for name, job in jobs.items() if job.finished_at is not None] == ["completed", "failed"]
 
 
 def test_response_metrics_document_units_and_ranges(spec: dict) -> None:

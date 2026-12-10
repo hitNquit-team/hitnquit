@@ -1,5 +1,8 @@
+# The API (the `web` image). No ML libraries here: they are in
+# requirements-worker.txt and only the worker image installs them.
 fastapi>=0.110.0
 uvicorn[standard]>=0.28.0
+python-multipart>=0.0.9
 sqlalchemy>=2.0.28
 asyncpg>=0.29.0
 pgvector>=0.2.5
@@ -8,8 +11,5 @@ pydantic-settings>=2.2.1
 python-dotenv>=1.0.1
 alembic>=1.13.1
 psycopg2-binary>=2.9.9
-pandas>=2.2.0
-openpyxl>=3.1.0
-sentence-transformers>=3.0.0
 greenlet>=3.0.3
 PyJWT>=2.8.0

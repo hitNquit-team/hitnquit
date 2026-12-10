@@ -270,7 +270,7 @@ async def _load_prediction_resume(
     return resume
 
 
-async def _require_tenant_vacancy(
+async def require_tenant_vacancy(
     session: AsyncSession,
     *,
     auth_context: AuthorizedTenantContext,
@@ -417,7 +417,7 @@ async def create_prediction(
         resume_id=resume_id,
     )
     if vacancy_id is not None:
-        await _require_tenant_vacancy(
+        await require_tenant_vacancy(
             session,
             auth_context=auth_context,
             vacancy_id=vacancy_id,

@@ -12,6 +12,9 @@ ErrorCode = Literal[
     "FORBIDDEN",
     "NOT_FOUND",
     "METHOD_NOT_ALLOWED",
+    "CONFLICT",
+    "PAYLOAD_TOO_LARGE",
+    "UNSUPPORTED_MEDIA_TYPE",
     "PERSISTENCE_ERROR",
     "SERVICE_UNAVAILABLE",
     "INTERNAL_ERROR",
@@ -28,8 +31,12 @@ class ApiError(BaseModel):
             "role in the token does not allow the operation. NOT_FOUND (404): "
             "no such route, or no such resource for the caller's tenant; a "
             "resource of another tenant is reported the same way. "
-            "METHOD_NOT_ALLOWED (405). PERSISTENCE_ERROR (503): "
-            "prediction and matches were not saved; nothing was written. "
+            "METHOD_NOT_ALLOWED (405). CONFLICT (409): the Idempotency-Key "
+            "was already used for a different request. PAYLOAD_TOO_LARGE "
+            "(413): the request or the uploaded file exceeds the size limit. "
+            "UNSUPPORTED_MEDIA_TYPE (415): the uploaded file is not a PDF or "
+            "DOCX document. PERSISTENCE_ERROR (503): the request could not be "
+            "saved; nothing was written. "
             "SERVICE_UNAVAILABLE (503): a dependency such as the database is "
             "down. INTERNAL_ERROR (500): unexpected failure; details are only "
             "in the server log. HTTP_ERROR: any other HTTP error status."

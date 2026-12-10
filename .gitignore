@@ -1,6 +1,8 @@
 backend/.env
 infra/docker/.env
 backend/data/hr/
+# Uploaded resume originals of a local run (FILE_STORAGE_DIR).
+backend/var/
 .venv/
 **/__pycache__/
 *.py[cod]

@@ -1,0 +1,8 @@
+# The worker and the dataset import (the `worker` and `seed` images): the API
+# packages plus the libraries that process documents and data.
+-r requirements.txt
+
+sentence-transformers>=3.0.0
+# scripts/seed_db.py
+pandas>=2.2.0
+openpyxl>=3.1.0

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Hit&Quit API",
-    "description": "\nPrototype API of Hit&Quit (EP-01). Model 2 compares a candidate profile\nvector with historical employee profiles **of the same organisation (tenant)**\nand estimates tenure and early-exit risk with supporting matches.\n\n* Authentication: every `/api/v1` request needs `Authorization: Bearer <token>`.\n  The token names the caller's organisation (tenant) and role. No endpoint\n  accepts a tenant id from the request, and a record of another tenant is\n  answered with 404, exactly like a record that does not exist.\n* Search: cosine similarity over pgvector, scoped to the caller's tenant;\n  up to K=10 eligible historical profiles are used.\n* At least N=3 eligible profiles are needed; otherwise\n  the response is `insufficient_data` with all metrics `null`.\n* Units: `predicted_tenure` in months; `risk_score`, `confidence` and\n  `similarity` are dimensionless values in [0, 1].\n* Every accepted prediction request creates a new immutable record in\n  `predictions` plus its matches in `prediction_matches`.\n* Every error, on every route, has one envelope:\n  `{\"error\": {\"code\", \"message\", \"request_id\"}}`. The same `request_id` is\n  returned in the `X-Request-ID` response header of every response; send your\n  own UUID in that request header to set it.\n\nThe prediction is decision support only and must not be the sole basis\nfor a hiring decision. Human-readable contract: `docs/model2/CONTRACT.md`.\n",
+    "description": "\nPrototype API of Hit&Quit (EP-01). Model 2 compares a candidate profile\nvector with historical employee profiles **of the same organisation (tenant)**\nand estimates tenure and early-exit risk with supporting matches.\n\n* Authentication: every `/api/v1` request needs `Authorization: Bearer <token>`.\n  The token names the caller's organisation (tenant) and role. No endpoint\n  accepts a tenant id from the request, and a record of another tenant is\n  answered with 404, exactly like a record that does not exist.\n* Search: cosine similarity over pgvector, scoped to the caller's tenant;\n  up to K=10 eligible historical profiles are used.\n* At least N=3 eligible profiles are needed; otherwise\n  the response is `insufficient_data` with all metrics `null`.\n* Units: `predicted_tenure` in months; `risk_score`, `confidence` and\n  `similarity` are dimensionless values in [0, 1].\n* Every accepted prediction request creates a new immutable record in\n  `predictions` plus its matches in `prediction_matches`.\n* Resume ingestion: `POST /api/v1/resumes/upload` stores the file and answers\n  `202` with a `job_id`; `GET /api/v1/jobs/{job_id}` reports the job. The\n  original file is never returned by the API.\n* Every error, on every route, has one envelope:\n  `{\"error\": {\"code\", \"message\", \"request_id\"}}`. The same `request_id` is\n  returned in the `X-Request-ID` response header of every response; send your\n  own UUID in that request header to set it.\n\nThe prediction is decision support only and must not be the sole basis\nfor a hiring decision. Human-readable contract: `docs/model2/CONTRACT.md`.\n",
     "version": "0.1.0"
   },
   "paths": {
@@ -27,6 +27,353 @@
           },
           "503": {
             "description": "SERVICE_UNAVAILABLE: the database did not answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/resumes/upload": {
+      "post": {
+        "tags": [
+          "Resume ingestion"
+        ],
+        "summary": "Upload a resume and queue its processing",
+        "description": "Accept a resume for a vacancy and answer at once; the resume is parsed and the\nprediction is made by a background job.\n\n1. The file must be a PDF or DOCX document of at most 5 MB. Its type is\n   decided by its content, not by its name or declared type.\n2. `vacancy_id` must be a vacancy of the caller's tenant; otherwise 404.\n3. A candidate (`employee_id`), its resume record and a `parse_and_predict`\n   job are created in one transaction. The original file goes to the file\n   storage and is never returned by the API; its name is not stored.\n4. The answer is `202` with the `job_id`. Poll `GET /api/v1/jobs/{job_id}`\n   (also given in the `Location` header) for the result.\n\n**Idempotency.** Send an `Idempotency-Key` header (for example a UUID) to make\na retry safe: repeating the request with the same key returns the same\n`job_id` and creates nothing. The same key with another file or vacancy is\nanswered with 409. Without the header every request creates a new candidate.\n\nRoles `admin` and `hr_manager` may upload.",
+        "operationId": "upload_resume_api_v1_resumes_upload_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional key that makes a retry safe: 1 to 128 letters, digits or the characters . _ : -. A UUID is a good choice.",
+              "title": "Idempotency-Key"
+            },
+            "description": "Optional key that makes a retry safe: 1 to 128 letters, digits or the characters . _ : -. A UUID is a good choice."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_resume_api_v1_resumes_upload_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The upload was stored and a job was queued (or found, for a repeated request).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeUploadAccepted"
+                },
+                "example": {
+                  "job_id": "de000000-0000-4000-8000-00000000d001",
+                  "employee_id": "de000000-0000-4000-8000-00000000a150",
+                  "status": "queued"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "Path of the job to poll.",
+                "schema": {
+                  "type": "string",
+                  "example": "/api/v1/jobs/de000000-0000-4000-8000-00000000d001"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED: the access token is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "message": "An access token is required.",
+                    "request_id": "2f1e0d9c-8b7a-4695-a4b3-c2d1e0f9a8b7"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: the role in the token may not create data.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "Your role does not allow this operation.",
+                    "request_id": "3a2b1c0d-9e8f-4a7b-b6c5-d4e3f2a1b0c9"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the vacancy does not exist for the caller's tenant. Nothing is stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT: the Idempotency-Key was already used for another file or vacancy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PAYLOAD_TOO_LARGE: the file is larger than 5 MB. Nothing is stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "UNSUPPORTED_MEDIA_TYPE: the content is not a PDF or DOCX document. Nothing is stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_ERROR: the file or vacancy_id is missing, the file is empty, vacancy_id is not a UUID or the Idempotency-Key is malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PERSISTENCE_ERROR: the upload could not be saved; nothing was stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "Resume ingestion"
+        ],
+        "summary": "Read the state of a job of the caller's tenant",
+        "description": "Poll this endpoint after an upload until the status is completed or failed.",
+        "operationId": "get_job_api_v1_jobs__job_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The job; with its prediction when completed, with an error code when failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResponse"
+                },
+                "examples": {
+                  "queued": {
+                    "summary": "Waiting for a worker",
+                    "value": {
+                      "job_id": "de000000-0000-4000-8000-00000000d001",
+                      "type": "parse_and_predict",
+                      "status": "queued",
+                      "employee_id": "de000000-0000-4000-8000-00000000a150",
+                      "vacancy_id": "de000000-0000-4000-8000-00000000c001",
+                      "attempts": 0,
+                      "created_at": "2027-01-15T10:00:00Z",
+                      "updated_at": "2027-01-15T10:00:00Z"
+                    }
+                  },
+                  "processing": {
+                    "summary": "A worker is running the job",
+                    "value": {
+                      "job_id": "de000000-0000-4000-8000-00000000d001",
+                      "type": "parse_and_predict",
+                      "status": "processing",
+                      "employee_id": "de000000-0000-4000-8000-00000000a150",
+                      "vacancy_id": "de000000-0000-4000-8000-00000000c001",
+                      "attempts": 1,
+                      "created_at": "2027-01-15T10:00:00Z",
+                      "updated_at": "2027-01-15T10:00:04Z"
+                    }
+                  },
+                  "completed": {
+                    "summary": "Finished: the prediction is attached",
+                    "value": {
+                      "job_id": "de000000-0000-4000-8000-00000000d001",
+                      "type": "parse_and_predict",
+                      "status": "completed",
+                      "employee_id": "de000000-0000-4000-8000-00000000a150",
+                      "vacancy_id": "de000000-0000-4000-8000-00000000c001",
+                      "attempts": 1,
+                      "prediction": {
+                        "prediction_id": "876029d3-5a56-4ee3-8874-5c7fec2f237c",
+                        "status": "completed",
+                        "predicted_tenure": 17.6,
+                        "risk_score": 0.5256,
+                        "likely_reason": "relocation",
+                        "evidence": {
+                          "schema_version": "prediction-evidence-v1",
+                          "status": "completed",
+                          "neighbors": [
+                            {
+                              "rank": 1,
+                              "employee_id": "de000000-0000-4000-8000-00000000a101",
+                              "similarity": 0.96,
+                              "matched_exit_reason": "relocation"
+                            },
+                            {
+                              "rank": 2,
+                              "employee_id": "de000000-0000-4000-8000-00000000a102",
+                              "similarity": 0.9231,
+                              "matched_exit_reason": "relocation"
+                            },
+                            {
+                              "rank": 3,
+                              "employee_id": "de000000-0000-4000-8000-00000000a103",
+                              "similarity": 0.8,
+                              "matched_exit_reason": "management"
+                            },
+                            {
+                              "rank": 4,
+                              "employee_id": "de000000-0000-4000-8000-00000000a104",
+                              "similarity": 0.7241,
+                              "matched_exit_reason": "career_growth"
+                            },
+                            {
+                              "rank": 5,
+                              "employee_id": "de000000-0000-4000-8000-00000000a105",
+                              "similarity": 0.6,
+                              "matched_exit_reason": "compensation"
+                            }
+                          ],
+                          "likely_reason": "relocation",
+                          "confidence": 0.3766,
+                          "vacancy_id": "de000000-0000-4000-8000-00000000c001",
+                          "model_version": "weighted-neighbors-v1"
+                        },
+                        "confidence": 0.3766
+                      },
+                      "created_at": "2027-01-15T10:00:00Z",
+                      "updated_at": "2027-01-15T10:00:04Z",
+                      "finished_at": "2027-01-15T10:00:04Z"
+                    }
+                  },
+                  "failed": {
+                    "summary": "Every attempt failed",
+                    "value": {
+                      "job_id": "de000000-0000-4000-8000-00000000d001",
+                      "type": "parse_and_predict",
+                      "status": "failed",
+                      "employee_id": "de000000-0000-4000-8000-00000000a150",
+                      "vacancy_id": "de000000-0000-4000-8000-00000000c001",
+                      "attempts": 3,
+                      "error_code": "INTERNAL_ERROR",
+                      "created_at": "2027-01-15T10:00:00Z",
+                      "updated_at": "2027-01-15T10:00:21Z",
+                      "finished_at": "2027-01-15T10:00:21Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED: the access token is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "message": "An access token is required.",
+                    "request_id": "2f1e0d9c-8b7a-4695-a4b3-c2d1e0f9a8b7"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the job does not exist or belongs to another tenant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_ERROR: job_id is not a UUID.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1620,13 +1967,16 @@
               "FORBIDDEN",
               "NOT_FOUND",
               "METHOD_NOT_ALLOWED",
+              "CONFLICT",
+              "PAYLOAD_TOO_LARGE",
+              "UNSUPPORTED_MEDIA_TYPE",
               "PERSISTENCE_ERROR",
               "SERVICE_UNAVAILABLE",
               "INTERNAL_ERROR",
               "HTTP_ERROR"
             ],
             "title": "Code",
-            "description": "Stable machine-readable error code. VALIDATION_ERROR (422): invalid request. UNAUTHORIZED (401): the access token is missing, invalid or expired. FORBIDDEN (403): the role in the token does not allow the operation. NOT_FOUND (404): no such route, or no such resource for the caller's tenant; a resource of another tenant is reported the same way. METHOD_NOT_ALLOWED (405). PERSISTENCE_ERROR (503): prediction and matches were not saved; nothing was written. SERVICE_UNAVAILABLE (503): a dependency such as the database is down. INTERNAL_ERROR (500): unexpected failure; details are only in the server log. HTTP_ERROR: any other HTTP error status."
+            "description": "Stable machine-readable error code. VALIDATION_ERROR (422): invalid request. UNAUTHORIZED (401): the access token is missing, invalid or expired. FORBIDDEN (403): the role in the token does not allow the operation. NOT_FOUND (404): no such route, or no such resource for the caller's tenant; a resource of another tenant is reported the same way. METHOD_NOT_ALLOWED (405). CONFLICT (409): the Idempotency-Key was already used for a different request. PAYLOAD_TOO_LARGE (413): the request or the uploaded file exceeds the size limit. UNSUPPORTED_MEDIA_TYPE (415): the uploaded file is not a PDF or DOCX document. PERSISTENCE_ERROR (503): the request could not be saved; nothing was written. SERVICE_UNAVAILABLE (503): a dependency such as the database is down. INTERNAL_ERROR (500): unexpected failure; details are only in the server log. HTTP_ERROR: any other HTTP error status."
           },
           "message": {
             "type": "string",
@@ -1664,6 +2014,29 @@
         ],
         "title": "ApiError"
       },
+      "Body_upload_resume_api_v1_resumes_upload_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "The resume: a PDF or DOCX document, at most 5 MB."
+          },
+          "vacancy_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Vacancy Id",
+            "description": "Vacancy of the caller's tenant the candidate is evaluated for."
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "vacancy_id"
+        ],
+        "title": "Body_upload_resume_api_v1_resumes_upload_post"
+      },
       "ErrorResponse": {
         "properties": {
           "error": {
@@ -1696,6 +2069,130 @@
           "database"
         ],
         "title": "HealthResponse"
+      },
+      "JobResponse": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "type": {
+            "type": "string",
+            "const": "parse_and_predict",
+            "title": "Type",
+            "description": "What the job does. parse_and_predict: parse a resume and predict retention."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "processing",
+              "completed",
+              "failed"
+            ],
+            "title": "Status",
+            "description": "queued: waiting for a worker (also between two attempts). processing: a worker is running it. completed: finished; `prediction` holds the result, which may itself have the status insufficient_data. failed: every attempt failed; `error_code` says why."
+          },
+          "employee_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Employee Id",
+            "description": "Candidate the job is about."
+          },
+          "vacancy_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vacancy Id",
+            "description": "Vacancy the candidate is evaluated for."
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Attempts",
+            "description": "How many times a worker has started the job."
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "INTERNAL_ERROR",
+                  "WORKER_TIMEOUT"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code",
+            "description": "Set only when status is failed. INTERNAL_ERROR: unexpected failure on every attempt. WORKER_TIMEOUT: the worker stopped answering on every attempt. A code, never a message: the details are in the worker log under the job id."
+          },
+          "prediction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Model2PredictionResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set only when status is completed: the prediction the job produced."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At",
+            "description": "When the job reached completed or failed."
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "type",
+          "status",
+          "employee_id",
+          "vacancy_id",
+          "attempts",
+          "error_code",
+          "prediction",
+          "created_at",
+          "updated_at",
+          "finished_at"
+        ],
+        "title": "JobResponse",
+        "description": "State of a background job of the caller's tenant."
       },
       "Model2PredictionApiRequest": {
         "properties": {
@@ -1943,6 +2440,41 @@
           "evidence"
         ],
         "title": "Model2PredictionResponse"
+      },
+      "ResumeUploadAccepted": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id",
+            "description": "Job to poll with GET /api/v1/jobs/{job_id}."
+          },
+          "employee_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Employee Id",
+            "description": "Candidate created for this resume."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "processing",
+              "completed",
+              "failed"
+            ],
+            "title": "Status",
+            "description": "Status of the job at the moment of the answer: queued for a new upload; whatever the job has reached for a repeated request."
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "employee_id",
+          "status"
+        ],
+        "title": "ResumeUploadAccepted",
+        "description": "The upload was stored and its processing was queued."
       }
     },
     "securitySchemes": {
@@ -1954,6 +2486,10 @@
     }
   },
   "tags": [
+    {
+      "name": "Resume ingestion",
+      "description": "Upload a resume and follow the background job that processes it."
+    },
     {
       "name": "Model 2",
       "description": "Tenant-scoped similarity search and retention prediction."

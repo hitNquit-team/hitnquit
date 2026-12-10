@@ -12,5 +12,11 @@ JobStatus = Literal["queued", "processing", "completed", "failed"]
 
 JobType = Literal["parse_and_predict"]
 
+# Why a job failed. Stored in jobs.error_code and returned by the API: a code,
+# never a free-text message, so nothing from a document can leak through it.
+#   INTERNAL_ERROR  the handler raised an unexpected exception on every attempt
+#   WORKER_TIMEOUT  the worker stopped answering on every attempt (crash, kill)
+JobErrorCode = Literal["INTERNAL_ERROR", "WORKER_TIMEOUT"]
+
 # Roles of docs/ARCHITECTURE.md, section 8.
 UserRole = Literal["admin", "hr_manager", "analyst", "viewer"]
