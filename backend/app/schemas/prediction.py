@@ -22,7 +22,6 @@ from app.services.prediction_service import (
     PREDICTOR_MODEL_VERSION,
 )
 
-
 EMBEDDING_DIMENSION = 384
 
 
@@ -353,35 +352,6 @@ class Model2PredictionResponse(BaseModel):
         ),
         examples=[0.3766],
     )
-
-
-ErrorCode = Literal["VALIDATION_ERROR", "NOT_FOUND", "PERSISTENCE_ERROR"]
-
-
-class ApiError(BaseModel):
-    code: ErrorCode = Field(
-        description=(
-            "VALIDATION_ERROR (422): invalid request, or employee/resume outside "
-            "the tenant. NOT_FOUND (404): no such prediction for the tenant. "
-            "PERSISTENCE_ERROR (503): prediction and matches were not saved; "
-            "nothing was written."
-        ),
-    )
-    message: str = Field(description="Human-readable explanation.")
-    request_id: uuid.UUID = Field(description="Unique ID of this error response.")
-    details: list[dict[str, Any]] | None = Field(
-        default=None,
-        description=(
-            "Field-level errors (loc, msg, type). Present only when the "
-            "request failed schema validation."
-        ),
-    )
-
-
-class ErrorResponse(BaseModel):
-    """Error envelope shared by all /api/v1 endpoints."""
-
-    error: ApiError
 
 
 PredictionRequest = Model2PredictionRequest

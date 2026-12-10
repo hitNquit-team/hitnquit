@@ -5,7 +5,7 @@ import os
 import uuid
 from collections.abc import Callable, Sequence
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, NoReturn
 
 import pytest
 import pytest_asyncio
@@ -17,14 +17,44 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from app.db.models import Employee, ExitFeedback, Resume, Tenant
 from app.services.similarity_search import SimilarProfile
 
-
 EMBEDDING_DIMENSION = 384
 _FIXTURE_NAMESPACE = uuid.UUID("c6d6c6d3-61db-4c0f-a0ca-5db6977fd1a7")
 _FEEDBACK_SUBMITTED_AT = datetime(2025, 1, 1, tzinfo=timezone.utc)
 
+# GitHub Actions (and most CI systems) set CI=true.
+RUNNING_IN_CI = os.getenv("CI", "").strip().lower() in {"1", "true", "yes"}
+
 
 def _stable_id(kind: str, key: str) -> uuid.UUID:
     return uuid.uuid5(_FIXTURE_NAMESPACE, f"{kind}:{key}")
+
+
+def _skip_or_fail(reason: str) -> NoReturn:
+    """Skip on a developer machine; fail in CI, where a skipped test proves nothing."""
+    if RUNNING_IN_CI:
+        pytest.fail(f"{reason} (skipping is not allowed in CI)", pytrace=False)
+    pytest.skip(reason)
+
+
+def _skipped_in_ci(config: pytest.Config) -> int:
+    """Number of skipped tests when the run is not allowed to skip any."""
+    if not RUNNING_IN_CI:
+        return 0
+    reporter = config.pluginmanager.get_plugin("terminalreporter")
+    return 0 if reporter is None else len(reporter.stats.get("skipped", []))
+
+
+def pytest_terminal_summary(terminalreporter: Any, exitstatus: int, config: pytest.Config) -> None:
+    skipped = _skipped_in_ci(config)
+    if skipped:
+        terminalreporter.section("skipped tests are not allowed in CI", red=True, bold=True)
+        terminalreporter.line(f"{skipped} test(s) were skipped, so this run is reported as failed.")
+
+
+def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
+    """Fail a CI run that skipped anything, whatever the reason for the skip."""
+    if exitstatus == pytest.ExitCode.OK and _skipped_in_ci(session.config):
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED
 
 
 @pytest.fixture
@@ -64,7 +94,7 @@ def cosine_similarity() -> Callable[[Sequence[float], Sequence[float]], float]:
         right_norm = math.sqrt(sum(value * value for value in right))
         if left_norm == 0 or right_norm == 0:
             raise ValueError("cosine similarity is undefined for a zero vector")
-        return sum(a * b for a, b in zip(left, right)) / (left_norm * right_norm)
+        return sum(a * b for a, b in zip(left, right, strict=True)) / (left_norm * right_norm)
 
     return calculate
 
@@ -92,7 +122,7 @@ def profile_factory() -> Callable[..., SimilarProfile]:
 async def test_db_session() -> AsyncSession:
     database_url = os.getenv("TEST_DATABASE_URL")
     if not database_url:
-        pytest.skip("TEST_DATABASE_URL is required for PostgreSQL integration tests")
+        _skip_or_fail("TEST_DATABASE_URL is required for PostgreSQL integration tests")
 
     url = make_url(database_url).set(drivername="postgresql+asyncpg")
     engine = create_async_engine(url)
@@ -100,7 +130,7 @@ async def test_db_session() -> AsyncSession:
         connection = await engine.connect()
     except (OSError, SQLAlchemyError) as exc:
         await engine.dispose()
-        pytest.skip(f"test database is unavailable: {exc}")
+        _skip_or_fail(f"test database is unavailable: {exc}")
 
     transaction = await connection.begin()
     session = AsyncSession(

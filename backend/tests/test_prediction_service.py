@@ -6,15 +6,15 @@ from decimal import Decimal
 from typing import Sequence
 from unittest.mock import AsyncMock, Mock, patch
 
-from sqlalchemy.exc import SQLAlchemyError
 from pydantic import ValidationError
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.db.models import Prediction
 from app.schemas.prediction import Model2PredictionRequest
 from app.services.prediction_service import (
     PredictionCalculationError,
-    PredictionValues,
     PredictionPersistenceError,
+    PredictionValues,
     WeightedRetentionPredictor,
     _create_prediction_record,
     _persist_prediction,

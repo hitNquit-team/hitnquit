@@ -1,29 +1,21 @@
-import os
-
-from dotenv import load_dotenv
 from alembic import context
-from sqlalchemy import engine_from_config, pool, text
+from sqlalchemy import create_engine, pool, text
 
-# Завантажуємо змінні середовища
-load_dotenv()
+from app.core.config import get_settings
+from app.db.models import Base
 
 config = context.config
 
-# Отримуємо DATABASE_URL з .env (за замовчуванням для Docker)
-database_url = os.getenv("DATABASE_URL", "******db:5432/app_db")
-if "postgresql+asyncpg://" in database_url:
-    database_url = database_url.replace("postgresql+asyncpg://", "postgresql+psycopg2://")
+# Alembic runs synchronously; the URL comes from the same settings as the API
+# (DATABASE_URL from the environment or backend/.env).
+database_url = get_settings().sync_database_url
 
-config.set_main_option("sqlalchemy.url", database_url)
-
-# Підключаємо метадані вашого базового класу моделей
-from app.db.models import Base
 target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
     context.configure(
-        url=database_url,
+        url=database_url.render_as_string(hide_password=False),
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -34,11 +26,7 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    connectable = engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
-    )
+    connectable = create_engine(database_url, poolclass=pool.NullPool)
 
     with connectable.connect() as connection:
         connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))

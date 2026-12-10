@@ -7,6 +7,7 @@ import os
 import sys
 import uuid
 from pathlib import Path
+
 from sqlalchemy import select
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
@@ -20,7 +21,6 @@ from app.services.prediction_service import (
     WeightedRetentionPredictor,
     create_prediction,
 )
-
 
 EMBEDDING_DIMENSION = 384
 NAMESPACE = uuid.UUID("0bc42c69-3fb6-4d4a-9a9f-df9b9bce3c6b")

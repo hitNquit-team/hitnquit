@@ -7,12 +7,12 @@ bash. Усі шляхи відносні до кореня репозиторі�
 | Крок | Що отримаємо | Очікуваний результат |
 |---|---|---|
 | 1 | PostgreSQL 16 + pgvector і FastAPI у Docker | `/health` → `healthy`, `connected` |
-| 2 | Міграції | `alembic_version` = `c4e7a1d2f903` |
+| 2 | Міграції | `alembic_version` = `d7b3f9a2c641` |
 | 3 | Датасети HR | 3 файли з перевіреним SHA-256 |
 | 4 | Наповнення БД історичними профілями | JSON-підсумок імпорту, повтор → `already_imported` |
 | 5 | Python-середовище для тестів, демо і benchmark | `pip install` без помилок |
-| 6 | Автотести | `45 passed`, 0 skipped |
-| 7 | Вимірювання векторного пошуку на 10 000+ записах | JSON зі `status` і p95 |
+| 6 | Лінтер і автотести | `All checks passed!`; усі тести `passed`, 0 skipped |
+| 7 | Вимірювання векторного пошуку на 10 000+ записах | Звіт зі `PASS`, p95 і recall@10 |
 | 8 | Демонстрація | `33/33 checks passed — PASS` |
 | 9 | Ручний виклик endpoint | `completed` / `insufficient_data` |
 | 10 | Знімок OpenAPI | `docs/model2/openapi.json is up to date` |
@@ -62,7 +62,7 @@ docker compose exec db psql -U postgres -d app_db -c "SELECT extversion FROM pg_
 docker compose exec web alembic -c backend/alembic.ini upgrade head
 ```
 
-Очікувано: `c4e7a1d2f903` (єдиний head), pgvector `0.8.x`.
+Очікувано: `d7b3f9a2c641` (єдиний head), pgvector `0.8.x` або новіший.
 
 ## 3. Підготовка датасетів
 
@@ -120,17 +120,26 @@ $env:TEST_DATABASE_URL = "postgresql+asyncpg://postgres:postgres@localhost:5432/
 У bash замість `$env:` використовуйте `export DATABASE_URL=...` і
 `export TEST_DATABASE_URL=...`. Далі всі команди виконуються з `backend/`.
 
-## 6. Автотести
+## 6. Лінтер і автотести
 
 ```powershell
+python -m ruff check .
 python -m pytest -q -rs
 ```
 
-Очікувано: `45 passed`, без рядків `SKIPPED`.
+Очікувано: `All checks passed!` від лінтера, а в pytest усі тести `passed`,
+без рядків `SKIPPED`.
 
-> Без `TEST_DATABASE_URL` або без доступної БД 22 інтеграційні тести
-> **пропускаються** (`23 passed, 22 skipped`). Для прийняття це не
-> зараховується: потрібен `45 passed`.
+> Без `TEST_DATABASE_URL` або без доступної БД інтеграційні тести локально
+> **пропускаються**. Для прийняття це не зараховується: пропущених тестів має
+> бути 0. У CI пропуск неможливий: якщо задано `CI=true`, відсутній
+> `TEST_DATABASE_URL`, недоступна БД чи будь-який `SKIPPED` завершують прогін
+> помилкою. Так само можна перевірити себе локально: `$env:CI = "true"`.
+
+Ті самі перевірки виконує GitHub Actions (`.github/workflows/ci.yml`) для
+кожного pull request і для гілки `Main`: лінтер, `alembic upgrade head` на
+чистій БД з образу `pgvector/pgvector:pg16`, тести й актуальність знімка
+OpenAPI (крок 10).
 
 | Файл | Що перевіряє |
 |---|---|
@@ -139,35 +148,37 @@ python -m pytest -q -rs
 | `test_similarity_search.py`, `test_prediction_pgvector.py` | Порядок за косинусною схожістю й ізоляцію організацій на pgvector |
 | `test_prediction_api.py` | Валідацію схем, `completed`, `insufficient_data`, незмінність історії, відкат при помилці збереження |
 | `test_openapi_contract.py` | Що OpenAPI описує запит, помилки, обидва результати, одиниці метрик і `evidence`; приклади валідні |
+| `test_error_envelope.py` | Єдиний формат помилок для `404`, `405`, `422`, `500` і `503`; `request_id` у тілі, заголовку `X-Request-ID` і лозі |
+| `test_config.py` | Читання налаштувань із середовища і `DATABASE_URL` з будь-яким драйвером |
 
 ## 7. Вимірювання векторного пошуку (10 000+ записів)
 
-Потрібен pgvector ≥ 0.8, бо benchmark вмикає `hnsw.iterative_scan`. В образі
-`pgvector/pgvector:pg16` така версія є.
+Benchmark міряє саму `find_similar_profiles`, тобто функцію, яку викликає API,
+і порівнює її відповідь з точним пошуком (recall@10). Пошуку потрібен pgvector
+≥ 0.5 (HNSW); з версії 0.8 він додатково вмикає `hnsw.iterative_scan`. В образі
+`pgvector/pgvector:pg16` потрібна версія є.
 
 ```powershell
-python -m benchmarks.seed_benchmark_data --database-url "postgresql+psycopg2://postgres:postgres@localhost:5432/app_db" --target-tenant-count 10000 --secondary-count 2000 --batch-size 1000
-docker compose -f ../infra/docker/docker-compose.yml exec db psql -U postgres -d app_db -c "ANALYZE;"
-python -m benchmarks.run_pgvector_benchmark --database-url "postgresql+asyncpg://postgres:postgres@localhost:5432/app_db" --tenant-name "benchmark-target" --warmup 20 --queries 100 --limit 10 --ef-search 100
+python -m benchmarks.run_pgvector_benchmark --database-url "postgresql+asyncpg://postgres:postgres@localhost:5432/app_db" --seed
 ```
 
-Перший рядок ідемпотентно створює 12 000 профілів: 10 000 у
-`benchmark-target` і по 1 000 у двох інших організаціях. Другий оновлює
-статистику планувальника.
+З `--seed` команда ідемпотентно створює набір `pgvector-benchmark-v2`
+(16 000 працівників, 16 800 резюме; 10 320 придатних профілів у
+`benchmark-target` і по 1 720 у двох інших організаціях) і виконує
+`VACUUM (ANALYZE)`. Перше наповнення триває кілька хвилин, бо кожен вектор
+додається в HNSW-індекс; повторні запуски його пропускають.
 
-> Не пропускайте `ANALYZE`. Без нього одразу після масової вставки
-> PostgreSQL обирає поганий план для `find_similar_profiles`. У прогоні
-> 2026-12-03 це давало p95 ≈ 3,3 с замість ≈ 86 мс (див.
-> [`DEMO_RESULTS.md`](DEMO_RESULTS.md)). Autovacuum оновить статистику сам,
-> але лише через кілька хвилин.
-
-Третій рядок виконує 20 прогрівів і 100 вимірювань. Він друкує JSON з `latency_ms` для оптимізованого
-запиту, `existing_service_baseline_latency_ms` для функції
-`find_similar_profiles`, яку викликає API, і `status` (`PASS`, якщо p95 < 50 мс).
-Конфігурація індексу і процедура описані в
+Далі команда робить 50 прогрівів і 500 вимірюваних викликів на 200 векторах,
+друкує звіт у Markdown (з `--json` — сирий JSON) і завершується з кодом 0, якщо
+p95 < 50 мс і recall@10 ≥ 0,95, інакше з кодом 1. Конфігурація індексу,
+процедура і зафіксовані результати описані в
 [`docs/benchmarks/pgvector_10k_benchmark.md`](../benchmarks/pgvector_10k_benchmark.md).
 
-Для звіту зафіксуйте обидва блоки p95, а також CPU, RAM, ОС і версії
+Прогін 2026-12-10 (Celeron J4105, Docker, pgvector 1.0.0): p95 28,19 мс,
+recall@10 0,9925. Повторний прогін на завантаженій машині дав p95 50,00 мс,
+тобто на межі порогу, тому міряйте на вільній машині.
+
+Для звіту зафіксуйте p50, p95 і recall@10, а також CPU, RAM, ОС і версії
 PostgreSQL та pgvector.
 
 ## 8. Демонстрація

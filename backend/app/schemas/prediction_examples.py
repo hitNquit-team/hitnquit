@@ -157,7 +157,7 @@ VALIDATION_ERROR_EXAMPLES: dict[str, dict[str, Any]] = {
         "value": {
             "error": {
                 "code": "VALIDATION_ERROR",
-                "message": "The prediction request contains missing or invalid fields.",
+                "message": "The request contains missing or invalid fields.",
                 "request_id": "0b9a1c52-7d3e-4f60-8e21-5a4c3b2d1e0f",
                 "details": [
                     {
@@ -167,14 +167,6 @@ VALIDATION_ERROR_EXAMPLES: dict[str, dict[str, Any]] = {
                             "Value error, candidate_embedding must contain "
                             f"exactly {EMBEDDING_DIMENSION} values"
                         ),
-                        "input": {
-                            "tenant_id": str(DEMO_TENANT_A_ID),
-                            "employee_id": str(DEMO_CANDIDATE_A_EMPLOYEE_ID),
-                            "resume_id": str(DEMO_CANDIDATE_A_RESUME_ID),
-                            "vacancy_id": str(DEMO_VACANCY_1_ID),
-                            "candidate_embedding": [1.0, 0.0],
-                        },
-                        "ctx": {"error": {}},
                     }
                 ],
             }

@@ -1,14 +1,76 @@
+"""Tenant-scoped nearest-profile search for Model 2.
+
+``find_similar_profiles`` first asks PostgreSQL for the nearest eligible
+resumes in the order of the pgvector HNSW index (``ORDER BY embedding <=> :q
+LIMIT :pool``) and ranks that small candidate pool. The index is approximate
+and shared by all tenants, so its answer is accepted only if it has ``limit``
+rows and no tie at its lower edge; otherwise the same statement runs again
+without the index ordering, as an exact scan of the tenant.
+
+Both statements are built by ``search_statement`` from one set of conditions.
+The tenant filter, the eligibility rules and the result order therefore never
+depend on which of them produced the rows, or on the plan PostgreSQL chose.
+
+pgvector versions: iterative index scans (0.8.0+) let the index keep returning
+rows until the pool is filled with rows that pass the filters. On 0.5.0-0.7.x
+the index returns at most ``hnsw.ef_search`` rows; whenever the filters leave
+fewer than ``limit`` of them the exact scan takes over, so the result is
+complete and only slower.
+"""
 from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from typing import Sequence
+from functools import lru_cache
+from typing import Any, Sequence
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import ColumnElement, Integer, Select, bindparam, exists, func, select, text, true
+from sqlalchemy.engine import Row
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.sql import Subquery
 
 from app.db.models import Employee, ExitFeedback, Resume
+
+# Size of the HNSW candidate list (pgvector default: 40). Large enough for the
+# first index pass to fill the candidate pool of a default search; measured
+# recall@10 is in docs/benchmarks/pgvector_10k_benchmark.md.
+HNSW_EF_SEARCH = 100
+# Upper bound pgvector accepts for hnsw.ef_search.
+HNSW_MAX_EF_SEARCH = 1000
+# With iterative scans the index keeps yielding rows until the candidate pool
+# is filled with rows that pass the filters. In relaxed order it also yields a
+# row it finds late although a farther one is already out, where strict order
+# drops it; the statement sorts the pool itself, so that is recall for free
+# (0.96 against 0.90 for a tenant holding an eighth of the benchmark index).
+HNSW_ITERATIVE_SCAN = "relaxed_order"
+# The index is asked for more resumes than ``limit`` because several of the
+# nearest ones can belong to one employee or tie with the last returned one.
+# Not for many more: a tenant that owns a small share of the index pays for
+# every extra pool row with a proportionally longer index scan.
+CANDIDATE_POOL_FACTOR = 2
+MINIMUM_CANDIDATE_POOL = 20
+
+# Transaction-scoped (is_local = true), so nothing outlives the caller's
+# transaction or reaches the next user of a pooled connection.
+# - plan_cache_mode: the statement is prepared once per connection; a generic
+#   plan ignores the tenant's size and can walk the whole index for a tenant
+#   that has a handful of profiles.
+# - hnsw.iterative_scan: exists since pgvector 0.8.0; setting an unknown
+#   hnsw.* parameter is an error, hence the version check.
+_SCAN_SETTINGS = text(
+    """
+    SELECT
+        set_config('plan_cache_mode', 'force_custom_plan', true),
+        set_config('hnsw.ef_search', :ef_search, true),
+        CASE
+            WHEN (
+                SELECT CAST(regexp_match(extversion, '^(\\d+)\\.(\\d+)') AS integer[]) >= ARRAY[0, 8]
+                FROM pg_extension
+                WHERE extname = 'vector'
+            )
+            THEN set_config('hnsw.iterative_scan', :iterative_scan, true)
+        END
+    """
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,21 +81,143 @@ class SimilarProfile:
     tenure_months: int | None
 
 
-def _latest_valid_feedback() -> Subquery:
-    feedback_rank = func.row_number().over(
-        partition_by=ExitFeedback.employee_id,
-        order_by=(ExitFeedback.submitted_at.desc(), ExitFeedback.id.desc()),
-    ).label("feedback_rank")
+def candidate_pool_size(limit: int) -> int:
+    """How many nearest eligible resumes the index is asked for."""
+    return max(limit * CANDIDATE_POOL_FACTOR, MINIMUM_CANDIDATE_POOL)
 
+
+def _has_exit_reason() -> ColumnElement[bool]:
+    return func.btrim(ExitFeedback.exit_reason) != ""
+
+
+def eligibility_conditions() -> tuple[ColumnElement[bool], ...]:
+    """Which stored profiles may serve as historical neighbours.
+
+    This is the only definition of eligibility: the index-assisted and the
+    exact statement are both built from it. A change of the selection rule
+    (for example making exit feedback optional or requiring a status) belongs
+    here.
+    """
     return (
-        select(
-            ExitFeedback.employee_id,
-            ExitFeedback.exit_reason,
-            feedback_rank,
-        )
-        .where(func.btrim(ExitFeedback.exit_reason) != "")
-        .subquery()
+        Resume.embedding.is_not(None),
+        func.vector_norm(Resume.embedding) != 0,
+        Employee.tenure_months.is_not(None),
+        Employee.tenure_months >= 0,
+        exists().where(ExitFeedback.employee_id == Employee.id, _has_exit_reason()),
     )
+
+
+@lru_cache(maxsize=None)
+def search_statement(*, approximate: bool, exclude_candidate: bool) -> Select[Any]:
+    """Build the search statement; ``approximate`` adds the HNSW index ordering.
+
+    Bind parameters: ``tenant_id``, ``query_embedding``, ``result_limit``,
+    ``candidate_employee_id`` (with ``exclude_candidate``) and ``pool`` (with
+    ``approximate``). The approximate statement also returns ``pool_floor``,
+    the lowest similarity in the candidate pool, which ``find_similar_profiles``
+    needs to judge the result.
+
+    The statement is public so that the benchmark can EXPLAIN exactly what
+    the API runs.
+    """
+    distance = Resume.embedding.cosine_distance(bindparam("query_embedding", type_=Resume.embedding.type))
+    eligible_resumes = (
+        select(
+            Resume.id.label("resume_id"),
+            Employee.id.label("employee_id"),
+            Employee.tenure_months.label("tenure_months"),
+            (1 - distance).label("similarity"),
+        )
+        .select_from(Resume)
+        .join(Employee, Employee.id == Resume.employee_id)
+        .where(Employee.tenant_id == bindparam("tenant_id"), *eligibility_conditions())
+    )
+    if exclude_candidate:
+        eligible_resumes = eligible_resumes.where(Employee.id != bindparam("candidate_employee_id"))
+    if approximate:
+        # Only a bare distance operator in ascending order can be served by
+        # the HNSW index. The filters above are applied to the rows it yields.
+        eligible_resumes = eligible_resumes.order_by(distance).limit(bindparam("pool", type_=Integer))
+
+    # MATERIALIZED fixes the pool before anything else looks at it: the rows
+    # of a relaxed-order scan are ranked below, and ``similarity > 0`` stays out
+    # of the index scan, where a distance filter would make an iterative scan
+    # read on to its limits whenever fewer than ``pool`` rows qualify (pgvector
+    # 1.0 upgrade notes).
+    nearest = eligible_resumes.cte("nearest").prefix_with("MATERIALIZED")
+
+    profile_rank = (
+        func.row_number()
+        .over(
+            partition_by=nearest.c.employee_id,
+            order_by=(nearest.c.similarity.desc(), nearest.c.resume_id.asc()),
+        )
+        .label("profile_rank")
+    )
+    ranked = (
+        select(nearest.c.employee_id, nearest.c.tenure_months, nearest.c.similarity, profile_rank)
+        .where(nearest.c.similarity > 0)
+        .subquery("ranked")
+    )
+    top = (
+        select(ranked.c.employee_id, ranked.c.tenure_months, ranked.c.similarity)
+        .where(ranked.c.profile_rank == 1)
+        .order_by(ranked.c.similarity.desc(), ranked.c.employee_id.asc())
+        .limit(bindparam("result_limit", type_=Integer))
+        .subquery("top")
+    )
+    latest_feedback = (
+        select(ExitFeedback.exit_reason)
+        .where(ExitFeedback.employee_id == top.c.employee_id, _has_exit_reason())
+        .order_by(ExitFeedback.submitted_at.desc(), ExitFeedback.id.desc())
+        .limit(1)
+        .lateral("latest_feedback")
+    )
+
+    columns: list[ColumnElement[Any]] = [
+        top.c.employee_id,
+        top.c.similarity,
+        latest_feedback.c.exit_reason,
+        top.c.tenure_months,
+    ]
+    if approximate:
+        columns.append(select(func.min(nearest.c.similarity)).scalar_subquery().label("pool_floor"))
+    return (
+        select(*columns)
+        .select_from(top)
+        .join(latest_feedback, true())
+        .order_by(top.c.similarity.desc(), top.c.employee_id.asc())
+    )
+
+
+async def apply_scan_settings(session: AsyncSession, pool: int) -> None:
+    """Set the planner and pgvector parameters of the search for this transaction.
+
+    They stay in effect until the caller's transaction (or savepoint) ends and
+    are gone afterwards, whether it commits or rolls back.
+    """
+    ef_search = min(max(HNSW_EF_SEARCH, pool), HNSW_MAX_EF_SEARCH)
+    await session.execute(_SCAN_SETTINGS, {"ef_search": str(ef_search), "iterative_scan": HNSW_ITERATIVE_SCAN})
+
+
+def _needs_exact_search(rows: Sequence[Row[Any]], *, limit: int) -> bool:
+    """Whether an index-assisted result may be incomplete or mis-ordered.
+
+    Fewer rows than requested: the index scan may have given up (scan limits,
+    no iterative scans) or lost its nearest rows to the filters or to several
+    resumes of one employee, so the tenant may still have more.
+
+    The last returned row is as similar as the farthest row of the candidate
+    pool: profiles the index did not yield can tie with it, and which of the
+    tied ones the index yields first is arbitrary, while the contract is
+    ``employee_id`` order. Otherwise the profiles the index has not yielded
+    are, as far as an approximate index can tell, less similar than the last
+    returned one.
+    """
+    if len(rows) < limit:
+        return True
+    boundary = rows[-1]
+    return boundary.pool_floor >= boundary.similarity
 
 
 async def find_similar_profiles(
@@ -43,7 +227,13 @@ async def find_similar_profiles(
     limit: int = 10,
     candidate_employee_id: uuid.UUID | None = None,
 ) -> list[SimilarProfile]:
-    """Return the deterministic, tenant-scoped nearest historical profiles."""
+    """Return the deterministic, tenant-scoped nearest historical profiles.
+
+    At most ``limit`` employees of ``tenant_id``, one row per employee (its
+    best-matching resume), ordered by ``similarity DESC, employee_id ASC``.
+    If the tenant has at least ``limit`` eligible profiles with a positive
+    similarity, ``limit`` rows are returned.
+    """
     if not candidate_embedding:
         raise ValueError("candidate_embedding must not be empty")
     if not any(value != 0 for value in candidate_embedding):
@@ -51,66 +241,35 @@ async def find_similar_profiles(
     if limit <= 0:
         raise ValueError("limit must be greater than zero")
 
-    feedback = _latest_valid_feedback()
-    similarity_expression = 1 - Resume.embedding.cosine_distance(candidate_embedding)
-    similarity = similarity_expression.label("similarity")
+    exclude_candidate = candidate_employee_id is not None
+    parameters: dict[str, Any] = {
+        "tenant_id": tenant_id,
+        "query_embedding": list(candidate_embedding),
+        "result_limit": limit,
+    }
+    if exclude_candidate:
+        parameters["candidate_employee_id"] = candidate_employee_id
 
-    filters = [
-        Employee.tenant_id == tenant_id,
-        Resume.embedding.is_not(None),
-        func.vector_norm(Resume.embedding) != 0,
-        similarity_expression > 0,
-        Employee.tenure_months.is_not(None),
-        Employee.tenure_months >= 0,
-    ]
-    if candidate_employee_id is not None:
-        filters.append(Employee.id != candidate_employee_id)
-
-    profile_rank = func.row_number().over(
-        partition_by=Employee.id,
-        order_by=(similarity_expression.desc(), Resume.id.asc()),
-    ).label("profile_rank")
-    candidate_profiles = (
-        select(
-            Employee.id.label("employee_id"),
-            similarity,
-            feedback.c.exit_reason,
-            Employee.tenure_months,
-            profile_rank,
-        )
-        .join(Resume, Resume.employee_id == Employee.id)
-        .join(
-            feedback,
-            and_(
-                feedback.c.employee_id == Employee.id,
-                feedback.c.feedback_rank == 1,
-            ),
-        )
-        .where(*filters)
-        .subquery()
+    pool = candidate_pool_size(limit)
+    await apply_scan_settings(session, pool)
+    result = await session.execute(
+        search_statement(approximate=True, exclude_candidate=exclude_candidate),
+        {**parameters, "pool": pool},
     )
-    statement = (
-        select(
-            candidate_profiles.c.employee_id,
-            candidate_profiles.c.similarity,
-            candidate_profiles.c.exit_reason,
-            candidate_profiles.c.tenure_months,
+    rows = result.all()
+    if _needs_exact_search(rows, limit=limit):
+        result = await session.execute(
+            search_statement(approximate=False, exclude_candidate=exclude_candidate),
+            parameters,
         )
-        .where(candidate_profiles.c.profile_rank == 1)
-        .order_by(
-            candidate_profiles.c.similarity.desc(),
-            candidate_profiles.c.employee_id.asc(),
-        )
-        .limit(limit)
-    )
+        rows = result.all()
 
-    result = await session.execute(statement)
     return [
         SimilarProfile(
-            employee_id=employee_id,
-            similarity=float(profile_similarity),
-            exit_reason=exit_reason,
-            tenure_months=tenure_months,
+            employee_id=row.employee_id,
+            similarity=float(row.similarity),
+            exit_reason=row.exit_reason,
+            tenure_months=row.tenure_months,
         )
-        for employee_id, profile_similarity, exit_reason, tenure_months in result.all()
+        for row in rows
     ]

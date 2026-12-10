@@ -312,7 +312,7 @@ def _load_file(session: Session, tenant: Tenant, path: Path, embedder: Any,
         normalize_embeddings=True,
         show_progress_bar=False,
     )
-    for vector, item in zip(vectors, new_rows):
+    for vector, item in zip(vectors, new_rows, strict=True):
         _, row, record_id, profile_text, normalized, employee_id, resume_id = item
         try:
             employee = session.get(Employee, employee_id)

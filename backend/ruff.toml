@@ -1,0 +1,17 @@
+# Lint rules of the backend. CI runs `ruff check` from this directory.
+line-length = 120
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "W", "I", "B"]
+# FastAPI declares dependencies as call expressions in argument defaults.
+ignore = ["B008"]
+
+[lint.isort]
+known-first-party = ["app", "scripts", "benchmarks", "tests"]
+# The local `alembic/` directory holds migration scripts; the import is the library.
+known-third-party = ["alembic"]
+
+[lint.per-file-ignores]
+# Migration files keep the import order and header that Alembic's template generates.
+"alembic/versions/*.py" = ["I001", "W291"]

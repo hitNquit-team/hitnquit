@@ -1,4 +1,15 @@
-"""Deterministically seed synthetic tenant-scoped data for pgvector benchmarking."""
+"""Deterministically seed synthetic tenant-scoped data for the pgvector benchmark.
+
+The dataset gives ``find_similar_profiles()`` real filtering work: one large
+target tenant, secondary tenants whose vectors share the same HNSW index, and
+inside every tenant a fixed share of profiles the search must skip (no exit
+feedback, only a blank exit reason, unknown tenure), plus employees with a
+second resume and with an older feedback row.
+
+Every id, vector and timestamp is derived from ``SEED`` and the row index, so
+two databases seeded with the same arguments hold identical rows and a second
+run on the same database inserts nothing.
+"""
 from __future__ import annotations
 
 import argparse
@@ -8,12 +19,14 @@ import os
 import random
 import sys
 import uuid
-from datetime import date
+from dataclasses import dataclass
+from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Iterable
+from typing import Any, Iterator
 
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, func, select, text
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 if __package__ in {None, ""}:
@@ -21,14 +34,60 @@ if __package__ in {None, ""}:
 
 from app.db.models import Employee, ExitFeedback, Resume, Tenant
 
-
 DIMENSION = 384
 SEED = 20260402
-DATASET = "pgvector-benchmark-v1"
+DATASET = "pgvector-benchmark-v2"
 TARGET_TENANT_NAME = "benchmark-target"
 SECONDARY_TENANT_NAMES = ("benchmark-secondary-a", "benchmark-secondary-b")
 NAMESPACE = uuid.UUID("8b7c3e16-b1e9-4a55-a5b4-f3e2d9047c61")
 EMBEDDING_MODEL = "benchmark-deterministic-384-v1"
+PARSER_VERSION = "benchmark-seed-v2"
+
+DEFAULT_TARGET_TENANT_COUNT = 12_000
+DEFAULT_SECONDARY_COUNT = 4_000
+DEFAULT_BATCH_SIZE = 500
+MINIMUM_ELIGIBLE_PROFILES = 10_000
+
+_SECOND_RESUME_SEED_OFFSET = 500_000
+_EXIT_REASONS = ("workload", "career_growth", "compensation", "management")
+_LATEST_FEEDBACK_AT = datetime(2025, 3, 1, tzinfo=timezone.utc)
+_OLDER_FEEDBACK_AT = datetime(2024, 3, 1, tzinfo=timezone.utc)
+
+
+@dataclass(frozen=True, slots=True)
+class ProfileShape:
+    """What the seed creates for one employee index (the same in every tenant)."""
+
+    has_feedback: bool
+    blank_feedback: bool
+    tenure_known: bool
+    second_resume: bool
+    older_feedback: bool
+
+    @property
+    def eligible(self) -> bool:
+        """Whether the profile is meant to be a valid search neighbour.
+
+        Such a profile has left the organisation, has a known tenure and a
+        non-empty exit reason, so it stays eligible if the selection rule is
+        later relaxed to "exited with a known tenure".
+        """
+        return self.has_feedback and not self.blank_feedback and self.tenure_known
+
+
+def profile_shape(index: int) -> ProfileShape:
+    """Return the deterministic shape of employee ``index``: 86% are eligible."""
+    return ProfileShape(
+        has_feedback=index % 10 != 9,
+        blank_feedback=index % 50 == 1,
+        tenure_known=index % 50 != 0,
+        second_resume=index % 20 == 5,
+        older_feedback=index % 25 == 2,
+    )
+
+
+def eligible_profile_count(count: int) -> int:
+    return sum(1 for index in range(count) if profile_shape(index).eligible)
 
 
 def stable_uuid(kind: str, tenant_id: uuid.UUID, index: int) -> uuid.UUID:
@@ -41,164 +100,237 @@ def normalized_vector(rng: random.Random) -> list[float]:
     return [value / norm for value in vector]
 
 
-def chunks(values: list[dict], size: int) -> Iterable[list[dict]]:
-    for start in range(0, len(values), size):
-        yield values[start:start + size]
-
-
 def find_or_create_tenant(session: Session, name: str) -> Tenant:
-    tenant = session.scalar(select(Tenant).where(Tenant.name == name))
+    tenant = session.scalar(select(Tenant).where(Tenant.name == name).order_by(Tenant.id).limit(1))
     if tenant is None:
-        tenant = Tenant(name=name)
+        tenant = Tenant(id=uuid.uuid5(NAMESPACE, f"tenant|{name}"), name=name)
         session.add(tenant)
         session.flush()
     return tenant
+
+
+def _tenant_rows(
+    tenant: Tenant,
+    start: int,
+    stop: int,
+    rng: random.Random,
+    second_resume_rng: random.Random,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Build employees, resumes and exit feedback for indexes ``start..stop - 1``."""
+    employees: list[dict[str, Any]] = []
+    resumes: list[dict[str, Any]] = []
+    feedbacks: list[dict[str, Any]] = []
+
+    for index in range(start, stop):
+        shape = profile_shape(index)
+        source_id = f"{DATASET}-{index:06d}"
+        employee_id = stable_uuid("employee", tenant.id, index)
+
+        employees.append({
+            "id": employee_id,
+            "tenant_id": tenant.id,
+            "status": "exited" if shape.has_feedback else "active",
+            "hire_date": date(2018 + (index % 6), 1 + (index % 12), 1),
+            "exit_date": date(2024, 1 + (index % 12), 1) if shape.has_feedback else None,
+            "source_dataset": DATASET,
+            "source_record_id": source_id,
+            "job_title": ("Engineer", "Analyst", "Manager", "Specialist")[index % 4],
+            "overtime": index % 3 == 0,
+            "monthly_income": 3000 + (index % 120) * 25,
+            "work_life_balance": 1 + (index % 5),
+            "tenure_months": 1 + (index * 7) % 180 if shape.tenure_known else None,
+        })
+
+        embeddings = [("resume", normalized_vector(rng))]
+        if shape.second_resume:
+            embeddings.append(("resume-2", normalized_vector(second_resume_rng)))
+        for kind, embedding in embeddings:
+            resumes.append({
+                "id": stable_uuid(kind, tenant.id, index),
+                "employee_id": employee_id,
+                "parsed_skills": {
+                    "benchmark_index": index,
+                    "job_family": ("engineering", "analysis", "management", "operations")[index % 4],
+                },
+                "profile_text": f"Benchmark profile {index}",
+                "embedding": embedding,
+                "source_uri": f"synthetic://{DATASET}/{source_id}/{kind}",
+                "parser_version": PARSER_VERSION,
+                "embedding_model": EMBEDDING_MODEL,
+            })
+
+        if shape.has_feedback:
+            feedbacks.append({
+                "id": stable_uuid("feedback", tenant.id, index),
+                "employee_id": employee_id,
+                "exit_reason": "   " if shape.blank_feedback else _EXIT_REASONS[index % 4],
+                "details": {"benchmark": True, "tenant": tenant.name},
+                "source_dataset": DATASET,
+                "source_record_id": source_id,
+                "submitted_at": _LATEST_FEEDBACK_AT,
+            })
+        if shape.has_feedback and shape.older_feedback:
+            feedbacks.append({
+                "id": stable_uuid("feedback-older", tenant.id, index),
+                "employee_id": employee_id,
+                "exit_reason": _EXIT_REASONS[(index + 1) % 4],
+                "details": {"benchmark": True, "tenant": tenant.name},
+                "source_dataset": DATASET,
+                "source_record_id": f"{source_id}-older",
+                "submitted_at": _OLDER_FEEDBACK_AT,
+            })
+
+    return employees, resumes, feedbacks
+
+
+def _batches(count: int, size: int) -> Iterator[tuple[int, int]]:
+    for start in range(0, count, size):
+        yield start, min(start + size, count)
+
+
+def _dataset_row_counts(session: Session) -> dict[str, int]:
+    employees = session.scalar(
+        select(func.count()).select_from(Employee).where(Employee.source_dataset == DATASET)
+    )
+    resumes = session.scalar(
+        select(func.count()).select_from(Resume).where(Resume.parser_version == PARSER_VERSION)
+    )
+    feedbacks = session.scalar(
+        select(func.count()).select_from(ExitFeedback).where(ExitFeedback.source_dataset == DATASET)
+    )
+    return {"employees": employees or 0, "resumes": resumes or 0, "exit_feedbacks": feedbacks or 0}
 
 
 def insert_tenant_data(
     session: Session,
     tenant: Tenant,
     count: int,
-    rng: random.Random,
+    seed_offset: int,
     batch_size: int,
-) -> dict[str, int]:
-    employees: list[dict] = []
-    resumes: list[dict] = []
-    feedbacks: list[dict] = []
+) -> None:
+    """Insert the tenant's rows batch by batch, skipping the ones already present.
 
-    for index in range(count):
-        source_id = f"{DATASET}-{index:06d}"
-        employee_id = stable_uuid("employee", tenant.id, index)
-        resume_id = stable_uuid("resume", tenant.id, index)
-        vector = normalized_vector(rng)
-        status = "exited" if index % 4 == 0 else "active"
-        tenure_months = 6 + (index * 7) % 180
+    A batch commits its employees, resumes and feedback together, so a tenant
+    that already has ``count`` employees of this dataset is complete and is
+    left untouched without regenerating its vectors.
+    """
+    seeded_employees = session.scalar(
+        select(func.count())
+        .select_from(Employee)
+        .where(Employee.tenant_id == tenant.id, Employee.source_dataset == DATASET)
+    )
+    if seeded_employees == count:
+        return
 
-        employees.append({
-            "id": employee_id,
-            "tenant_id": tenant.id,
-            "status": status,
-            "hire_date": date(2018 + (index % 6), 1 + (index % 12), 1),
-            "exit_date": date(2024, 1 + (index % 12), 1) if status == "exited" else None,
-            "source_dataset": DATASET,
-            "source_record_id": source_id,
-            "job_title": ("Engineer", "Analyst", "Manager", "Specialist")[index % 4],
-            "overtime": (index % 3 == 0),
-            "monthly_income": 3000 + (index % 120) * 25,
-            "work_life_balance": 1 + (index % 5),
-            "tenure_months": tenure_months,
-        })
-        resumes.append({
-            "id": resume_id,
-            "employee_id": employee_id,
-            "parsed_skills": {
-                "benchmark_index": index,
-                "job_family": ("engineering", "analysis", "management", "operations")[index % 4],
-            },
-            "profile_text": f"Benchmark profile {index}",
-            "embedding": vector,
-            "source_uri": f"synthetic://{DATASET}/{source_id}",
-            "parser_version": "benchmark-seed-v1",
-            "embedding_model": EMBEDDING_MODEL,
-        })
-        if index % 10 < 9:
-            feedbacks.append({
-                "id": stable_uuid("feedback", tenant.id, index),
-                "employee_id": employee_id,
-                "exit_reason": ("workload", "career_growth", "compensation", "management")[index % 4],
-                "details": {"benchmark": True, "tenant": tenant.name},
-                "source_dataset": DATASET,
-                "source_record_id": source_id,
-            })
+    rng = random.Random(SEED + seed_offset)
+    second_resume_rng = random.Random(SEED + _SECOND_RESUME_SEED_OFFSET + seed_offset)
 
-    created = {"employees": 0, "resumes": 0, "exit_feedbacks": 0}
+    for start, stop in _batches(count, batch_size):
+        employees, resumes, feedbacks = _tenant_rows(tenant, start, stop, rng, second_resume_rng)
+        for model, rows in ((Employee, employees), (Resume, resumes), (ExitFeedback, feedbacks)):
+            if rows:
+                session.execute(insert(model).on_conflict_do_nothing(index_elements=["id"]), rows)
+        session.commit()
+        # Every resume is inserted into the HNSW index, which takes minutes for the whole dataset.
+        print(f"seeded {tenant.name}: {stop:,} of {count:,} employees", file=sys.stderr, flush=True)
 
-    for batch in chunks(employees, batch_size):
-        statement = insert(Employee).values(batch).on_conflict_do_nothing(
-            index_elements=["id"]
+
+def sync_database_url(database_url: str) -> str:
+    """The seed is synchronous: run it through psycopg2 whatever driver the URL names."""
+    return make_url(database_url).set(drivername="postgresql+psycopg2").render_as_string(hide_password=False)
+
+
+def seed_dataset(
+    database_url: str,
+    *,
+    target_tenant_count: int = DEFAULT_TARGET_TENANT_COUNT,
+    secondary_count: int = DEFAULT_SECONDARY_COUNT,
+    batch_size: int = DEFAULT_BATCH_SIZE,
+) -> dict[str, Any]:
+    """Create the benchmark tenants idempotently, then vacuum and analyze their tables."""
+    if eligible_profile_count(target_tenant_count) < MINIMUM_ELIGIBLE_PROFILES:
+        raise ValueError(
+            f"target_tenant_count={target_tenant_count} yields "
+            f"{eligible_profile_count(target_tenant_count)} eligible profiles; "
+            f"at least {MINIMUM_ELIGIBLE_PROFILES} are required"
         )
-        result = session.execute(statement)
-        created["employees"] += result.rowcount or 0
+    if secondary_count < 0:
+        raise ValueError("secondary_count must be non-negative")
+    if batch_size <= 0:
+        raise ValueError("batch_size must be greater than zero")
 
-    for batch in chunks(resumes, batch_size):
-        statement = insert(Resume).values(batch).on_conflict_do_nothing(
-            index_elements=["id"]
-        )
-        result = session.execute(statement)
-        created["resumes"] += result.rowcount or 0
+    per_tenant, remainder = divmod(secondary_count, len(SECONDARY_TENANT_NAMES))
+    tenant_plan = [(TARGET_TENANT_NAME, target_tenant_count, 0)]
+    tenant_plan += [
+        (name, per_tenant + (1 if position < remainder else 0), 1000 + position)
+        for position, name in enumerate(SECONDARY_TENANT_NAMES)
+    ]
 
-    for batch in chunks(feedbacks, batch_size):
-        statement = insert(ExitFeedback).values(batch).on_conflict_do_nothing(
-            index_elements=["id"]
-        )
-        result = session.execute(statement)
-        created["exit_feedbacks"] += result.rowcount or 0
+    engine = create_engine(sync_database_url(database_url))
+    try:
+        with Session(engine) as session:
+            before = _dataset_row_counts(session)
+            for name, count, seed_offset in tenant_plan:
+                tenant = find_or_create_tenant(session, name)
+                session.commit()
+                insert_tenant_data(session, tenant, count, seed_offset, batch_size)
+            after = _dataset_row_counts(session)
 
-    session.commit()
-    return created
+        created = {key: after[key] - before[key] for key in after}
+        # A bulk load leaves the planner without statistics and the heap without
+        # hint bits or a visibility map. Rolled-back test transactions leave
+        # their vectors in the HNSW index, where scans have to step over them.
+        # Autovacuum fixes both only later, so the benchmark would measure the
+        # leftovers; hence on every run, not only after an insert.
+        with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as connection:
+            connection.execute(text("VACUUM (ANALYZE) employees, resumes, exit_feedbacks"))
+    finally:
+        engine.dispose()
+
+    return {
+        "seed": SEED,
+        "dimension": DIMENSION,
+        "dataset": DATASET,
+        "embedding_model": EMBEDDING_MODEL,
+        "target_tenant": TARGET_TENANT_NAME,
+        "target_tenant_count": target_tenant_count,
+        "target_tenant_eligible": eligible_profile_count(target_tenant_count),
+        "secondary_tenant_count": secondary_count,
+        "created": created,
+    }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database-url", default=os.getenv("DATABASE_URL"))
-    parser.add_argument("--target-tenant-count", type=int, default=10000)
-    parser.add_argument("--secondary-count", type=int, default=2000)
-    parser.add_argument("--batch-size", type=int, default=1000)
+    parser.add_argument(
+        "--target-tenant-count",
+        type=int,
+        default=DEFAULT_TARGET_TENANT_COUNT,
+        help="employees in the target tenant; 86%% of them are eligible profiles (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--secondary-count",
+        type=int,
+        default=DEFAULT_SECONDARY_COUNT,
+        help="employees split between the secondary tenants (default: %(default)s)",
+    )
+    parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
     args = parser.parse_args()
 
     if not args.database_url:
         parser.error("--database-url or DATABASE_URL is required")
-    if args.target_tenant_count < 10000:
-        parser.error("--target-tenant-count must be at least 10000")
-    if args.secondary_count < 0:
-        parser.error("--secondary-count must be non-negative")
-    if args.batch_size <= 0:
-        parser.error("--batch-size must be greater than zero")
-
-    database_url = args.database_url.replace(
-        "postgresql+asyncpg://", "postgresql+psycopg2://"
-    )
-    engine = create_engine(database_url)
-    totals = {"employees": 0, "resumes": 0, "exit_feedbacks": 0}
-
-    with Session(engine) as session:
-        target = find_or_create_tenant(session, TARGET_TENANT_NAME)
-        session.commit()
-
-        target_rng = random.Random(SEED)
-        target_result = insert_tenant_data(
-            session, target, args.target_tenant_count, target_rng, args.batch_size
+    try:
+        summary = seed_dataset(
+            args.database_url,
+            target_tenant_count=args.target_tenant_count,
+            secondary_count=args.secondary_count,
+            batch_size=args.batch_size,
         )
-        for key in totals:
-            totals[key] += target_result[key]
+    except ValueError as exc:
+        parser.error(str(exc))
 
-        remaining_per_tenant = (
-            args.secondary_count // len(SECONDARY_TENANT_NAMES)
-            if args.secondary_count
-            else 0
-        )
-        remainder = args.secondary_count % len(SECONDARY_TENANT_NAMES)
-        for tenant_index, tenant_name in enumerate(SECONDARY_TENANT_NAMES):
-            tenant_count = remaining_per_tenant + (1 if tenant_index < remainder else 0)
-            tenant = find_or_create_tenant(session, tenant_name)
-            session.commit()
-            tenant_rng = random.Random(SEED + 1000 + tenant_index)
-            tenant_result = insert_tenant_data(
-                session, tenant, tenant_count, tenant_rng, args.batch_size
-            )
-            for key in totals:
-                totals[key] += tenant_result[key]
-
-    print(json.dumps({
-        "seed": SEED,
-        "dimension": DIMENSION,
-        "dataset": DATASET,
-        "target_tenant": TARGET_TENANT_NAME,
-        "target_tenant_count": args.target_tenant_count,
-        "secondary_tenant_count": args.secondary_count,
-        "created": totals,
-        "embedding_model": EMBEDDING_MODEL,
-    }, ensure_ascii=True))
+    print(json.dumps(summary, ensure_ascii=True))
     return 0
 
 

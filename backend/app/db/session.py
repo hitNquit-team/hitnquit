@@ -1,25 +1,18 @@
-import os
-from typing import AsyncGenerator
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+from collections.abc import AsyncGenerator
 
-# Зчитуємо DATABASE_URL із змінних середовища (у Docker Compose там вказано хост 'db')
-DATABASE_URL = os.getenv(
-    "DATABASE_URL", 
-    "postgresql+asyncpg://postgres:postgres@db:5432/app_db"
-).strip("'\"")
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-# Якщо драйвер вказано як psycopg2, змінюємо на асинхронний asyncpg
-if "postgresql+psycopg2://" in DATABASE_URL:
-    DATABASE_URL = DATABASE_URL.replace("postgresql+psycopg2://", "postgresql+asyncpg://")
+from app.core.config import get_settings
 
-# Створюємо асинхронний двигун
 engine = create_async_engine(
-    DATABASE_URL, 
-    echo=False, 
-    pool_pre_ping=True
+    get_settings().async_database_url,
+    echo=False,
+    pool_pre_ping=True,
+    # Statement parameters can hold personal data; keep them out of error
+    # messages and therefore out of the logs.
+    hide_parameters=True,
 )
 
-# Фабрика асинхронних сесій
 AsyncSessionLocal = async_sessionmaker(
     bind=engine,
     class_=AsyncSession,
@@ -28,7 +21,8 @@ AsyncSessionLocal = async_sessionmaker(
     autoflush=False,
 )
 
-# Dependency для надання сесії в ендпоінтах FastAPI
+
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
+    """FastAPI dependency that provides one session per request."""
     async with AsyncSessionLocal() as session:
         yield session
