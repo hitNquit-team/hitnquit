@@ -76,8 +76,8 @@ async def test_prediction_api_persists_successful_prediction_and_matches(
     # Similarities 1.0, 0.8, 0.6 (closeness 0.8); the larger outcome side has
     # 1.4 of 2.4 and the likely reason 1.0 of 2.4, so agreement is 0.5.
     assert result.confidence == 0.4
-    assert result.evidence["vacancy_id"] == str(scenario["vacancy_id"])
-    assert result.evidence["status"] == "completed"
+    assert result.evidence.vacancy_id == scenario["vacancy_id"]
+    assert result.evidence.status == "completed"
 
     prediction = await test_db_session.scalar(
         select(Prediction).where(Prediction.employee_id == scenario["candidate_id"])
@@ -137,13 +137,13 @@ async def test_prediction_api_returns_schema_valid_insufficient_data(
     assert result.risk_score is None
     assert result.likely_reason is None
     assert result.confidence is None
-    assert result.evidence["schema_version"] == "prediction-evidence-v1"
-    assert result.evidence["status"] == "insufficient_data"
+    assert result.evidence.schema_version == "prediction-evidence-v1"
+    assert result.evidence.status == "insufficient_data"
     assert not {
         "predicted_tenure",
         "risk_score",
         "confidence",
-    } & set(result.evidence)
+    } & set(result.evidence.model_dump())
 
 
 @pytest.mark.asyncio

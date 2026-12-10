@@ -2305,6 +2305,152 @@
         "title": "ErrorResponse",
         "description": "Error envelope returned by every endpoint for every error status."
       },
+      "EvidenceNeighborV1": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rank",
+            "description": "1-based position by descending cosine similarity."
+          },
+          "employee_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Employee Id",
+            "description": "Historical employee of the caller's tenant."
+          },
+          "similarity": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Similarity",
+            "description": "Cosine similarity (1 - cosine distance), dimensionless, rounded to 4 decimals."
+          },
+          "matched_exit_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched Exit Reason",
+            "description": "Latest non-empty exit feedback reason of the matched employee; null when no exit reason is on record."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rank",
+          "employee_id",
+          "similarity",
+          "matched_exit_reason"
+        ],
+        "title": "EvidenceNeighborV1",
+        "description": "One historical profile that supports the prediction."
+      },
+      "EvidenceV1": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "prediction-evidence-v1",
+            "title": "Schema Version",
+            "description": "Version of this evidence structure."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "insufficient_data"
+            ],
+            "title": "Status",
+            "description": "Same value as the top-level status."
+          },
+          "neighbors": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceNeighborV1"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Neighbors",
+            "description": "Top 5 supporting matches ordered by rank. For insufficient_data it lists the eligible profiles that were found (0 to 2). All matches (up to 10) are persisted in prediction_matches."
+          },
+          "likely_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Likely Reason",
+            "description": "Same value as the top-level likely_reason. Only for completed; null when no listed neighbor has an exit reason."
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence",
+            "description": "Same value as the top-level confidence. Only for completed."
+          },
+          "prediction": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prediction",
+            "description": "Optional predictor-specific details. Not emitted by weighted-neighbors-v2."
+          },
+          "vacancy_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vacancy Id",
+            "description": "Vacancy the prediction was made for. Absent only for predictions created before vacancies were stored."
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version",
+            "description": "Predictor version, currently weighted-neighbors-v2; null for insufficient_data."
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "status",
+          "neighbors"
+        ],
+        "title": "EvidenceV1",
+        "description": "Explanation of the prediction (prediction-evidence-v1). Metric values (predicted_tenure, risk_score) are never placed in evidence. An eligible historical profile belongs to the caller's tenant, is not the candidate, has employment status exited with a known tenure_months >= 0, and has a non-zero resume embedding with positive cosine similarity that was built with the same profile text template and embedding model as the candidate's. An exit reason is not required; it is used only for likely_reason."
+      },
       "HealthResponse": {
         "properties": {
           "status": {
@@ -2325,6 +2471,17 @@
         ],
         "title": "HealthResponse"
       },
+      "JobErrorCode": {
+        "type": "string",
+        "enum": [
+          "UNREADABLE_DOCUMENT",
+          "PARSING_FAILED",
+          "EMBEDDING_FAILED",
+          "PREDICTION_FAILED",
+          "INTERNAL_ERROR",
+          "WORKER_TIMEOUT"
+        ]
+      },
       "JobResponse": {
         "properties": {
           "job_id": {
@@ -2339,14 +2496,7 @@
             "description": "What the job does. parse_and_predict: parse a resume and predict retention."
           },
           "status": {
-            "type": "string",
-            "enum": [
-              "queued",
-              "processing",
-              "completed",
-              "failed"
-            ],
-            "title": "Status",
+            "$ref": "#/components/schemas/JobStatus",
             "description": "queued: waiting for a worker (also between two attempts). processing: a worker is running it. completed: finished; `prediction` holds the result, which may itself have the status insufficient_data. failed: every attempt failed; `error_code` says why."
           },
           "employee_id": {
@@ -2384,21 +2534,12 @@
           "error_code": {
             "anyOf": [
               {
-                "type": "string",
-                "enum": [
-                  "UNREADABLE_DOCUMENT",
-                  "PARSING_FAILED",
-                  "EMBEDDING_FAILED",
-                  "PREDICTION_FAILED",
-                  "INTERNAL_ERROR",
-                  "WORKER_TIMEOUT"
-                ]
+                "$ref": "#/components/schemas/JobErrorCode"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Error Code",
             "description": "Set only when status is failed. UNREADABLE_DOCUMENT: no text could be read from the file (empty, corrupt, protected, or a scan without a text layer). PARSING_FAILED: the text is not a resume the parser can turn into a profile. EMBEDDING_FAILED: the profile could not be vectorized. PREDICTION_FAILED: Model 2 could not calculate or save a prediction. INTERNAL_ERROR: unexpected failure on every attempt. WORKER_TIMEOUT: the worker stopped answering on every attempt. A code, never a message: the details are in the worker log under the job id."
           },
           "prediction": {
@@ -2452,6 +2593,15 @@
         ],
         "title": "JobResponse",
         "description": "State of a background job of the caller's tenant."
+      },
+      "JobStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "processing",
+          "completed",
+          "failed"
+        ]
       },
       "Model2PredictionApiRequest": {
         "properties": {
@@ -2578,104 +2728,7 @@
             ]
           },
           "evidence": {
-            "properties": {
-              "schema_version": {
-                "type": "string",
-                "enum": [
-                  "prediction-evidence-v1"
-                ],
-                "description": "Version of this evidence structure."
-              },
-              "status": {
-                "type": "string",
-                "enum": [
-                  "completed",
-                  "insufficient_data"
-                ],
-                "description": "Same value as the top-level status."
-              },
-              "neighbors": {
-                "items": {
-                  "properties": {
-                    "rank": {
-                      "type": "integer",
-                      "minimum": 1.0,
-                      "description": "1-based position by descending cosine similarity."
-                    },
-                    "employee_id": {
-                      "type": "string",
-                      "format": "uuid",
-                      "description": "Historical employee of the caller's tenant."
-                    },
-                    "similarity": {
-                      "type": "number",
-                      "maximum": 1.0,
-                      "exclusiveMinimum": 0.0,
-                      "description": "Cosine similarity (1 - cosine distance), dimensionless, rounded to 4 decimals."
-                    },
-                    "matched_exit_reason": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "description": "Latest non-empty exit feedback reason of the matched employee; null when no exit reason is on record."
-                    }
-                  },
-                  "additionalProperties": false,
-                  "type": "object",
-                  "required": [
-                    "rank",
-                    "employee_id",
-                    "similarity",
-                    "matched_exit_reason"
-                  ]
-                },
-                "type": "array",
-                "maxItems": 5,
-                "description": "Top 5 supporting matches ordered by rank. For insufficient_data it lists the eligible profiles that were found (0 to 2). All matches (up to 10) are persisted in prediction_matches."
-              },
-              "likely_reason": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "description": "Same value as the top-level likely_reason. Only for completed; null when no listed neighbor has an exit reason."
-              },
-              "confidence": {
-                "type": [
-                  "number",
-                  "null"
-                ],
-                "maximum": 1.0,
-                "minimum": 0.0,
-                "description": "Same value as the top-level confidence. Only for completed."
-              },
-              "prediction": {
-                "additionalProperties": true,
-                "type": "object",
-                "description": "Optional predictor-specific details. Not emitted by weighted-neighbors-v2."
-              },
-              "vacancy_id": {
-                "type": "string",
-                "format": "uuid",
-                "description": "Vacancy the prediction was made for. Absent only for predictions created before vacancies were stored."
-              },
-              "model_version": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "description": "Predictor version, currently weighted-neighbors-v2; null for insufficient_data."
-              }
-            },
-            "additionalProperties": true,
-            "type": "object",
-            "required": [
-              "schema_version",
-              "status",
-              "neighbors"
-            ],
-            "title": "PredictionEvidenceV1",
+            "$ref": "#/components/schemas/EvidenceV1",
             "description": "Supporting matches and explanation (prediction-evidence-v1)."
           },
           "confidence": {
@@ -2896,14 +2949,7 @@
             "description": "Candidate created for this resume."
           },
           "status": {
-            "type": "string",
-            "enum": [
-              "queued",
-              "processing",
-              "completed",
-              "failed"
-            ],
-            "title": "Status",
+            "$ref": "#/components/schemas/JobStatus",
             "description": "Status of the job at the moment of the answer: queued for a new upload; whatever the job has reached for a repeated request."
           }
         },

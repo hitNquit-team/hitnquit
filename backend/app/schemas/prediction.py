@@ -2,14 +2,15 @@ from __future__ import annotations
 
 import math
 import uuid
-from typing import Annotated, Any, Literal
+from typing import Any, Literal
 
 from pydantic import (
     AliasChoices,
     BaseModel,
     ConfigDict,
     Field,
-    WithJsonSchema,
+    SerializerFunctionWrapHandler,
+    model_serializer,
     model_validator,
 )
 
@@ -188,110 +189,94 @@ _ELIGIBLE_PROFILE_RULE = (
     "it is used only for likely_reason."
 )
 
-EVIDENCE_NEIGHBOR_JSON_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "required": ["rank", "employee_id", "similarity", "matched_exit_reason"],
-    "properties": {
-        "rank": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "1-based position by descending cosine similarity.",
-        },
-        "employee_id": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Historical employee of the caller's tenant.",
-        },
-        "similarity": {
-            "type": "number",
-            "exclusiveMinimum": 0,
-            "maximum": 1,
-            "description": (
-                "Cosine similarity (1 - cosine distance), dimensionless, "
-                "rounded to 4 decimals."
-            ),
-        },
-        "matched_exit_reason": {
-            "type": ["string", "null"],
-            "description": (
-                "Latest non-empty exit feedback reason of the matched employee; "
-                "null when no exit reason is on record."
-            ),
-        },
-    },
-    "additionalProperties": False,
-}
+class EvidenceNeighborV1(BaseModel):
+    """One historical profile that supports the prediction."""
 
-EVIDENCE_JSON_SCHEMA: dict[str, Any] = {
-    "title": "PredictionEvidenceV1",
-    "type": "object",
-    "required": ["schema_version", "status", "neighbors"],
-    "properties": {
-        "schema_version": {
-            "type": "string",
-            "enum": [EVIDENCE_SCHEMA_VERSION],
-            "description": "Version of this evidence structure.",
-        },
-        "status": {
-            "type": "string",
-            "enum": ["completed", "insufficient_data"],
-            "description": "Same value as the top-level status.",
-        },
-        "neighbors": {
-            "type": "array",
-            "maxItems": EVIDENCE_MATCH_COUNT,
-            "items": EVIDENCE_NEIGHBOR_JSON_SCHEMA,
-            "description": (
-                f"Top {EVIDENCE_MATCH_COUNT} supporting matches ordered by "
-                "rank. For insufficient_data it lists the eligible profiles "
-                f"that were found (0 to {DEFAULT_MINIMUM_NEIGHBORS - 1}). "
-                f"All matches (up to {DEFAULT_NEIGHBOR_LIMIT}) are persisted "
-                "in prediction_matches."
-            ),
-        },
-        "likely_reason": {
-            "type": ["string", "null"],
-            "description": (
-                "Same value as the top-level likely_reason. Only for completed; "
-                "null when no listed neighbor has an exit reason."
-            ),
-        },
-        "confidence": {
-            "type": ["number", "null"],
-            "minimum": 0,
-            "maximum": 1,
-            "description": "Same value as the top-level confidence. Only for completed.",
-        },
-        "prediction": {
-            "type": "object",
-            "additionalProperties": True,
-            "description": f"Optional predictor-specific details. Not emitted by {PREDICTOR_MODEL_VERSION}.",
-        },
-        "vacancy_id": {
-            "type": "string",
-            "format": "uuid",
-            "description": (
-                "Vacancy the prediction was made for. Absent only for "
-                "predictions created before vacancies were stored."
-            ),
-        },
-        "model_version": {
-            "type": ["string", "null"],
-            "description": (
-                f"Predictor version, currently {PREDICTOR_MODEL_VERSION}; "
-                "null for insufficient_data."
-            ),
-        },
-    },
-    "additionalProperties": True,
-    "description": (
-        f"Explanation of the prediction ({EVIDENCE_SCHEMA_VERSION}). "
-        "Metric values (predicted_tenure, risk_score) are never placed in "
-        "evidence. " + _ELIGIBLE_PROFILE_RULE
-    ),
-}
+    model_config = ConfigDict(extra="forbid")
 
-PredictionEvidence = Annotated[dict[str, Any], WithJsonSchema(EVIDENCE_JSON_SCHEMA)]
+    rank: int = Field(ge=1, description="1-based position by descending cosine similarity.")
+    employee_id: uuid.UUID = Field(description="Historical employee of the caller's tenant.")
+    similarity: float = Field(
+        # Not "greater than 0": the search requires a positive similarity, but
+        # the stored value is rounded, so one below 0.00005 is stored as 0.0.
+        ge=0,
+        le=1,
+        description="Cosine similarity (1 - cosine distance), dimensionless, rounded to 4 decimals.",
+    )
+    matched_exit_reason: str | None = Field(
+        description=(
+            "Latest non-empty exit feedback reason of the matched employee; "
+            "null when no exit reason is on record."
+        ),
+    )
+
+
+class EvidenceV1(BaseModel):
+    """Explanation of a prediction (prediction-evidence-v1).
+
+    The optional members are present only when they were stored with the
+    prediction: a body never gains a null member that the stored evidence
+    does not have, so a record reads the same in every response.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        json_schema_extra={
+            "description": (
+                f"Explanation of the prediction ({EVIDENCE_SCHEMA_VERSION}). "
+                "Metric values (predicted_tenure, risk_score) are never placed in "
+                "evidence. " + _ELIGIBLE_PROFILE_RULE
+            ),
+        },
+    )
+
+    schema_version: Literal["prediction-evidence-v1"] = Field(description="Version of this evidence structure.")
+    status: Literal["completed", "insufficient_data"] = Field(description="Same value as the top-level status.")
+    neighbors: list[EvidenceNeighborV1] = Field(
+        max_length=EVIDENCE_MATCH_COUNT,
+        description=(
+            f"Top {EVIDENCE_MATCH_COUNT} supporting matches ordered by "
+            "rank. For insufficient_data it lists the eligible profiles "
+            f"that were found (0 to {DEFAULT_MINIMUM_NEIGHBORS - 1}). "
+            f"All matches (up to {DEFAULT_NEIGHBOR_LIMIT}) are persisted "
+            "in prediction_matches."
+        ),
+    )
+    likely_reason: str | None = Field(
+        default=None,
+        description=(
+            "Same value as the top-level likely_reason. Only for completed; "
+            "null when no listed neighbor has an exit reason."
+        ),
+    )
+    confidence: float | None = Field(
+        default=None,
+        ge=0,
+        le=1,
+        description="Same value as the top-level confidence. Only for completed.",
+    )
+    prediction: dict[str, Any] | None = Field(
+        default=None,
+        description=f"Optional predictor-specific details. Not emitted by {PREDICTOR_MODEL_VERSION}.",
+    )
+    vacancy_id: uuid.UUID | None = Field(
+        default=None,
+        description=(
+            "Vacancy the prediction was made for. Absent only for "
+            "predictions created before vacancies were stored."
+        ),
+    )
+    model_version: str | None = Field(
+        default=None,
+        description=f"Predictor version, currently {PREDICTOR_MODEL_VERSION}; null for insufficient_data.",
+    )
+
+    # No return annotation on purpose: with one, pydantic would describe the
+    # serialized model as that type and the members would vanish from OpenAPI.
+    @model_serializer(mode="wrap")
+    def _only_stored_members(self, handler: SerializerFunctionWrapHandler):
+        present = self.model_fields_set | set(self.model_extra or ())
+        return {name: value for name, value in handler(self).items() if name in present}
 
 
 class Model2PredictionResponse(BaseModel):
@@ -345,7 +330,7 @@ class Model2PredictionResponse(BaseModel):
         ),
         examples=["relocation"],
     )
-    evidence: PredictionEvidence = Field(
+    evidence: EvidenceV1 = Field(
         ...,
         description="Supporting matches and explanation (prediction-evidence-v1).",
     )

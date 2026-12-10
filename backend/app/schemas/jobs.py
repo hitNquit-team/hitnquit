@@ -6,8 +6,10 @@ from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel, Field
+from typing_extensions import TypeAliasType
 
-from app.domain.statuses import JobErrorCode, JobStatus, JobType
+from app.domain import statuses
+from app.domain.statuses import JobType
 from app.schemas.prediction import Model2PredictionResponse
 from app.schemas.prediction_examples import COMPLETED_RESPONSE_EXAMPLE, demo_uuid
 
@@ -18,6 +20,12 @@ JOB_STATUS_DESCRIPTION = (
     "have the status insufficient_data. "
     "failed: every attempt failed; `error_code` says why."
 )
+
+
+# Named aliases, so that OpenAPI has one JobStatus and one JobErrorCode schema
+# that every response refers to, and generated clients get one type for each.
+JobStatus = TypeAliasType("JobStatus", statuses.JobStatus)
+JobErrorCode = TypeAliasType("JobErrorCode", statuses.JobErrorCode)
 
 
 class ResumeUploadAccepted(BaseModel):

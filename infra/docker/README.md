@@ -26,7 +26,7 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
 Усі запити до `/api/v1/*` потребують токена; як його видати, описано в
-[`docs/model2/RUNBOOK.md`](../../docs/model2/RUNBOOK.md), крок 9.
+[`docs/ingestion/RUNBOOK.md`](../../docs/ingestion/RUNBOOK.md), крок 3.
 
 ## Сервіси
 
@@ -73,10 +73,22 @@ docker compose ps
 curl.exe http://localhost:8000/health
 ```
 
-`/health` виконує `SELECT 1` у PostgreSQL. За робочого з'єднання він повертає
-`{"status":"healthy","database":"connected"}`, а без нього — `503`.
+`/health` не потребує токена і виконує `SELECT 1` у PostgreSQL. За робочого
+з'єднання він повертає `200` і `{"status":"healthy","database":"connected"}`.
+Без з'єднання — `503` у спільному форматі помилок, без тексту помилки
+драйвера:
 
-Контракт Моделі 2, відтворюваний сценарій запуску, демо і його результати:
+```json
+{"error": {"code": "SERVICE_UNAVAILABLE", "message": "Database is unavailable.", "request_id": "…"}}
+```
+
+Цей самий запит використовує healthcheck контейнера `web`: він стає `healthy`
+лише після застосування міграцій і з робочою базою, і тільки тоді стартує
+`worker`.
+
+Як провести резюме від завантаження до прогнозу:
+[`docs/ingestion/RUNBOOK.md`](../../docs/ingestion/RUNBOOK.md). Контракт
+Моделі 2 і сценарій її приймання:
 [`docs/model2/`](../../docs/model2/RUNBOOK.md). Swagger UI:
 <http://localhost:8000/docs>.
 
