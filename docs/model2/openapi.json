@@ -327,18 +327,18 @@
                     }
                   },
                   "failed": {
-                    "summary": "Every attempt failed",
+                    "summary": "Failed: the file has no readable text (for example a scan)",
                     "value": {
                       "job_id": "de000000-0000-4000-8000-00000000d001",
                       "type": "parse_and_predict",
                       "status": "failed",
                       "employee_id": "de000000-0000-4000-8000-00000000a150",
                       "vacancy_id": "de000000-0000-4000-8000-00000000c001",
-                      "attempts": 3,
-                      "error_code": "INTERNAL_ERROR",
+                      "attempts": 1,
+                      "error_code": "UNREADABLE_DOCUMENT",
                       "created_at": "2027-01-15T10:00:00Z",
-                      "updated_at": "2027-01-15T10:00:21Z",
-                      "finished_at": "2027-01-15T10:00:21Z"
+                      "updated_at": "2027-01-15T10:00:01Z",
+                      "finished_at": "2027-01-15T10:00:01Z"
                     }
                   }
                 }
@@ -385,13 +385,278 @@
         }
       }
     },
+    "/api/v1/employees/{employee_id}": {
+      "get": {
+        "tags": [
+          "Resume ingestion"
+        ],
+        "summary": "Read the normalised profile of a candidate or employee of the caller's tenant",
+        "description": "Return what the parser extracted from the resume; never the resume itself.",
+        "operationId": "get_employee_api_v1_employees__employee_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "employee_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Employee Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The profile and the processing state of the latest resume.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeProfileResponse"
+                },
+                "examples": {
+                  "parsed": {
+                    "summary": "Resume processed",
+                    "value": {
+                      "employee_id": "de000000-0000-4000-8000-00000000a150",
+                      "status": "candidate",
+                      "processing_status": "completed",
+                      "profile": {
+                        "schema_version": "parsed-profile-v1",
+                        "parser_version": "local-rules-v1",
+                        "headline": "Account Manager",
+                        "hard_skills": [
+                          "CRM",
+                          "Excel",
+                          "Negotiation"
+                        ],
+                        "soft_skills": [
+                          {
+                            "skill": "Communication",
+                            "evidence": "Presented quarterly results to 40 clients"
+                          }
+                        ],
+                        "roles": [
+                          {
+                            "title": "Account Manager",
+                            "duration_months": 30,
+                            "is_current": true
+                          },
+                          {
+                            "title": "Sales Assistant",
+                            "duration_months": 18,
+                            "is_current": false
+                          }
+                        ],
+                        "total_experience_months": 48,
+                        "education": [
+                          {
+                            "level": "bachelor",
+                            "field": "Marketing"
+                          }
+                        ]
+                      },
+                      "parser_version": "local-rules-v1",
+                      "profile_text_version": "profile-text-v2",
+                      "embedding_model": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+                      "resume_created_at": "2026-12-10T09:30:00Z"
+                    }
+                  },
+                  "pending": {
+                    "summary": "Resume accepted, not processed yet",
+                    "value": {
+                      "employee_id": "de000000-0000-4000-8000-00000000a150",
+                      "status": "candidate",
+                      "processing_status": "pending",
+                      "resume_created_at": "2026-12-10T09:30:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED: the access token is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "message": "An access token is required.",
+                    "request_id": "2f1e0d9c-8b7a-4695-a4b3-c2d1e0f9a8b7"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the person does not exist or belongs to another tenant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_ERROR: employee_id is not a UUID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/predictions/{prediction_id}": {
+      "get": {
+        "tags": [
+          "Model 2"
+        ],
+        "summary": "Read a persisted prediction of the caller's tenant",
+        "description": "Read one immutable prediction record of the caller's tenant.\n\nA prediction of another tenant is reported as 404, so its existence is\nnot disclosed.",
+        "operationId": "get_prediction_api_v1_predictions__prediction_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "prediction_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Prediction Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The stored prediction, exactly as the POST that created it returned it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Model2PredictionResponse"
+                },
+                "example": {
+                  "prediction_id": "876029d3-5a56-4ee3-8874-5c7fec2f237c",
+                  "status": "completed",
+                  "predicted_tenure": 17.6,
+                  "risk_score": 0.5256,
+                  "likely_reason": "relocation",
+                  "evidence": {
+                    "schema_version": "prediction-evidence-v1",
+                    "status": "completed",
+                    "neighbors": [
+                      {
+                        "rank": 1,
+                        "employee_id": "de000000-0000-4000-8000-00000000a101",
+                        "similarity": 0.96,
+                        "matched_exit_reason": "relocation"
+                      },
+                      {
+                        "rank": 2,
+                        "employee_id": "de000000-0000-4000-8000-00000000a102",
+                        "similarity": 0.9231,
+                        "matched_exit_reason": "relocation"
+                      },
+                      {
+                        "rank": 3,
+                        "employee_id": "de000000-0000-4000-8000-00000000a103",
+                        "similarity": 0.8,
+                        "matched_exit_reason": "management"
+                      },
+                      {
+                        "rank": 4,
+                        "employee_id": "de000000-0000-4000-8000-00000000a104",
+                        "similarity": 0.7241,
+                        "matched_exit_reason": "career_growth"
+                      },
+                      {
+                        "rank": 5,
+                        "employee_id": "de000000-0000-4000-8000-00000000a105",
+                        "similarity": 0.6,
+                        "matched_exit_reason": "compensation"
+                      }
+                    ],
+                    "likely_reason": "relocation",
+                    "confidence": 0.4007,
+                    "vacancy_id": "de000000-0000-4000-8000-00000000c001",
+                    "model_version": "weighted-neighbors-v2"
+                  },
+                  "confidence": 0.4007
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED: the access token is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "UNAUTHORIZED",
+                    "message": "An access token is required.",
+                    "request_id": "2f1e0d9c-8b7a-4695-a4b3-c2d1e0f9a8b7"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the prediction does not exist or belongs to another tenant.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "Prediction not found for the authorized tenant.",
+                    "request_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "VALIDATION_ERROR: prediction_id is not a UUID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/predictions/test-model2": {
       "post": {
         "tags": [
           "Model 2"
         ],
-        "summary": "Run Model 2 for a candidate and persist the prediction",
-        "description": "Invoke Model 2 and atomically persist an immutable prediction record.\n\nThe organisation is the tenant of the access token; the body has no tenant\nfield. Roles `admin` and `hr_manager` may call this endpoint.\n\n1. Checks that `employee_id`, its `resume_id` and `vacancy_id` belong to the\n   caller's tenant; otherwise 404 `NOT_FOUND`, whether the record belongs to\n   another tenant or does not exist.\n2. Finds up to 10 eligible historical profiles of the\n   same tenant by cosine similarity to `candidate_embedding`.\n3. With at least 3 profiles returns `completed` with\n   metrics; otherwise `insufficient_data` with all metrics `null`.\n4. Saves a new `predictions` row, with its vacancy, and one\n   `prediction_matches` row per match in one transaction. Repeating a request\n   creates another record; earlier records are never changed.\n\n`evidence.neighbors` contains the top 5 matches. The\nrequest examples use the demo dataset created by `scripts/demo_model2.py`.",
+        "summary": "Debug: run Model 2 on a supplied vector and persist the prediction",
+        "description": "**Debug endpoint.** It is served only when the API is started with\n`ENABLE_MODEL2_DEBUG_ENDPOINT=true`; otherwise the route does not exist. The\nproduct path is `POST /api/v1/resumes/upload`, where the vector comes from\nthe resume.\n\nInvoke Model 2 and atomically persist an immutable prediction record.\n\nThe organisation is the tenant of the access token; the body has no tenant\nfield. Roles `admin` and `hr_manager` may call this endpoint.\n\n1. Checks that `employee_id`, its `resume_id` and `vacancy_id` belong to the\n   caller's tenant; otherwise 404 `NOT_FOUND`, whether the record belongs to\n   another tenant or does not exist.\n2. Finds up to 10 eligible historical profiles of the\n   same tenant by cosine similarity to `candidate_embedding`.\n3. With at least 3 profiles returns `completed` with\n   metrics; otherwise `insufficient_data` with all metrics `null`.\n4. Saves a new `predictions` row, with its vacancy, and one\n   `prediction_matches` row per match in one transaction. Repeating a request\n   creates another record; earlier records are never changed.\n\n`evidence.neighbors` contains the top 5 matches. The\nrequest examples use the demo dataset created by `scripts/demo_model2.py`.",
         "operationId": "test_model2_prediction_api_v1_predictions_test_model2_post",
         "requestBody": {
           "content": {
@@ -1822,137 +2087,6 @@
           }
         ]
       }
-    },
-    "/api/v1/predictions/{prediction_id}": {
-      "get": {
-        "tags": [
-          "Model 2"
-        ],
-        "summary": "Read a persisted prediction of the caller's tenant",
-        "description": "Read one immutable prediction record of the caller's tenant.\n\nA prediction of another tenant is reported as 404, so its existence is\nnot disclosed.",
-        "operationId": "get_prediction_api_v1_predictions__prediction_id__get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "prediction_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Prediction Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The stored prediction, exactly as the POST that created it returned it.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Model2PredictionResponse"
-                },
-                "example": {
-                  "prediction_id": "876029d3-5a56-4ee3-8874-5c7fec2f237c",
-                  "status": "completed",
-                  "predicted_tenure": 17.6,
-                  "risk_score": 0.5256,
-                  "likely_reason": "relocation",
-                  "evidence": {
-                    "schema_version": "prediction-evidence-v1",
-                    "status": "completed",
-                    "neighbors": [
-                      {
-                        "rank": 1,
-                        "employee_id": "de000000-0000-4000-8000-00000000a101",
-                        "similarity": 0.96,
-                        "matched_exit_reason": "relocation"
-                      },
-                      {
-                        "rank": 2,
-                        "employee_id": "de000000-0000-4000-8000-00000000a102",
-                        "similarity": 0.9231,
-                        "matched_exit_reason": "relocation"
-                      },
-                      {
-                        "rank": 3,
-                        "employee_id": "de000000-0000-4000-8000-00000000a103",
-                        "similarity": 0.8,
-                        "matched_exit_reason": "management"
-                      },
-                      {
-                        "rank": 4,
-                        "employee_id": "de000000-0000-4000-8000-00000000a104",
-                        "similarity": 0.7241,
-                        "matched_exit_reason": "career_growth"
-                      },
-                      {
-                        "rank": 5,
-                        "employee_id": "de000000-0000-4000-8000-00000000a105",
-                        "similarity": 0.6,
-                        "matched_exit_reason": "compensation"
-                      }
-                    ],
-                    "likely_reason": "relocation",
-                    "confidence": 0.4007,
-                    "vacancy_id": "de000000-0000-4000-8000-00000000c001",
-                    "model_version": "weighted-neighbors-v2"
-                  },
-                  "confidence": 0.4007
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "UNAUTHORIZED: the access token is missing, invalid or expired.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "code": "UNAUTHORIZED",
-                    "message": "An access token is required.",
-                    "request_id": "2f1e0d9c-8b7a-4695-a4b3-c2d1e0f9a8b7"
-                  }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "NOT_FOUND: the prediction does not exist or belongs to another tenant.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "error": {
-                    "code": "NOT_FOUND",
-                    "message": "Prediction not found for the authorized tenant.",
-                    "request_id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a"
-                  }
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "VALIDATION_ERROR: prediction_id is not a UUID.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
@@ -2036,6 +2170,127 @@
           "vacancy_id"
         ],
         "title": "Body_upload_resume_api_v1_resumes_upload_post"
+      },
+      "EmployeeProfileResponse": {
+        "properties": {
+          "employee_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Employee Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "candidate",
+              "active",
+              "exited",
+              "unknown"
+            ],
+            "title": "Status",
+            "description": "`candidate` for an uploaded resume; other values come from the HR import."
+          },
+          "processing_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "processing",
+                  "completed",
+                  "failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processing Status",
+            "description": "State of the latest resume: pending (queued), processing, completed or failed. null when the person has no resume."
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ParsedProfileV1"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Normalised profile (parsed-profile-v1) of the latest resume. null until the resume is parsed, and when parsing failed."
+          },
+          "parser_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parser Version",
+            "description": "Version of the parser or import that produced the profile.",
+            "examples": [
+              "local-rules-v1"
+            ]
+          },
+          "profile_text_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Text Version",
+            "description": "Template the profile was turned into text with before vectorization.",
+            "examples": [
+              "profile-text-v2"
+            ]
+          },
+          "embedding_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Embedding Model",
+            "description": "Model and revision that produced the profile vector; null until it exists.",
+            "examples": [
+              "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+            ]
+          },
+          "resume_created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resume Created At",
+            "description": "When the latest resume was received; null when there is none."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "employee_id",
+          "status",
+          "processing_status",
+          "profile",
+          "parser_version",
+          "profile_text_version",
+          "embedding_model",
+          "resume_created_at"
+        ],
+        "title": "EmployeeProfileResponse",
+        "description": "What is known about a person after their resume was processed.\n\nThere is deliberately no name, contact or file name here: none of them\nis stored outside the original file, and the original is never returned\nby the API. The only text of the resume in the profile is the short\nquote that supports each soft skill; it comes from the masked text, and\nmasking is best effort (docs/ingestion/PARSER.md)."
       },
       "ErrorResponse": {
         "properties": {
@@ -2131,6 +2386,10 @@
               {
                 "type": "string",
                 "enum": [
+                  "UNREADABLE_DOCUMENT",
+                  "PARSING_FAILED",
+                  "EMBEDDING_FAILED",
+                  "PREDICTION_FAILED",
                   "INTERNAL_ERROR",
                   "WORKER_TIMEOUT"
                 ]
@@ -2140,7 +2399,7 @@
               }
             ],
             "title": "Error Code",
-            "description": "Set only when status is failed. INTERNAL_ERROR: unexpected failure on every attempt. WORKER_TIMEOUT: the worker stopped answering on every attempt. A code, never a message: the details are in the worker log under the job id."
+            "description": "Set only when status is failed. UNREADABLE_DOCUMENT: no text could be read from the file (empty, corrupt, protected, or a scan without a text layer). PARSING_FAILED: the text is not a resume the parser can turn into a profile. EMBEDDING_FAILED: the profile could not be vectorized. PREDICTION_FAILED: Model 2 could not calculate or save a prediction. INTERNAL_ERROR: unexpected failure on every attempt. WORKER_TIMEOUT: the worker stopped answering on every attempt. A code, never a message: the details are in the worker log under the job id."
           },
           "prediction": {
             "anyOf": [
@@ -2443,6 +2702,184 @@
           "evidence"
         ],
         "title": "Model2PredictionResponse"
+      },
+      "ParsedEducationV1": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "secondary",
+              "vocational",
+              "bachelor",
+              "master",
+              "doctorate",
+              "other"
+            ],
+            "title": "Level",
+            "description": "Highest level this entry describes."
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field",
+            "description": "Field of study, when the resume states one."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "level"
+        ],
+        "title": "ParsedEducationV1"
+      },
+      "ParsedProfileV1": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "parsed-profile-v1",
+            "title": "Schema Version",
+            "description": "Version of this structure.",
+            "default": "parsed-profile-v1"
+          },
+          "parser_version": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Parser Version",
+            "description": "Version of the parser implementation that produced the profile."
+          },
+          "headline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headline",
+            "description": "Title of the most recent role, or the stated target position."
+          },
+          "hard_skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hard Skills",
+            "description": "Canonical names from the skill dictionary, without duplicates, in alphabetical order."
+          },
+          "soft_skills": {
+            "items": {
+              "$ref": "#/components/schemas/ParsedSoftSkillV1"
+            },
+            "type": "array",
+            "title": "Soft Skills",
+            "description": "Soft skills, each with the quote that supports it."
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/ParsedRoleV1"
+            },
+            "type": "array",
+            "title": "Roles",
+            "description": "Role history, most recent first."
+          },
+          "total_experience_months": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Experience Months",
+            "description": "Months of work experience covered by the role history, with overlapping roles counted once; null when no role has dates."
+          },
+          "education": {
+            "items": {
+              "$ref": "#/components/schemas/ParsedEducationV1"
+            },
+            "type": "array",
+            "title": "Education",
+            "description": "Education entries, highest level first."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "parser_version"
+        ],
+        "title": "ParsedProfileV1"
+      },
+      "ParsedRoleV1": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "description": "Job title as written in the resume, trimmed."
+          },
+          "duration_months": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Months",
+            "description": "Length of the role in months; null when the resume gives no usable dates for it."
+          },
+          "is_current": {
+            "type": "boolean",
+            "title": "Is Current",
+            "description": "True when the resume marks the role as ongoing.",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "ParsedRoleV1"
+      },
+      "ParsedSoftSkillV1": {
+        "properties": {
+          "skill": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Skill",
+            "description": "Soft skill, as named in the skill dictionary."
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Evidence",
+            "description": "Quote from the sanitized resume text that supports the skill. A soft skill without a quote is not reported."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "skill",
+          "evidence"
+        ],
+        "title": "ParsedSoftSkillV1"
       },
       "ResumeUploadAccepted": {
         "properties": {

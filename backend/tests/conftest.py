@@ -25,6 +25,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 # 64+ characters, so the same key can also sign the HS512 token of a negative test.
 TEST_JWT_SECRET = "test-only-signing-key-that-is-never-used-outside-of-the-pytest-suite"
 os.environ["AUTH_JWT_SECRET"] = TEST_JWT_SECRET
+# Most Model 2 tests drive the debug endpoint; it is off unless switched on.
+os.environ["ENABLE_MODEL2_DEBUG_ENDPOINT"] = "true"
 
 from app.core.security import create_access_token  # noqa: E402
 from app.db.models import Employee, ExitFeedback, Resume, Tenant, Vacancy  # noqa: E402

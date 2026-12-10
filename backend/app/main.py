@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from app.api import health
 from app.api.v1.jobs import INGESTION_TAG
 from app.api.v1.predictions import MODEL2_TAG
-from app.api.v1.router import api_v1_router
+from app.api.v1.router import build_api_v1_router
 from app.core.body_limit import BodySizeLimitMiddleware
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
@@ -68,7 +68,7 @@ OPENAPI_TAGS = [
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
-    configure_logging(settings.log_level)
+    configure_logging(settings.log_level, settings.log_format)
     # Refuse to start, rather than fail on the first request, when requests
     # cannot be authenticated.
     settings.require_auth_jwt_secret()
@@ -77,7 +77,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await engine.dispose()
 
 
-def create_app() -> FastAPI:
+def create_app(*, model2_debug_endpoint: bool | None = None) -> FastAPI:
+    """Build the application.
+
+    ``model2_debug_endpoint`` overrides ENABLE_MODEL2_DEBUG_ENDPOINT; it is
+    for tools and tests that need one variant whatever the environment says.
+    """
+    settings = get_settings()
+    if model2_debug_endpoint is None:
+        model2_debug_endpoint = settings.enable_model2_debug_endpoint
     application = FastAPI(
         title="Hit&Quit API",
         version=API_VERSION,
@@ -88,12 +96,12 @@ def create_app() -> FastAPI:
     # Added first, so it runs inside RequestIdMiddleware and its 413 carries the request id.
     application.add_middleware(
         BodySizeLimitMiddleware,
-        max_bytes=get_settings().max_upload_bytes + MULTIPART_OVERHEAD_BYTES,
+        max_bytes=settings.max_upload_bytes + MULTIPART_OVERHEAD_BYTES,
     )
     application.add_middleware(RequestIdMiddleware)
     register_exception_handlers(application)
     application.include_router(health.router)
-    application.include_router(api_v1_router)
+    application.include_router(build_api_v1_router(model2_debug_endpoint=model2_debug_endpoint))
     return application
 
 

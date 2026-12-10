@@ -41,7 +41,13 @@ Copy-Item .env.example .env        # bash: cp .env.example .env
 POSTGRES_PASSWORD=postgres
 DATABASE_URL=postgresql+asyncpg://postgres:postgres@db:5432/app_db
 AUTH_JWT_SECRET=<ваш ключ, щонайменше 32 символи>
+ENABLE_MODEL2_DEBUG_ENDPOINT=true
 ```
+
+`ENABLE_MODEL2_DEBUG_ENDPOINT=true` вмикає debug-ендпоінт
+`POST /api/v1/predictions/test-model2`, яким користуються кроки 8 і 9. Типово
+він вимкнений: основний шлях продукту — завантаження резюме
+([`docs/ingestion/CONTRACT.md`](../ingestion/CONTRACT.md)).
 
 Ключ згенеруйте самі і нікому не передавайте: хто знає ключ, може видати токен
 будь-якої організації.
@@ -206,7 +212,8 @@ PostgreSQL та pgvector.
 
 ## 8. Демонстрація
 
-API має працювати (крок 1). З `backend/`:
+API має працювати (крок 1) з увімкненим debug-ендпоінтом
+(`ENABLE_MODEL2_DEBUG_ENDPOINT=true`). З `backend/`:
 
 ```powershell
 python -m scripts.demo_model2 --report ../docs/model2/demo_run.md

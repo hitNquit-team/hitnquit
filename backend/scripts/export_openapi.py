@@ -5,6 +5,9 @@ Usage (from ``backend/``)::
     python -m scripts.export_openapi           # write the snapshot
     python -m scripts.export_openapi --check   # exit 1 if the snapshot is stale
 
+The snapshot always includes the Model 2 debug endpoint, whatever
+ENABLE_MODEL2_DEBUG_ENDPOINT says, so it does not depend on who exports it.
+
 No database connection is needed. The output depends on the installed
 FastAPI/Pydantic versions, so regenerate the snapshot with the versions from
 requirements.txt that the team currently uses.
@@ -19,13 +22,13 @@ from pathlib import Path
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.main import app
+from app.main import create_app
 
 DEFAULT_OUTPUT = Path(__file__).resolve().parents[2] / "docs" / "model2" / "openapi.json"
 
 
 def render() -> str:
-    app.openapi_schema = None
+    app = create_app(model2_debug_endpoint=True)
     return json.dumps(app.openapi(), indent=2, ensure_ascii=False) + "\n"
 
 

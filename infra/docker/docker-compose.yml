@@ -32,8 +32,11 @@ services:
       # Optional; the default is the one in .env.example.
       - MAX_UPLOAD_BYTES=${MAX_UPLOAD_BYTES:-5242880}
       - LOG_LEVEL=${LOG_LEVEL}
+      - LOG_FORMAT=${LOG_FORMAT:-text}
       # Empty or missing: the API refuses to start and says how to create a key.
       - AUTH_JWT_SECRET=${AUTH_JWT_SECRET:-}
+      # The Model 2 debug endpoint (POST /predictions/test-model2); off by default.
+      - ENABLE_MODEL2_DEBUG_ENDPOINT=${ENABLE_MODEL2_DEBUG_ENDPOINT:-false}
     volumes:
       - ../../backend/app:/app/backend/app
       # Uploaded originals: written by web, read by worker.
@@ -54,6 +57,10 @@ services:
       context: ../..
       dockerfile: infra/docker/Dockerfile
       target: worker
+      args:
+        # The model that is put into the image must be the one the worker asks for.
+        EMBEDDING_MODEL_PATH: ${EMBEDDING_MODEL_PATH}
+        EMBEDDING_MODEL_REVISION: ${EMBEDDING_MODEL_REVISION}
     restart: unless-stopped
     environment:
       - DATABASE_URL=${DATABASE_URL}
@@ -63,6 +70,11 @@ services:
       - JOB_LOCK_SECONDS=${JOB_LOCK_SECONDS:-120}
       - WORKER_POLL_SECONDS=${WORKER_POLL_SECONDS:-1}
       - LOG_LEVEL=${LOG_LEVEL}
+      - LOG_FORMAT=${LOG_FORMAT:-text}
+      # The same two values as for seed: vectors are compared only when the
+      # model and revision that made them are equal.
+      - EMBEDDING_MODEL_PATH=${EMBEDDING_MODEL_PATH}
+      - EMBEDDING_MODEL_REVISION=${EMBEDDING_MODEL_REVISION}
     volumes:
       - ../../backend/app:/app/backend/app
       - resume_files:/var/lib/hitnquit/resumes
@@ -76,6 +88,9 @@ services:
       context: ../..
       dockerfile: infra/docker/Dockerfile
       target: seed
+      args:
+        EMBEDDING_MODEL_PATH: ${EMBEDDING_MODEL_PATH}
+        EMBEDDING_MODEL_REVISION: ${EMBEDDING_MODEL_REVISION}
     container_name: fastapi_seed
     profiles:
       - seed
