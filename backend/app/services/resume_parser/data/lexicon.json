@@ -1,0 +1,360 @@
+{
+  "language": "en",
+  "sections": {
+    "summary": [
+      "summary", "professional summary", "executive summary", "career summary", "summary of qualifications",
+      "qualifications summary", "profile", "professional profile", "personal profile", "career profile",
+      "about me", "about", "overview", "career overview", "professional overview", "personal statement",
+      "personal summary", "introduction", "bio", "biography", "highlights", "career highlights",
+      "summary statement", "candidate summary", "professional statement", "key qualifications"
+    ],
+    "objective": [
+      "objective", "objectives", "career objective", "professional objective", "job objective",
+      "employment objective", "career goal", "career goals", "target position", "desired position",
+      "position sought", "position desired"
+    ],
+    "experience": [
+      "experience", "work experience", "working experience", "professional experience",
+      "professional work experience", "employment", "employment history", "employment record",
+      "employment experience", "work history", "career history", "professional history",
+      "professional background", "relevant experience", "relevant work experience", "positions held",
+      "career experience", "job history", "job experience", "professional career", "career",
+      "practical experience", "industry experience", "internships", "internship experience",
+      "internships and work experience", "work and internship experience", "additional experience",
+      "other experience", "related experience", "research experience", "teaching experience",
+      "clinical experience", "freelance experience", "consulting experience", "work", "experience and employment",
+      "professional experience and internships", "experience summary", "career progression"
+    ],
+    "education": [
+      "education", "education and training", "education and qualifications", "academic background",
+      "academic qualifications", "academic history", "educational background", "educational qualifications",
+      "education and certifications", "education and credentials", "academic record", "studies",
+      "qualifications", "academic education", "formal education", "education history", "education details",
+      "degrees", "education and courses", "education and professional development", "academics",
+      "academic profile", "education and certification"
+    ],
+    "skills": [
+      "skills", "technical skills", "key skills", "core skills", "core competencies", "competencies",
+      "key competencies", "skills and abilities", "skills and competencies", "skills and expertise",
+      "areas of expertise", "expertise", "technical expertise", "technical proficiencies",
+      "technical proficiency", "technologies", "tools", "tools and technologies", "technology stack",
+      "tech stack", "skills summary", "skill set", "skillset", "professional skills", "hard skills",
+      "soft skills", "it skills", "computer skills", "software skills", "software", "relevant skills",
+      "skills and tools", "skills and technologies", "technical skills and tools", "additional skills",
+      "other skills", "personal skills", "key strengths", "strengths", "core strengths",
+      "skills and qualifications", "technical competencies", "functional skills", "business skills",
+      "laboratory skills", "lab skills", "clinical skills", "skills profile", "areas of strength",
+      "specialties", "specialities", "technical summary", "technical knowledge", "interpersonal skills",
+      "transferable skills", "digital skills", "programming languages", "programming skills", "frameworks",
+      "databases", "methodologies", "tools and software", "software proficiency", "software and tools",
+      "platforms", "technical skills and competencies", "skills and technical proficiencies",
+      "professional competencies", "technologies and tools", "technical stack", "skills overview",
+      "summary of skills", "hard and soft skills", "technical and professional skills"
+    ],
+    "certifications": [
+      "certifications", "certification", "certificates", "licenses and certifications",
+      "licences and certifications", "certifications and licenses", "professional certifications",
+      "certifications and training", "training and certifications", "credentials", "accreditations",
+      "professional development", "courses", "training", "courses and certifications",
+      "courses and training", "training and courses", "additional training", "professional training",
+      "continuing education", "relevant coursework", "coursework", "workshops", "seminars", "online courses",
+      "professional qualifications", "certifications and courses", "certificates and courses",
+      "training and development", "certifications and awards", "additional education"
+    ],
+    "projects": [
+      "projects", "key projects", "selected projects", "personal projects", "academic projects",
+      "side projects", "notable projects", "project experience", "projects and achievements",
+      "relevant projects", "portfolio", "open source", "open source contributions", "project highlights"
+    ],
+    "languages": [
+      "languages", "language skills", "language proficiency", "foreign languages", "spoken languages",
+      "language competencies", "linguistic skills", "languages spoken"
+    ],
+    "interests": [
+      "interests", "hobbies", "hobbies and interests", "interests and hobbies", "personal interests",
+      "activities", "extracurricular activities", "extracurriculars", "activities and interests",
+      "interests and activities", "leisure", "outside interests"
+    ],
+    "references": [
+      "references", "referees", "reference", "professional references", "recommendations", "testimonials"
+    ],
+    "publications": [
+      "publications", "selected publications", "papers", "research publications",
+      "publications and presentations", "presentations", "conferences", "talks", "patents",
+      "conference presentations", "publications and patents", "research output"
+    ],
+    "awards": [
+      "awards", "honors", "honours", "awards and honors", "honors and awards", "awards and honours",
+      "honours and awards", "achievements", "key achievements", "accomplishments", "awards and achievements",
+      "achievements and awards", "recognition", "awards and recognition", "scholarships", "distinctions",
+      "notable achievements", "major achievements", "selected achievements", "key accomplishments",
+      "honors and achievements"
+    ],
+    "volunteering": [
+      "volunteering", "volunteer experience", "volunteer work", "volunteer activities", "community service",
+      "community involvement", "volunteering experience", "social activities", "leadership and activities",
+      "leadership experience", "civic activities", "leadership", "volunteer", "voluntary work",
+      "community work", "volunteering and community"
+    ],
+    "memberships": [
+      "memberships", "membership", "professional memberships", "professional membership", "affiliations",
+      "professional affiliations", "associations", "professional associations", "professional bodies",
+      "professional body membership", "professional registration", "professional registrations",
+      "registration", "registrations", "memberships and affiliations", "affiliations and memberships",
+      "licences and registrations", "licenses and registrations", "professional licences",
+      "professional licenses", "licences", "licenses", "licensure"
+    ],
+    "personal": [
+      "personal details", "personal information", "personal data", "personal info", "personal particulars",
+      "personal", "additional information", "other information", "miscellaneous", "additional details",
+      "other", "declaration", "additional info", "general information"
+    ],
+    "contact": [
+      "contact", "contacts", "contact information", "contact details", "contact info", "get in touch",
+      "contact me"
+    ]
+  },
+  "skill_labels": [
+    "skills", "key skills", "tools", "technologies", "tech stack", "stack", "environment",
+    "technologies used", "tools used", "software", "frameworks", "languages", "programming languages",
+    "databases", "platforms", "methodologies", "methods", "techniques", "instruments", "equipment",
+    "systems", "tech", "technical environment", "keywords", "libraries", "cloud", "tooling",
+    "technical skills", "core competencies", "competencies", "expertise", "proficiencies", "certifications",
+    "hard skills", "soft skills", "other", "other skills", "applications", "packages"
+  ],
+  "months": {
+    "1": ["january", "jan"],
+    "2": ["february", "feb"],
+    "3": ["march", "mar"],
+    "4": ["april", "apr"],
+    "5": ["may"],
+    "6": ["june", "jun"],
+    "7": ["july", "jul"],
+    "8": ["august", "aug"],
+    "9": ["september", "sept", "sep"],
+    "10": ["october", "oct"],
+    "11": ["november", "nov"],
+    "12": ["december", "dec"]
+  },
+  "present_phrases": [
+    "present", "present day", "present time", "current", "currently", "now", "today", "ongoing",
+    "to date", "till date", "until date", "till now", "until now", "to present", "till present",
+    "until present", "to now"
+  ],
+  "range_words": ["to", "until", "till", "through", "thru", "up to"],
+  "open_start_words": ["since", "from", "as of", "starting", "starting from", "beginning"],
+  "duration_units": {
+    "year": ["years", "year", "yrs", "yr"],
+    "month": ["months", "month", "mos", "mo"]
+  },
+  "title_heads": [
+    "accountant", "actuary", "adjuster", "administrator", "advisor", "adviser", "advocate", "agent",
+    "ambassador", "analyst", "animator", "appraiser", "apprentice", "architect", "artist", "assembler",
+    "assessor", "assistant", "associate", "attendant", "attorney", "auditor", "baker", "banker", "barista",
+    "bartender", "biologist", "bookkeeper", "broker", "builder", "buyer", "captain", "caregiver",
+    "carpenter", "cashier", "ceo", "cfo", "chair", "chairman", "chairwoman", "chef", "chemist", "cio",
+    "cleaner", "clerk", "cmo", "coach", "co-founder", "cofounder", "concierge", "consultant", "contractor",
+    "controller", "comptroller", "coo", "cook", "coordinator", "copywriter", "counsel", "counselor",
+    "counsellor", "courier", "cto", "chro", "cso", "cpo", "curator", "dba", "dean", "dentist", "designer",
+    "developer", "devops", "dietitian", "director", "dispatcher", "doctor", "drafter", "driver",
+    "economist", "editor", "electrician", "engineer", "entrepreneur", "epidemiologist", "estimator",
+    "evangelist", "examiner", "executive", "expeditor", "facilitator", "fellow", "firefighter", "fitter",
+    "foreman", "founder", "freelancer", "generalist", "geologist", "guard", "handler", "head",
+    "housekeeper", "hygienist", "illustrator", "inspector", "instructor", "intern", "internship",
+    "interpreter", "investigator", "janitor", "journalist", "laborer", "labourer", "lawyer", "lead",
+    "leader", "lecturer", "liaison", "librarian", "loader", "machinist", "manager", "marketer",
+    "mechanic", "merchandiser", "microbiologist", "midwife", "modeler", "negotiator", "nurse",
+    "nutritionist", "officer", "operator", "optician", "owner", "packer", "painter", "paralegal",
+    "paramedic", "partner", "pharmacist", "phlebotomist", "photographer", "physician", "physicist",
+    "physiotherapist", "picker", "pilot", "planner", "plumber", "postdoc", "practitioner", "president",
+    "principal", "processor", "producer", "professor", "programmer", "proprietor", "psychologist",
+    "purchaser", "radiographer", "receptionist", "recruiter", "registrar", "rep", "reporter",
+    "representative", "researcher", "resident", "salesperson", "salesman", "saleswoman", "scheduler",
+    "scientist", "sdet", "secretary", "server", "solicitor", "sourcer", "specialist", "statistician",
+    "steward", "stocker", "storekeeper", "strategist", "superintendent", "supervisor", "surgeon",
+    "surveyor", "teacher", "technician", "technologist", "teller", "tester", "therapist", "trader",
+    "trainee", "trainer", "translator", "treasurer", "tutor", "underwriter", "veterinarian",
+    "videographer", "volunteer", "vp", "svp", "evp", "avp", "waiter", "waitress", "welder", "worker",
+    "writer", "sre", "qa", "pharmacologist", "toxicologist", "geneticist", "biochemist", "ecologist",
+    "agronomist", "mathematician", "housekeeping", "foreperson", "crew", "member", "hostess", "host",
+    "nanny", "porter", "valet", "butcher", "tailor", "mason", "roofer", "landscaper", "gardener",
+    "farmer", "technologist", "hacker", "master", "expert", "professional", "aide", "orderly",
+    "sonographer", "anesthesiologist", "cardiologist", "pediatrician", "radiologist", "pathologist",
+    "embryologist", "virologist", "immunologist", "chiropractor", "paraprofessional", "undersecretary",
+    "commissioner", "minister", "diplomat", "ambassador", "sergeant", "lieutenant", "soldier",
+    "detective", "magistrate", "judge", "notary", "auctioneer", "realtor", "appraiser", "broker"
+  ],
+  "title_phrases": [
+    "vice president", "managing director", "general manager", "chief of staff", "scrum master",
+    "product owner", "business partner", "member of technical staff", "teaching assistant",
+    "research assistant", "research fellow", "postdoctoral fellow", "chief executive", "team lead",
+    "tech lead", "shift lead", "self-employed", "self employed", "customer success", "customer support",
+    "customer service", "technical support", "quality assurance", "quality control", "help desk",
+    "data entry", "front desk", "accounts payable", "accounts receivable", "human resources"
+  ],
+  "title_modifiers": [
+    "senior", "junior", "sr", "jr", "lead", "chief", "principal", "staff", "associate", "assistant",
+    "deputy", "acting", "interim", "head", "executive", "global", "regional", "national", "area",
+    "district", "territory", "corporate", "general", "managing", "vice", "graduate", "trainee", "intern",
+    "apprentice", "freelance", "contract", "temporary", "part-time", "full-time", "volunteer", "student",
+    "technical", "clinical", "medical", "registered", "certified", "licensed", "chartered", "mid-level",
+    "middle", "entry-level", "founding", "visiting", "adjunct", "postdoctoral", "night", "shift",
+    "sales", "marketing", "finance", "financial", "accounting", "operations", "project", "product",
+    "program", "programme", "software", "hardware", "systems", "system", "network", "data", "business",
+    "customer", "client", "account", "accounts", "research", "laboratory", "lab", "quality", "production",
+    "manufacturing", "process", "plant", "maintenance", "mechanical", "electrical", "civil", "chemical",
+    "industrial", "design", "digital", "content", "brand", "social", "media", "communications", "hr",
+    "recruitment", "talent", "payroll", "training", "learning", "support", "service", "services",
+    "desk", "office", "administrative", "admin", "logistics", "supply", "chain", "warehouse",
+    "procurement", "purchasing", "inventory", "legal", "compliance", "risk", "audit", "tax", "credit",
+    "investment", "banking", "insurance", "claims", "nursing", "patient", "care", "health", "healthcare",
+    "pharmacy", "dental", "security", "information", "technology", "it", "web", "mobile", "cloud",
+    "devops", "backend", "back-end", "frontend", "front-end", "full-stack", "fullstack", "test",
+    "automation", "machine", "learning", "analytics", "intelligence", "development", "engineering",
+    "solutions", "implementation", "integration", "infrastructure", "platform", "application",
+    "applications", "database", "field", "retail", "store", "inside", "outside", "key", "enterprise",
+    "strategic", "partnerships", "growth", "performance", "ecommerce", "e-commerce", "seo", "ux", "ui",
+    "people", "team", "group", "site", "safety", "environmental", "regulatory", "scientific",
+    "bioinformatics", "molecular", "analytical", "validation", "packaging", "assembly", "cnc", "line",
+    "floor", "front", "guest", "food", "kitchen", "restaurant", "hotel", "event", "events", "travel",
+    "real", "estate", "property", "facilities", "fleet", "transport", "transportation", "delivery",
+    "call", "center", "centre", "contact", "technical", "help", "success", "experience", "relations",
+    "public", "community", "editorial", "creative", "art", "graphic", "visual", "motion", "video",
+    "sound", "game", "embedded", "firmware", "robotics", "controls", "instrumentation", "commissioning",
+    "construction", "structural", "architectural", "interior", "urban", "environmental", "energy",
+    "utilities", "mining", "petroleum", "aerospace", "automotive", "biomedical", "clinical", "trial",
+    "study", "teaching", "academic", "school", "special", "education", "early", "childhood", "private",
+    "personal", "home", "mental", "physical", "occupational", "speech", "respiratory", "surgical",
+    "emergency", "intensive", "critical", "pediatric", "veterinary", "ai", "ml", "bi", "erp", "crm",
+    "sap", "salesforce", "python", "java", "javascript", "php", "ruby", "golang", "android", "ios",
+    "react", "angular", "node", "net", "sql", "etl", "qa", "sre", "pmo", "agile", "scrum", "business",
+    "pastry", "sous", "head", "bar", "barista", "housekeeping", "cleaning", "cash", "loan", "mortgage",
+    "wealth", "portfolio", "fund", "equity", "trading", "treasury", "billing", "collections",
+    "reimbursement", "coding", "records", "admissions", "enrollment", "enrolment", "benefits",
+    "compensation", "employee", "labor", "labour", "organizational", "organisational", "change",
+    "continuous", "improvement", "lean", "planning", "demand", "category", "merchandising", "pricing",
+    "revenue", "commercial", "channel", "partner", "alliances", "presales", "pre-sales", "customer-facing"
+  ],
+  "organisation_suffixes": [
+    "inc", "inc.", "llc", "l.l.c", "ltd", "ltd.", "limited", "corp", "corp.", "corporation", "gmbh",
+    "plc", "co", "co.", "company", "ag", "sa", "s.a", "nv", "bv", "oy", "ab", "llp", "lp", "pty",
+    "pvt", "pte", "srl", "spa", "kg", "ooo", "tov", "sarl", "s.r.o", "a.s", "group", "holdings",
+    "holding", "bank", "university", "college", "institute", "hospital", "clinic", "school", "academy",
+    "agency", "foundation", "association", "society", "council", "ministry", "department", "authority",
+    "technologies", "solutions", "systems", "services", "labs", "laboratories", "pharmaceuticals",
+    "pharma", "industries", "enterprises", "partners", "associates", "consulting", "consultancy",
+    "ventures", "capital", "studios", "studio", "software", "logistics", "motors", "airlines", "airways",
+    "foods", "retail", "stores", "store", "market", "markets", "hotel", "hotels", "resort", "restaurant",
+    "cafe", "media", "networks", "telecom", "communications", "insurance", "financial", "bancorp",
+    "trust", "fund", "centre", "center", "works", "factory", "plant", "mills", "manufacturing",
+    "international", "global", "worldwide", "biotech", "therapeutics", "diagnostics", "healthcare",
+    "health", "medical", "electronics", "energy", "analytics", "digital", "interactive", "games",
+    "entertainment", "publishing", "press", "union", "cooperative", "firm", "office", "bureau",
+    "polytechnic", "lyceum", "gymnasium"
+  ],
+  "departments": [
+    "sales", "marketing", "engineering", "finance", "operations", "hr", "human resources", "product",
+    "customer success", "customer support", "customer service", "support", "it", "legal", "research",
+    "development", "research and development", "r&d", "quality", "quality assurance", "manufacturing",
+    "production", "logistics", "supply chain", "procurement", "purchasing", "accounting", "analytics",
+    "data", "design", "security", "strategy", "business development", "communications", "technology",
+    "information technology", "people", "talent", "talent acquisition", "recruitment", "administration",
+    "compliance", "risk", "audit", "treasury", "tax", "clinical operations", "nursing", "laboratory",
+    "platform", "infrastructure", "backend", "frontend", "mobile", "data science", "growth", "partnerships",
+    "emea", "apac", "north america", "europe", "retail", "wholesale", "commercial", "corporate"
+  ],
+  "education_levels": {
+    "doctorate": [
+      "phd", "ph.d", "ph.d.", "dphil", "d.phil", "doctorate", "doctoral", "doctor of philosophy",
+      "doctor of medicine", "doctor of science", "doctor of education", "doctor of business administration",
+      "doctor of pharmacy", "doctor of veterinary medicine", "doctor of dental surgery", "juris doctor",
+      "pharmd", "pharm.d", "edd", "ed.d", "candidate of sciences", "doctor of sciences", "postdoctoral"
+    ],
+    "master": [
+      "master", "masters", "master's", "msc", "m.sc", "m.sc.", "m.s.", "m.a.", "mba", "m.b.a", "emba",
+      "meng", "m.eng", "mtech", "m.tech", "mphil", "m.phil", "llm", "ll.m", "mfa", "mpa", "mph", "msw",
+      "m.ed", "mres", "magister", "postgraduate degree", "postgraduate diploma", "specialist degree",
+      "graduate degree", "msn", "mcom", "m.com", "mca", "pgdm"
+    ],
+    "bachelor": [
+      "bachelor", "bachelors", "bachelor's", "bsc", "b.sc", "b.sc.", "b.s.", "b.a.", "beng", "b.eng",
+      "btech", "b.tech", "bba", "b.b.a", "bcom", "b.com", "llb", "ll.b", "bfa", "bsn", "b.ed", "bca",
+      "undergraduate degree", "baccalaureate degree", "licentiate"
+    ],
+    "vocational": [
+      "associate degree", "associate's degree", "associates degree", "associate of", "aas", "a.a.s",
+      "diploma", "advanced diploma", "higher national diploma", "higher national certificate", "hnd",
+      "hnc", "nvq", "btec", "vocational", "technical college", "trade school", "apprenticeship",
+      "certificate iii", "certificate iv", "foundation degree", "technical diploma", "junior specialist",
+      "college diploma", "professional diploma", "vocational training", "technical school",
+      "community college", "trade certificate"
+    ],
+    "secondary": [
+      "high school", "high school diploma", "secondary school", "secondary education", "ged", "a-levels",
+      "a levels", "a-level", "gcse", "gcses", "abitur", "matura", "international baccalaureate",
+      "ib diploma", "lyceum", "gymnasium", "school leaving certificate", "secondary school certificate",
+      "higher secondary", "general secondary education", "complete secondary education"
+    ]
+  },
+  "education_levels_cased": {
+    "doctorate": ["MD", "M.D.", "JD", "J.D.", "DBA", "DVM", "DDS", "DSc", "EdD", "ScD"],
+    "master": ["MS", "MA", "MEd", "MSc", "MBA", "MEng", "MSN", "MPH", "MFA", "MPA", "LLM"],
+    "bachelor": ["BS", "BA", "BEd", "BSc", "BEng", "BBA", "BSN", "BFA", "LLB"],
+    "vocational": ["AA", "AS", "A.A.", "A.S."]
+  },
+  "generic_degree_fields": [
+    "science", "sciences", "arts", "applied science", "applied sciences", "philosophy", "science and arts",
+    "arts and science", "arts and sciences", "technology", "studies", "honours", "honors"
+  ],
+  "institution_words": [
+    "university", "college", "institute", "school", "academy", "polytechnic", "lyceum", "gymnasium",
+    "faculty", "conservatory", "seminary", "universitat", "universidad", "universite", "hochschule"
+  ],
+  "fields_of_study": [
+    "Accounting", "Accounting and Finance", "Actuarial Science", "Aerospace Engineering", "Agriculture",
+    "Agronomy", "Anthropology", "Applied Mathematics", "Applied Physics", "Architecture", "Art History",
+    "Artificial Intelligence", "Astronomy", "Automation", "Automotive Engineering", "Banking",
+    "Banking and Finance", "Biochemistry", "Bioinformatics", "Biology", "Biomedical Engineering",
+    "Biomedical Science", "Biomedical Sciences", "Biotechnology", "Business", "Business Administration",
+    "Business Analytics", "Business Economics", "Business Informatics", "Business Information Systems",
+    "Business Management", "Business Studies", "Chemical Engineering", "Chemistry", "Civil Engineering",
+    "Clinical Psychology", "Cognitive Science", "Commerce", "Communication", "Communications",
+    "Communication Studies", "Computer Engineering", "Computer Science", "Computer Science and Engineering",
+    "Computing", "Construction Management", "Criminal Justice", "Criminology", "Cybersecurity",
+    "Data Analytics", "Data Science", "Dentistry", "Design", "Digital Marketing", "Digital Media",
+    "Early Childhood Education", "Ecology", "Econometrics", "Economics", "Education",
+    "Educational Leadership", "Electrical Engineering", "Electrical and Electronic Engineering",
+    "Electronics", "Electronic Engineering", "Electronics and Communication Engineering", "Energy Engineering",
+    "Engineering", "Engineering Management", "English", "English Literature", "Entrepreneurship",
+    "Environmental Engineering", "Environmental Science", "Environmental Studies", "Fashion Design",
+    "Film Studies", "Finance", "Financial Engineering", "Financial Management", "Fine Arts", "Food Science",
+    "Food Technology", "Genetics", "Geography", "Geology", "Graphic Design", "Health Administration",
+    "Health Informatics", "Health Sciences", "Healthcare Administration", "Healthcare Management",
+    "History", "Hospitality Management", "Human Resource Management", "Human Resources",
+    "Human Resources Management", "Humanities", "Industrial Design", "Industrial Engineering",
+    "Information Science", "Information Security", "Information Systems", "Information Technology",
+    "Interior Design", "International Business", "International Economics", "International Relations",
+    "Journalism", "Kinesiology", "Law", "Laws", "Liberal Arts", "Linguistics", "Logistics",
+    "Logistics and Supply Chain Management", "Machine Learning", "Management",
+    "Management Information Systems", "Manufacturing Engineering", "Marine Biology", "Marketing",
+    "Marketing Management", "Mass Communication", "Materials Science", "Materials Engineering",
+    "Mathematics", "Mechanical Engineering", "Mechatronics", "Media Studies", "Medical Laboratory Science",
+    "Medicine", "Microbiology", "Molecular Biology", "Music", "Nanotechnology", "Neuroscience", "Nursing",
+    "Nutrition", "Occupational Therapy", "Operations Management", "Operations Research",
+    "Organizational Psychology", "Pharmaceutical Sciences", "Pharmacology", "Pharmacy", "Philology",
+    "Philosophy", "Physical Therapy", "Physics", "Physiology", "Physiotherapy", "Political Science",
+    "Product Design", "Project Management", "Psychology", "Public Administration", "Public Health",
+    "Public Policy", "Public Relations", "Quantitative Finance", "Radiography", "Robotics",
+    "Social Sciences", "Social Work", "Sociology", "Software Engineering", "Statistics",
+    "Supply Chain Management", "Systems Engineering", "Taxation", "Telecommunications",
+    "Telecommunications Engineering", "Theology", "Tourism", "Tourism Management", "Translation",
+    "Translation Studies", "Urban Planning", "Veterinary Medicine", "Web Development", "Zoology",
+    "Applied Linguistics", "Biophysics", "Chemical Technology", "Cell Biology", "Immunology",
+    "Analytical Chemistry", "Organic Chemistry", "Industrial Automation", "Quality Management",
+    "Industrial Management", "International Management", "Human Biology", "Sports Science",
+    "Hospitality", "Culinary Arts", "Performing Arts", "Advertising", "Sales Management",
+    "Educational Psychology", "Counseling", "Special Education", "Library Science", "Forestry",
+    "Petroleum Engineering", "Mining Engineering", "Nuclear Engineering", "Applied Economics",
+    "Economic Cybernetics", "Enterprise Economics", "International Trade", "Customs", "Jurisprudence"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "note": "Words that make a contextual skill alias (Go, Excel, Word, Swift ...) count when it is capitalised and they stand right before or after it.",
+  "cues_before": [
+    "in", "using", "with", "via", "including", "like", "ms", "microsoft", "advanced", "intermediate",
+    "basic", "proficient", "use", "used", "uses", "utilizing", "utilising", "utilized", "utilised",
+    "leveraging", "leveraged", "through", "apache", "adobe", "google", "knowledge of", "understanding of",
+    "command of", "use of", "mastery of", "experience of", "proficiency in", "expertise in", "skilled in",
+    "fluent in", "certified in", "trained in", "written in", "built in", "developed in", "implemented in",
+    "e.g", "namely", "especially", "mainly", "primarily", "learning", "learned", "studying"
+  ],
+  "cues_after": [
+    "programming", "language", "developer", "development", "framework", "scripts", "scripting", "skills",
+    "proficiency", "spreadsheets", "spreadsheet", "macros", "formulas", "documents", "templates", "queries",
+    "apps", "applications", "services", "microservices", "backend", "api", "apis", "codebase", "code",
+    "plugins", "dashboards", "boards", "workspace", "channels", "notebooks", "models", "databases",
+    "database", "server", "games", "game", "certified", "certification", "administration", "admin",
+    "integration", "integrations", "automation", "workflows", "reports", "pipelines", "library", "libraries"
+  ],
+  "domain_neighbours_note": "An in-domain or contextual alias is supported by the skills of its own domain file and of the domains listed for it here.",
+  "domain_neighbours": {
+    "business": ["finance", "sales", "hr"],
+    "cloud": ["software", "data"],
+    "data": ["software", "cloud", "research"],
+    "design": ["marketing", "software"],
+    "finance": ["business"],
+    "healthcare": ["research"],
+    "hr": ["business"],
+    "legal": ["business", "finance"],
+    "manufacturing": ["research"],
+    "marketing": ["sales", "design"],
+    "research": ["manufacturing", "healthcare", "data"],
+    "sales": ["marketing", "support", "business"],
+    "software": ["cloud", "data"],
+    "support": ["sales"]
+  },
+  "tool_nouns_note": "Job-title nouns that are also parts of software: after a skill's name they do not make a job title (Linux server, Kafka consumers).",
+  "tool_nouns": [
+    "server", "servers", "driver", "drivers", "host", "hosts", "controller", "controllers", "scheduler",
+    "schedulers", "handler", "handlers", "editor", "editors", "builder", "builders", "monitor", "monitors",
+    "operator", "operators", "agent", "agents", "client", "clients", "worker", "workers", "producer",
+    "producers", "consumer", "consumers", "runner", "runners", "reader", "readers", "writer", "writers",
+    "planner", "planners", "partner", "partners"
+  ]
+}
