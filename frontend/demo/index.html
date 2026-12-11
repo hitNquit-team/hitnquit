@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HitNquit: скільки пропрацює кандидат</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --ink: #1c2440;
+    --ink-soft: #566080;
+    --page: #e9edf5;
+    --sheet: #ffffff;
+    --line: #d3d9e6;
+    --stay: #3565b5;
+    --early: #d4512f;
+    --early-zone: #fbeae5;
+    --label: 13.5rem;
+    --value: 5.5rem;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 400 1rem/1.5 "Avenir Next", "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  }
+  h1, h2, h3, p, ol, ul, dl, dd, fieldset { margin: 0; padding: 0; }
+  ol, ul { list-style: none; }
+  fieldset { border: 0; min-width: 0; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--stay); outline-offset: 2px; }
+
+  .bar-top {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 2rem;
+    padding: 1.1rem 2rem;
+  }
+  .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
+  .history { color: var(--ink-soft); }
+
+  main {
+    display: grid; grid-template-columns: 19rem minmax(0, 1fr); align-items: start;
+    max-width: 84rem; margin: 0 auto; padding: 0 2rem 3rem;
+  }
+
+  /* Input */
+  form { display: grid; gap: 1.4rem; padding: .6rem 2rem 0 0; }
+  .field-name { display: block; margin-bottom: .4rem; font-weight: 600; }
+  select {
+    width: 100%; padding: .6rem .7rem; font: inherit; color: inherit;
+    background: var(--sheet); border: 1px solid #9aa4bd; border-radius: 6px;
+  }
+  .choice { display: grid; grid-template-columns: auto 1fr auto; gap: 0 .6rem; align-items: center; padding: .4rem 0; }
+  .choice label { cursor: pointer; }
+  .choice a { color: var(--stay); font-size: .875rem; }
+  input[type=radio], input[type=checkbox] { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--stay); }
+  input[type=file] { grid-column: 2 / -1; width: 100%; margin-top: .4rem; font: inherit; font-size: .875rem; }
+  .hint { color: var(--ink-soft); font-size: .875rem; }
+  button {
+    padding: .8rem 1rem; font: inherit; font-weight: 600; color: #fff; cursor: pointer;
+    background: var(--ink); border: 0; border-radius: 6px;
+  }
+  button:hover { background: #2d3961; }
+  button:disabled { background: #7d87a3; cursor: progress; }
+
+  /* Result */
+  .sheet { min-height: 34rem; padding: 2rem 2.25rem 2.25rem; background: var(--sheet); border-radius: 10px; }
+  h1 { max-width: 24ch; font-size: clamp(1.7rem, 3.4vw, 2.6rem); font-weight: 600; line-height: 1.14; letter-spacing: -.022em; text-wrap: balance; }
+  .lead { max-width: 62ch; margin-top: .7rem; color: var(--ink-soft); }
+  h2 { font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
+
+  .stages { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; margin-bottom: 1.5rem; font-size: .9375rem; color: var(--ink-soft); }
+  .stages li { display: flex; align-items: center; gap: .5rem; }
+  .stages li::before { content: ""; width: .7rem; height: .7rem; border: 2px solid #9aa4bd; border-radius: 50%; }
+  .stages .done { color: var(--ink); }
+  .stages .done::before { background: var(--stay); border-color: var(--stay); }
+  .stages .now::before { border-color: var(--stay); border-right-color: transparent; animation: turn .8s linear infinite; }
+  .stages .broken { color: var(--ink); font-weight: 600; }
+  .stages .broken::before { background: var(--early); border-color: var(--early); border-radius: 0; }
+  @keyframes turn { to { transform: rotate(1turn); } }
+
+  /* Chart: one row per person, length is tenure */
+  .chart { margin-top: 2.25rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; margin: .4rem 0 0; font-size: .875rem; color: var(--ink-soft); }
+  .legend span::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .45rem; border-radius: 2px; vertical-align: -.05rem; background: var(--swatch); }
+  .legend .forecast-key::before { width: 2px; height: 1rem; border-radius: 0; vertical-align: -.2rem; }
+  .plot { position: relative; padding-top: 2.1rem; }
+  .field { position: absolute; top: 0; bottom: 0; left: var(--label); right: var(--value); pointer-events: none; }
+  .zone { position: absolute; top: 2.1rem; bottom: 1.7rem; left: 0; background: var(--early-zone); }
+  .tick { position: absolute; top: 2.1rem; bottom: 0; border-left: 1px solid var(--line); }
+  .tick span { position: absolute; bottom: 0; left: 0; transform: translateX(-50%); padding: 0 .2rem; background: var(--sheet); font-size: .8125rem; line-height: 1.5rem; color: var(--ink-soft); white-space: nowrap; }
+  .people { position: relative; padding-bottom: 1.9rem; }
+  .person { display: grid; grid-template-columns: var(--label) minmax(0, 1fr) var(--value); align-items: center; min-height: 2.05rem; border-radius: 4px; }
+  .person:hover, .person:focus-visible { background: rgb(53 101 181 / .07); }
+  .who { display: flex; justify-content: space-between; gap: .5rem; padding-right: .9rem; font-size: .9375rem; line-height: 1.2; }
+  .who span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .similarity { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .tenure { height: 1rem; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--stay); transform-origin: left; }
+  .tenure.early { background: var(--early); }
+  .months { padding-left: .6rem; font-size: .9375rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .forecast { position: absolute; top: 1.7rem; bottom: 1.7rem; width: 2px; margin-left: -1px; background: var(--ink); }
+  .forecast span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: .875rem; font-weight: 600; white-space: nowrap; }
+  .tip { position: absolute; z-index: 2; max-width: 19rem; padding: .6rem .8rem; font-size: .875rem; line-height: 1.45; color: #fff; background: var(--ink); border-radius: 6px; pointer-events: none; }
+  .column-heads { display: flex; justify-content: space-between; width: var(--label); padding-right: .9rem; position: absolute; top: .55rem; left: 0; font-size: .8125rem; color: var(--ink-soft); }
+
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 2rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .facts dt { color: var(--ink-soft); font-size: .9375rem; }
+  .facts .fact { font-size: 1.35rem; font-weight: 600; line-height: 1.35; }
+  .facts .why { font-size: .875rem; color: var(--ink-soft); }
+
+  .profile { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .profile-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem 2.5rem; margin-top: 1rem; }
+  h3 { margin-bottom: .35rem; font-size: .9375rem; font-weight: 600; }
+  .roles li { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; }
+  .roles li span:last-child { color: var(--ink-soft); white-space: nowrap; }
+  .not-kept { margin-top: 1.1rem; }
+  .caveat { max-width: 76ch; margin-top: 1.75rem; padding-top: 1.1rem; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: .9375rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tenure { animation: grow .55s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: calc(var(--row) * 35ms); }
+    @keyframes grow { from { transform: scaleX(0); } }
+  }
+  @media (prefers-reduced-motion: reduce) { .stages .now::before { animation: none; } }
+  @media (max-width: 62rem) {
+    :root { --label: 9.5rem; --value: 5rem; }
+    main { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding: 0 1rem 2rem; }
+    .bar-top { padding: 1rem; }
+    form { padding: 0; }
+    .sheet { min-height: 0; padding: 1.4rem 1.1rem; }
+  }
+  @media (max-width: 40rem) {
+    :root { --label: 7.5rem; --value: 4.4rem; }
+    .who, .months { font-size: .8125rem; }
+    .facts, .profile-grid { grid-template-columns: minmax(0, 1fr); }
+    .tick.minor span { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="bar-top">
+  <p class="brand">HitNquit</p>
+  <p class="history" id="history"></p>
+</header>
+
+<main>
+  <form id="form">
+    <div>
+      <label class="field-name" for="vacancy">Вакансія</label>
+      <select id="vacancy" name="vacancy"></select>
+    </div>
+    <fieldset>
+      <legend class="field-name">Резюме</legend>
+      <div id="samples"></div>
+      <div class="choice">
+        <input type="radio" name="resume" id="own" value="">
+        <label for="own">Свій файл</label>
+        <input type="file" id="file" accept=".pdf,.docx" aria-label="Файл резюме, PDF або DOCX" hidden>
+      </div>
+      <p class="hint">PDF або DOCX з текстом, до 5 МБ. Приклади вигадані.</p>
+    </fieldset>
+    <div class="choice">
+      <input type="checkbox" id="empty">
+      <label for="empty">Компанія без історії звільнень</label>
+    </div>
+    <button id="submit" disabled>Оцінити кандидата</button>
+  </form>
+
+  <section class="sheet" aria-live="polite" aria-busy="false" id="sheet">
+    <ol class="stages" id="stages" hidden></ol>
+    <h1 id="headline">Скільки пропрацює цей кандидат?</h1>
+    <p class="lead" id="lead">Виберіть вакансію та резюме. Система знайде схожих людей, які вже пішли з компанії, і порахує прогноз за тим, скільки пропрацювали вони.</p>
+    <div id="result" hidden>
+      <div id="prediction">
+        <div class="chart">
+          <h2>Скільки пропрацювали схожі люди</h2>
+          <p class="legend">
+            <span style="--swatch: var(--early)">пішли за 12 місяців або раніше</span>
+            <span style="--swatch: var(--stay)">пропрацювали довше</span>
+            <span class="forecast-key" style="--swatch: var(--ink)">прогноз для кандидата</span>
+          </p>
+          <div class="plot" id="plot"></div>
+        </div>
+        <dl class="facts" id="facts"></dl>
+      </div>
+      <div class="profile" id="profile"></div>
+      <p class="caveat" id="caveat">Це прототип. На історичних даних прогноз помиляється в середньому на 41 місяць, тому він підказує рекрутеру, на що звернути увагу, і не є підставою для рішення.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const plural = (n, one, few, many) => {
+  const form = new Intl.PluralRules("uk").select(n);
+  return form === "one" ? one : form === "few" ? few : many;
+};
+const decimal = (n, digits) => n.toLocaleString("uk", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+function longTenure(months) {
+  const whole = Math.round(months), years = Math.floor(whole / 12), rest = whole % 12;
+  const parts = [];
+  if (years) parts.push(`${years} ${plural(years, "рік", "роки", "років")}`);
+  if (rest || !years) parts.push(`${rest} ${plural(rest, "місяць", "місяці", "місяців")}`);
+  return parts.join(" ");
+}
+function shortTenure(months) {
+  const whole = Math.round(months), years = Math.floor(whole / 12), rest = whole % 12;
+  return [years ? `${years} р.` : "", rest || !years ? `${rest} міс.` : ""].filter(Boolean).join(" ");
+}
+
+const STAGES = ["Завантаження", "Розбір резюме", "Пошук схожих людей"];
+const ERRORS = {
+  UNREADABLE_DOCUMENT: ["У файлі немає тексту", "Схоже, це скан, порожній або пошкоджений файл. Виберіть PDF або DOCX, у якому текст можна виділити."],
+  PARSING_FAILED: ["Цей документ не схожий на резюме", "Система не знайшла в ньому досвіду чи навичок. Виберіть інший файл."],
+  UNSUPPORTED_MEDIA_TYPE: ["Такий формат не підтримується", "Виберіть файл PDF або DOCX."],
+  PAYLOAD_TOO_LARGE: ["Файл завеликий", "Виберіть файл до 5 МБ."],
+  VALIDATION_ERROR: ["Файл не прийнято", "Він порожній або не вибраний. Виберіть PDF або DOCX."],
+  API_UNAVAILABLE: ["Немає зв'язку з API", "Перевірте, що стек запущено: docker compose ps."],
+  TIMEOUT: ["Обробка триває надто довго", "Перевірте, що worker працює: docker compose logs worker."],
+};
+const EDUCATION = { secondary: "Середня освіта", vocational: "Професійна освіта", bachelor: "Бакалавр", master: "Магістр", doctorate: "Докторський ступінь", other: "Освіта" };
+let exited = 0;
+
+function showStages(done, { failed = false, seconds } = {}) {
+  $("stages").hidden = false;
+  $("stages").replaceChildren(...STAGES.map((name, index) =>
+    el("li", index < done ? "done" : index > done ? "" : failed ? "broken" : "now", name)));
+  if (seconds !== undefined) $("stages").append(el("li", "done", `Готово за ${decimal(seconds, 1)} с`));
+}
+
+function say(headline, lead) {
+  $("headline").textContent = headline;
+  $("lead").textContent = lead;
+}
+
+function drawChart(people, predicted) {
+  const longest = Math.max(predicted, ...people.map((person) => person.tenure_months), 12);
+  const stepYears = [1, 2, 5, 10].find((years) => longest / 12 / years <= 6) || 10;
+  const end = Math.ceil(longest / 12 / stepYears) * stepYears * 12;
+  const at = (months) => `${(months / end) * 100}%`;
+
+  const field = el("div", "field");
+  const zone = el("div", "zone");
+  zone.style.width = at(12);
+  field.append(zone);
+  for (let years = 0; years * 12 <= end; years += stepYears) {
+    const tick = el("div", years && (years / stepYears) % 2 ? "tick minor" : "tick");
+    tick.style.left = at(years * 12);
+    tick.append(el("span", "", years ? `${years} ${plural(years, "рік", "роки", "років")}` : "0"));
+    field.append(tick);
+  }
+  const heads = el("div", "column-heads");
+  heads.append(el("span", "", "Посада"), el("span", "", "Схожість"));
+
+  const tip = el("div", "tip");
+  tip.hidden = true;
+  const list = el("ol", "people");
+  people.forEach((person, row) => {
+    const item = el("li", "person");
+    item.tabIndex = 0;
+    const who = el("div", "who");
+    who.append(el("span", "", person.job_title || "Посада невідома"), el("span", "similarity", decimal(person.similarity, 2)));
+    const track = el("div");
+    const bar = el("div", person.tenure_months <= 12 ? "tenure early" : "tenure");
+    bar.style.width = at(person.tenure_months);
+    bar.style.setProperty("--row", row);
+    track.append(bar);
+    item.append(who, track, el("span", "months", shortTenure(person.tenure_months)));
+    const details = [
+      person.job_title,
+      person.experience && `Досвід до найму: ${person.experience.replace(/ years?$/, " р.")}`,
+      person.education && `Освіта: ${person.education}`,
+      `Пропрацював(-ла): ${longTenure(person.tenure_months)}`,
+      `Причина звільнення: ${person.exit_reason || "не записана"}`,
+    ].filter(Boolean);
+    const show = () => {
+      tip.replaceChildren(...details.map((line) => el("div", "", line)));
+      tip.hidden = false;
+      const below = row < people.length / 2;
+      tip.style.left = "var(--label)";
+      tip.style.top = below ? `${item.offsetTop + list.offsetTop + item.offsetHeight + 4}px` : "auto";
+      tip.style.bottom = below ? "auto" : `${$("plot").clientHeight - item.offsetTop - list.offsetTop + 4}px`;
+    };
+    const hide = () => { tip.hidden = true; };
+    item.addEventListener("mouseenter", show);
+    item.addEventListener("focus", show);
+    item.addEventListener("mouseleave", hide);
+    item.addEventListener("blur", hide);
+    list.append(item);
+  });
+
+  const over = el("div", "field");
+  const forecast = el("div", "forecast");
+  forecast.style.left = at(predicted);
+  forecast.append(el("span", "", shortTenure(predicted)));
+  over.append(forecast);
+  $("plot").replaceChildren(field, heads, list, over, tip);
+}
+
+function drawFacts(prediction, people) {
+  const early = people.filter((person) => person.tenure_months <= 12).length;
+  const reason = prediction.likely_reason;
+  const facts = [
+    ["Ризик піти в перший рік", `${decimal(prediction.risk_score * 100, 0)} %`,
+      early ? `${early} з ${people.length} схожих людей ${plural(early, "пішла", "пішли", "пішли")} за 12 місяців або раніше. Схожіші важать більше.`
+        : `Ніхто з ${people.length} схожих людей не пішов так рано.`],
+    ["Узгодженість даних", `${decimal(prediction.confidence, 2)} з 1`, "Наскільки близькі до кандидата п'ять найсхожіших людей і чи однакова в них історія. Це не ймовірність."],
+    ["Імовірна причина", reason || "Немає даних", reason ? "Найчастіша причина серед п'яти найсхожіших людей." : "В імпортованій історії причини звільнення не записані."],
+  ];
+  $("facts").replaceChildren(...facts.map(([name, value, why]) => {
+    const box = el("div");
+    box.append(el("dt", "", name), el("dd", "fact", value), el("dd", "why", why));
+    return box;
+  }));
+}
+
+function drawProfile(profile) {
+  const box = $("profile");
+  box.hidden = !profile;
+  if (!profile) return;
+  const block = (title, ...content) => {
+    const part = el("div");
+    part.append(el("h3", "", title), ...content);
+    return part;
+  };
+  const roles = el("ul", "roles");
+  for (const role of profile.roles) {
+    const item = el("li");
+    item.append(el("span", "", role.title), el("span", "", role.duration_months === null ? "тривалість невідома" : shortTenure(role.duration_months)));
+    roles.append(item);
+  }
+  const total = profile.total_experience_months;
+  const left = [block(total ? `Досвід: ${longTenure(total)}` : "Досвід", roles)];
+  const right = [block("Навички", el("p", "", profile.hard_skills.join(", ") || "Не знайдено"))];
+  if (profile.soft_skills.length) right.push(block("Особисті якості", el("p", "", profile.soft_skills.map((item) => item.skill).join(", "))));
+  if (profile.education.length) {
+    right.push(block("Освіта", ...profile.education.map((item) => el("p", "", [EDUCATION[item.level] || "Освіта", item.field].filter(Boolean).join(", ")))));
+  }
+  const grid = el("div", "profile-grid");
+  const first = el("div"), second = el("div");
+  second.style.cssText = "display:grid;gap:1.1rem;align-content:start";
+  first.append(...left);
+  second.append(...right);
+  grid.append(first, second);
+  box.replaceChildren(
+    el("h2", "", profile.headline ? `Що система взяла з резюме: ${profile.headline}` : "Що система взяла з резюме"),
+    grid,
+    el("p", "hint not-kept", "Ім'я, контакти й назви роботодавців у профіль не потрапляють."),
+  );
+}
+
+function showResult({ job, employee, people }, empty) {
+  const prediction = job.prediction;
+  const ready = prediction.status === "completed";
+  $("prediction").hidden = $("caveat").hidden = !ready;
+  if (ready) {
+    say(`Ймовірно, пропрацює близько ${longTenure(prediction.predicted_tenure).replace(/рік/, "року").replace(/роки|років/, "років").replace(/місяць/, "місяця").replace(/місяці(?!в)/, "місяців")}`,
+      `Прогноз спирається на ${people.length} найсхожіших із ${exited} людей, які вже пішли з компанії.`);
+    $("result").hidden = false;
+    drawChart(people, prediction.predicted_tenure);
+    drawFacts(prediction, people);
+  } else {
+    say("Прогнозу немає: замало історії",
+      empty ? "У цій компанії ще ніхто не звільнявся, тож порівнювати немає з ким. Система каже про це прямо й не вигадує цифр."
+        : "Схожих людей, які вже пішли, менше трьох. Система каже про це прямо й не вигадує цифр.");
+    $("result").hidden = false;
+  }
+  drawProfile(employee.profile);
+}
+
+function fail(code, stage) {
+  const [headline, lead] = ERRORS[code] || ["Не вдалося оцінити кандидата", `Код помилки: ${code}. Подробиці є в логах: docker compose logs web worker.`];
+  showStages(stage, { failed: true });
+  say(headline, lead);
+}
+
+async function ask(url, options) {
+  let response;
+  try { response = await fetch(url, options); } catch { throw Object.assign(new Error(), { code: "API_UNAVAILABLE" }); }
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw Object.assign(new Error(), { code: body.error?.code || `HTTP ${response.status}` });
+  return body;
+}
+
+$("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const sample = document.querySelector("input[name=resume]:checked").value;
+  if (!sample && !$("file").files.length) { $("file").click(); return; }
+  const empty = $("empty").checked, company = empty ? "empty" : "history";
+  const data = new FormData();
+  data.set("vacancy_id", $("vacancy").value);
+  data.set("company", company);
+  if (sample) data.set("sample", sample); else data.set("file", $("file").files[0]);
+
+  let stage = 0;
+  $("submit").disabled = true;
+  $("sheet").setAttribute("aria-busy", "true");
+  $("result").hidden = true;
+  showStages(stage);
+  say("Обробляємо резюме", "Зазвичай це займає одну-дві секунди.");
+  const started = performance.now();
+  try {
+    const { job_id } = await ask("/demo/uploads", { method: "POST", body: data });
+    showStages(stage = 1);
+    while (true) {
+      const state = await ask(`/demo/jobs/${job_id}?company=${company}`);
+      if (state.employee.profile) stage = 2;
+      if (state.job.status === "failed") throw Object.assign(new Error(), { code: state.job.error_code });
+      if (state.job.status === "completed") {
+        showStages(STAGES.length, { seconds: (performance.now() - started) / 1000 });
+        showResult(state, empty);
+        break;
+      }
+      showStages(stage);
+      if (performance.now() - started > 120000) throw Object.assign(new Error(), { code: "TIMEOUT" });
+      await pause(250);
+    }
+  } catch (error) {
+    if (!error.code) console.error(error);
+    fail(error.code || "UI_ERROR", stage);
+  } finally {
+    $("submit").disabled = false;
+    $("sheet").setAttribute("aria-busy", "false");
+  }
+});
+
+(async () => {
+  try {
+    const setup = await ask("/demo/setup");
+    exited = setup.exited;
+    $("history").textContent = `В історії компанії ${exited} ${plural(exited, "людина, яка звільнилася", "людини, які звільнилися", "людей, які звільнилися")}`;
+    $("vacancy").replaceChildren(...setup.vacancies.map(({ id, title, department }) =>
+      new Option(title === department ? title : `${title}, ${department}`, id)));
+    setup.samples.forEach(({ file, label, vacancy_id }, index) => {
+      const row = el("div", "choice");
+      const radio = Object.assign(el("input"), { type: "radio", name: "resume", id: `sample-${index}`, value: file, checked: !index });
+      radio.addEventListener("change", () => { $("vacancy").value = vacancy_id; });
+      const name = el("label", "", label);
+      name.htmlFor = radio.id;
+      const link = Object.assign(el("a", "", file.split(".").pop().toUpperCase()), { href: `/demo/samples/${file}`, target: "_blank", rel: "noopener" });
+      link.setAttribute("aria-label", `Відкрити резюме: ${label}`);
+      row.append(radio, name, link);
+      $("samples").append(row);
+    });
+    $("form").addEventListener("change", () => { $("file").hidden = !$("own").checked; });
+    $("submit").disabled = false;
+  } catch (error) {
+    say(...(ERRORS[error.code] || ERRORS.API_UNAVAILABLE));
+  }
+})();
+</script>
+</body>
+</html>
