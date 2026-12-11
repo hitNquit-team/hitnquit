@@ -19,7 +19,7 @@ B2B SaaS-платформа, яка застосовує методологію 
 Кожен запит до `/api/v1/*` потребує токена. Організацію визначає токен, і
 дані однієї організації іншій не видно.
 
-Ще немає: інтерфейсу (`frontend/` — лише заготовка каталогів), API для
+Ще немає: продуктового інтерфейсу (є лише локальна сторінка для демо), API для
 вакансій, користувачів і exit feedback, SSO, розгортання в Azure. Повний
 перелік — у [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), розділ 12.
 
@@ -52,7 +52,7 @@ curl.exe http://localhost:8000/health
 | [`backend/benchmarks`](backend/benchmarks) | Вимірювання векторного пошуку |
 | [`infra/docker`](infra/docker/README.md) | Dockerfile і Docker Compose |
 | [`docs`](docs) | Архітектура, контракти, інструкції, результати |
-| `frontend` | Заготовка каталогів майбутнього інтерфейсу |
+| [`frontend/demo`](frontend/demo/index.html) | Сторінка для демонстрації (`python -m scripts.demo_ui`); решта `frontend` — заготовка каталогів |
 
 ## Документація
 

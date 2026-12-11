@@ -116,6 +116,22 @@ check passed. `--history-tenant` names the organisation the seed filled
 (default: `SEED_TENANT_NAME`), `--api-url` the API (default:
 `http://localhost:8000`).
 
+# Open the demo page
+
+`demo_ui.py` serves a small web page for a presentation on
+<http://localhost:8080>: choose a vacancy and a resume, see the profile, the
+prediction and the tenure of the people it was calculated from. It needs the
+same running and seeded stack as `demo_epic2.py`; settings that are not in the
+environment are read from `infra/docker/.env`.
+
+```powershell
+python -m scripts.demo_ui
+```
+
+The page has no sign-in and acts as an HR manager of the demo organisation, so
+the server listens on 127.0.0.1 only. It signs the access tokens itself; the
+key never reaches the browser.
+
 # Run a test prediction
 
 Start PostgreSQL and the API stack from the repository root:
