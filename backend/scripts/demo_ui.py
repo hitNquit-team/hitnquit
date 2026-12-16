@@ -25,9 +25,11 @@ from __future__ import annotations
 
 import argparse
 import os
+import statistics
 import sys
 import uuid
-from collections.abc import AsyncIterator
+from collections import Counter
+from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import timedelta
@@ -52,6 +54,7 @@ if __package__ in {None, ""}:
 from app.core.security import create_access_token
 from app.db.models import Employee, Prediction, PredictionMatch, Resume, Vacancy
 from app.schemas.prediction_examples import demo_uuid
+from app.services.prediction_service import EARLY_EXIT_HORIZON_MONTHS
 from scripts.demo_epic2 import (
     DEFAULT_RESUMES_DIR,
     EMPTY_TENANT_ID,
@@ -159,6 +162,7 @@ async def matched_people(session: AsyncSession, prediction_id: uuid.UUID, tenant
     return [
         {
             "job_title": row.job_title or profile_line(row.profile_text, "Position"),
+            "department": profile_line(row.profile_text, "Department"),
             "experience": profile_line(row.profile_text, "Experience"),
             "education": profile_line(row.profile_text, "Education"),
             "tenure_months": row.tenure_months,
@@ -167,6 +171,42 @@ async def matched_people(session: AsyncSession, prediction_id: uuid.UUID, tenant
         }
         for row in rows
     ]
+
+
+def summarize(people: Sequence[dict[str, Any]]) -> dict[str, Any] | None:
+    """Plain facts behind the prediction, for the "why" lines of the page.
+
+    Only counts what ``matched_people`` returned; the prediction itself is not
+    recalculated here.
+    """
+    # The prediction leaves out people whose tenure is unknown, so does the summary.
+    people = [person for person in people if person["tenure_months"] is not None]
+    tenures = sorted(person["tenure_months"] for person in people)
+    if not tenures:
+        return None
+    roles = Counter(
+        (person["job_title"], person["department"]) for person in people if person["job_title"] or person["department"]
+    )
+    common_role = None
+    if roles:
+        # Most frequent first; the order of `people` (most similar first) breaks ties.
+        (job_title, department), count = roles.most_common(1)[0]
+        common_role = {"job_title": job_title, "department": department, "count": count}
+    reasons = Counter(
+        person["exit_reason"].strip() for person in people if person["exit_reason"] and person["exit_reason"].strip()
+    )
+    return {
+        "count": len(tenures),
+        "shortest": tenures[0],
+        "longest": tenures[-1],
+        "median": statistics.median(tenures),
+        "early": sum(1 for months in tenures if months <= EARLY_EXIT_HORIZON_MONTHS),
+        "common_role": common_role,
+        "exit_reasons": [
+            {"reason": reason, "count": count}
+            for reason, count in sorted(reasons.items(), key=lambda item: (-item[1], item[0]))
+        ],
+    }
 
 
 async def add_vacancies(session: AsyncSession, tenant_id: uuid.UUID) -> None:
@@ -262,7 +302,7 @@ def create_app(*, database_url: str, secret: str, api_url: str, history_tenant: 
 
     @app.get("/demo/jobs/{job_id}")
     async def job_state(request: Request, job_id: uuid.UUID, company: Company = "history") -> Response:
-        """The job, the profile as far as it is ready and the people behind the prediction."""
+        """The job, the profile as far as it is ready, the people behind the prediction and their summary."""
         demo: DemoState = request.app.state.demo
         headers = demo.headers(company)
         response = await demo.api.get(f"/api/v1/jobs/{job_id}", headers=headers)
@@ -278,7 +318,7 @@ def create_app(*, database_url: str, secret: str, api_url: str, history_tenant: 
                 people = await matched_people(
                     session, uuid.UUID(job["prediction"]["prediction_id"]), demo.tenant(company)
                 )
-        return JSONResponse({"job": job, "employee": employee.json(), "people": people})
+        return JSONResponse({"job": job, "employee": employee.json(), "people": people, "summary": summarize(people)})
 
     return app
 

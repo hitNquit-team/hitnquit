@@ -90,10 +90,12 @@
   .tick { position: absolute; top: 2.1rem; bottom: 0; border-left: 1px solid var(--line); }
   .tick span { position: absolute; bottom: 0; left: 0; transform: translateX(-50%); padding: 0 .2rem; background: var(--sheet); font-size: .8125rem; line-height: 1.5rem; color: var(--ink-soft); white-space: nowrap; }
   .people { position: relative; padding-bottom: 1.9rem; }
-  .person { display: grid; grid-template-columns: var(--label) minmax(0, 1fr) var(--value); align-items: center; min-height: 2.05rem; border-radius: 4px; }
+  .person { display: grid; grid-template-columns: var(--label) minmax(0, 1fr) var(--value); align-items: center; min-height: 2.05rem; padding: .15rem 0; border-radius: 4px; }
   .person:hover, .person:focus-visible { background: rgb(53 101 181 / .07); }
-  .who { display: flex; justify-content: space-between; gap: .5rem; padding-right: .9rem; font-size: .9375rem; line-height: 1.2; }
-  .who span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding-right: .9rem; font-size: .9375rem; line-height: 1.2; }
+  .who-text { min-width: 0; }
+  .who-text span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who-text .sub { margin-top: .1rem; font-size: .8125rem; color: var(--ink-soft); }
   .similarity { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
   .tenure { height: 1rem; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--stay); transform-origin: left; }
   .tenure.early { background: var(--early); }
@@ -103,6 +105,10 @@
   .tip { position: absolute; z-index: 2; max-width: 19rem; padding: .6rem .8rem; font-size: .875rem; line-height: 1.45; color: #fff; background: var(--ink); border-radius: 6px; pointer-events: none; }
   .column-heads { display: flex; justify-content: space-between; width: var(--label); padding-right: .9rem; position: absolute; top: .55rem; left: 0; font-size: .8125rem; color: var(--ink-soft); }
 
+  .why-box { max-width: 70ch; margin-top: 1.75rem; padding: 1.1rem 1.3rem; background: #f3f5fa; border-left: 4px solid var(--stay); border-radius: 0 8px 8px 0; }
+  .why-box ul { display: grid; gap: .35rem; margin-top: .5rem; }
+  .why-box li { position: relative; padding-left: 1.1rem; }
+  .why-box li::before { content: ""; position: absolute; left: .1rem; top: .65em; width: .4rem; height: .4rem; border-radius: 50%; background: var(--stay); }
   .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 2rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
   .facts dt { color: var(--ink-soft); font-size: .9375rem; }
   .facts .fact { font-size: 1.35rem; font-weight: 600; line-height: 1.35; }
@@ -131,6 +137,7 @@
   @media (max-width: 40rem) {
     :root { --label: 7.5rem; --value: 4.4rem; }
     .who, .months { font-size: .8125rem; }
+    .who-text .sub { font-size: .75rem; }
     .facts, .profile-grid { grid-template-columns: minmax(0, 1fr); }
     .tick.minor span { display: none; }
   }
@@ -171,6 +178,7 @@
     <p class="lead" id="lead">Виберіть вакансію та резюме. Система знайде схожих людей, які вже пішли з компанії, і порахує прогноз за тим, скільки пропрацювали вони.</p>
     <div id="result" hidden>
       <div id="prediction">
+        <div class="why-box" id="why" hidden></div>
         <div class="chart">
           <h2>Скільки пропрацювали схожі люди</h2>
           <p class="legend">
@@ -258,7 +266,8 @@ function drawChart(people, predicted) {
     field.append(tick);
   }
   const heads = el("div", "column-heads");
-  heads.append(el("span", "", "Посада"), el("span", "", "Схожість"));
+  heads.append(el("span", "", "Посада, відділ"), el("span", "", "Схожість"));
+  const anyReason = people.some((person) => person.exit_reason);
 
   const tip = el("div", "tip");
   tip.hidden = true;
@@ -267,7 +276,14 @@ function drawChart(people, predicted) {
     const item = el("li", "person");
     item.tabIndex = 0;
     const who = el("div", "who");
-    who.append(el("span", "", person.job_title || "Посада невідома"), el("span", "similarity", decimal(person.similarity, 2)));
+    const text = el("div", "who-text");
+    text.append(el("span", "", person.job_title || "Посада невідома"));
+    // Department and exit reason are visible without hovering: the audience sees who the candidate resembles.
+    const department = person.department !== person.job_title ? person.department : null;
+    const sub = [department, person.exit_reason ? `причина: ${person.exit_reason}` : anyReason ? "причину не записано" : ""]
+      .filter(Boolean).join(" · ");
+    if (sub) text.append(el("span", "sub", sub));
+    who.append(text, el("span", "similarity", decimal(person.similarity, 2)));
     const track = el("div");
     const bar = el("div", person.tenure_months <= 12 ? "tenure early" : "tenure");
     bar.style.width = at(person.tenure_months);
@@ -275,7 +291,7 @@ function drawChart(people, predicted) {
     track.append(bar);
     item.append(who, track, el("span", "months", shortTenure(person.tenure_months)));
     const details = [
-      person.job_title,
+      [person.job_title, department].filter(Boolean).join(", "),
       person.experience && `Досвід до найму: ${person.experience.replace(/ years?$/, " р.")}`,
       person.education && `Освіта: ${person.education}`,
       `Пропрацював(-ла): ${longTenure(person.tenure_months)}`,
@@ -303,6 +319,31 @@ function drawChart(people, predicted) {
   forecast.append(el("span", "", shortTenure(predicted)));
   over.append(forecast);
   $("plot").replaceChildren(field, heads, list, over, tip);
+}
+
+function drawWhy(summary, prediction) {
+  const box = $("why");
+  box.hidden = !summary;
+  if (!summary) return;
+  const { count, shortest, longest, median, early, common_role: role, exit_reasons: reasons } = summary;
+  const risk = decimal(prediction.risk_score * 100, 0);
+  const lines = [
+    `${count} ${plural(count, "найсхожіша людина пропрацювала", "найсхожіші людини пропрацювали", "найсхожіших людей пропрацювали")} від ${shortTenure(shortest)} до ${shortTenure(longest)}, половина з них довше ніж ${longTenure(median)}.`,
+    `Прогноз ${shortTenure(prediction.predicted_tenure)} дорівнює їхньому середньому стажу, де схожіші на кандидата люди важать більше.`,
+  ];
+  if (role && role.count > 1) {
+    const name = [role.job_title, role.department && role.department !== role.job_title ? `відділ ${role.department}` : ""].filter(Boolean).join(", ");
+    lines.push(`Найчастіше серед них: ${name} (${role.count} з ${count}).`);
+  }
+  lines.push(early
+    ? `Протягом першого року ${plural(early, "пішла", "пішли", "пішли")} ${early} ${plural(early, "людина", "людини", "людей")} з ${count}, тому ризик раннього звільнення ${risk} %.`
+    : `Ніхто з них не пішов протягом першого року, тому ризик раннього звільнення ${risk} %.`);
+  lines.push(reasons.length
+    ? `Чому вони звільнялися: ${reasons.map(({ reason, count: n }) => `${reason} (${n})`).join(", ")}.`
+    : "Причини їхнього звільнення в історії не записані, тому причину для кандидата система не вгадує.");
+  const list = el("ul");
+  list.append(...lines.map((line) => el("li", "", line)));
+  box.replaceChildren(el("h2", "", "Чому такий прогноз"), list);
 }
 
 function drawFacts(prediction, people) {
@@ -357,7 +398,7 @@ function drawProfile(profile) {
   );
 }
 
-function showResult({ job, employee, people }, empty) {
+function showResult({ job, employee, people, summary }, empty) {
   const prediction = job.prediction;
   const ready = prediction.status === "completed";
   $("prediction").hidden = $("caveat").hidden = !ready;
@@ -365,6 +406,7 @@ function showResult({ job, employee, people }, empty) {
     say(`Ймовірно, пропрацює близько ${longTenure(prediction.predicted_tenure).replace(/рік/, "року").replace(/роки|років/, "років").replace(/місяць/, "місяця").replace(/місяці(?!в)/, "місяців")}`,
       `Прогноз спирається на ${people.length} найсхожіших із ${exited} людей, які вже пішли з компанії.`);
     $("result").hidden = false;
+    drawWhy(summary, prediction);
     drawChart(people, prediction.predicted_tenure);
     drawFacts(prediction, people);
   } else {

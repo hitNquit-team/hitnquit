@@ -5,7 +5,15 @@ import pytest
 from fastapi import HTTPException
 from httpx import ASGITransport, AsyncClient
 
-from scripts.demo_ui import SAMPLES, VACANCIES, create_app, profile_line, sample_path, settings_from_compose
+from scripts.demo_ui import (
+    SAMPLES,
+    VACANCIES,
+    create_app,
+    profile_line,
+    sample_path,
+    settings_from_compose,
+    summarize,
+)
 
 SECRET = "demo-ui-test-key-that-must-not-reach-the-browser"
 
@@ -83,3 +91,41 @@ def test_profile_line() -> None:
     assert profile_line(text, "Experience") == "5 years"
     assert profile_line(text, "Education") is None
     assert profile_line(None, "Position") is None
+
+
+def person(tenure: int | None, title: str | None = "Sales Executive", department: str | None = "Sales",
+           reason: str | None = None) -> dict:
+    return {"job_title": title, "department": department, "tenure_months": tenure, "exit_reason": reason,
+            "similarity": 0.8, "experience": None, "education": None}
+
+
+def test_summary_counts_tenures_roles_and_reasons() -> None:
+    summary = summarize(
+        [
+            person(6, reason="Better pay"),
+            person(30, reason=" Relocation "),
+            person(48, title="Sales Representative", reason="Better pay"),
+            person(12, reason="  "),
+            person(None),
+        ]
+    )
+    assert summary == {
+        "count": 4,
+        "shortest": 6,
+        "longest": 48,
+        "median": 21,
+        "early": 2,
+        "common_role": {"job_title": "Sales Executive", "department": "Sales", "count": 3},
+        "exit_reasons": [{"reason": "Better pay", "count": 2}, {"reason": "Relocation", "count": 1}],
+    }
+
+
+def test_summary_without_reasons_or_roles() -> None:
+    summary = summarize([person(70, title=None, department=None), person(90, title=None, department=None)])
+    assert summary is not None
+    assert (summary["common_role"], summary["exit_reasons"], summary["early"]) == (None, [], 0)
+
+
+def test_no_summary_without_tenures() -> None:
+    assert summarize([]) is None
+    assert summarize([person(None)]) is None
