@@ -1,7 +1,9 @@
 """Demo web page: a resume goes in, the prediction and the people behind it come out.
 
-A small local server next to the running stack. It serves
-``frontend/demo/index.html`` and passes uploads to the product API::
+A small local server next to the running stack. It serves the React app built
+into ``frontend/dist`` (``npm run build`` in ``frontend/``), or, when it is not
+built, the single-file page ``frontend/demo/index.html``, which also stays
+at ``/classic``. It passes uploads to the product API::
 
     browser  ->  this server (127.0.0.1:8080)  ->  API (localhost:8000)
 
@@ -32,7 +34,7 @@ from collections import Counter
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -41,6 +43,7 @@ import uvicorn
 from dotenv import dotenv_values
 from fastapi import FastAPI, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.engine import make_url
@@ -52,7 +55,7 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.core.security import create_access_token
-from app.db.models import Employee, Prediction, PredictionMatch, Resume, Vacancy
+from app.db.models import Employee, ExitFeedback, Prediction, PredictionMatch, Resume, Vacancy
 from app.schemas.prediction_examples import demo_uuid
 from app.services.prediction_service import EARLY_EXIT_HORIZON_MONTHS
 from scripts.demo_epic2 import (
@@ -62,12 +65,26 @@ from scripts.demo_epic2 import (
     HISTORY_VACANCY_ID,
     prepare,
 )
+from scripts.demo_exits import (
+    ExitForm,
+    ExitNotPossible,
+    current_employees,
+    history,
+    left_through_form,
+    record_exit,
+    recorded_exits,
+    undo_exit,
+)
 
 REPO_DIR = Path(__file__).resolve().parents[2]
 PAGE = REPO_DIR / "frontend" / "demo" / "index.html"
+APP_DIR = REPO_DIR / "frontend" / "dist"
 COMPOSE_ENV = REPO_DIR / "infra" / "docker" / ".env"
 
 Company = Literal["history", "empty"]
+
+# Rows written by scripts/demo_exit_reasons.py; the page labels them as invented.
+INVENTED_REASONS_DATASET = "demo-invented-reasons"
 
 # Positions that exist in the seeded history, so that a candidate is compared
 # with people who held the same job. The first one is shared with demo_epic2.
@@ -149,6 +166,7 @@ async def matched_people(session: AsyncSession, prediction_id: uuid.UUID, tenant
             Employee.job_title,
             Employee.tenure_months,
             profile_text.label("profile_text"),
+            left_through_form().label("through_form"),
         )
         .join(Prediction, Prediction.id == PredictionMatch.prediction_id)
         .join(Employee, Employee.id == PredictionMatch.matched_employee_id)
@@ -168,6 +186,7 @@ async def matched_people(session: AsyncSession, prediction_id: uuid.UUID, tenant
             "tenure_months": row.tenure_months,
             "similarity": float(row.similarity),
             "exit_reason": row.matched_exit_reason,
+            "through_form": row.through_form,
         }
         for row in rows
     ]
@@ -224,7 +243,9 @@ def passed_on(response: httpx.Response) -> Response:
     return Response(response.content, response.status_code, media_type=response.headers.get("content-type"))
 
 
-def create_app(*, database_url: str, secret: str, api_url: str, history_tenant: str) -> FastAPI:
+def create_app(
+    *, database_url: str, secret: str, api_url: str, history_tenant: str, app_dir: Path = APP_DIR
+) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         engine = create_async_engine(make_url(database_url).set(drivername="postgresql+asyncpg"), pool_pre_ping=True)
@@ -245,9 +266,21 @@ def create_app(*, database_url: str, secret: str, api_url: str, history_tenant: 
     async def api_is_down(_: Request, __: httpx.TransportError) -> JSONResponse:
         return JSONResponse({"error": {"code": "API_UNAVAILABLE"}}, status_code=502)
 
+    @app.exception_handler(ExitNotPossible)
+    async def exit_is_not_possible(_: Request, __: ExitNotPossible) -> JSONResponse:
+        return JSONResponse({"error": {"code": "EXIT_NOT_POSSIBLE"}}, status_code=409)
+
     @app.get("/")
     async def page() -> FileResponse:
+        built = app_dir / "index.html"
+        return FileResponse(built if built.is_file() else PAGE, headers={"Cache-Control": "no-store"})
+
+    @app.get("/classic")
+    async def classic_page() -> FileResponse:
         return FileResponse(PAGE, headers={"Cache-Control": "no-store"})
+
+    # File names of a build carry a hash of their content.
+    app.mount("/assets", StaticFiles(directory=app_dir / "assets", check_dir=False), name="assets")
 
     @app.get("/demo/setup")
     async def setup(request: Request) -> dict[str, Any]:
@@ -258,8 +291,18 @@ def create_app(*, database_url: str, secret: str, api_url: str, history_tenant: 
                 .select_from(Employee)
                 .where(Employee.tenant_id == demo.history_tenant_id, Employee.status == "exited")
             )
+            invented = await session.scalar(
+                select(func.count())
+                .select_from(ExitFeedback)
+                .join(Employee, Employee.id == ExitFeedback.employee_id)
+                .where(
+                    Employee.tenant_id == demo.history_tenant_id,
+                    ExitFeedback.source_dataset == INVENTED_REASONS_DATASET,
+                )
+            )
         return {
             "exited": exited,
+            "invented_reasons": bool(invented),
             "vacancies": [
                 {"id": str(vacancy_id), "title": title, "department": department}
                 for vacancy_id, title, department in VACANCIES
@@ -320,6 +363,36 @@ def create_app(*, database_url: str, secret: str, api_url: str, history_tenant: 
                 )
         return JSONResponse({"job": job, "employee": employee.json(), "people": people, "summary": summarize(people)})
 
+    @app.get("/demo/exits")
+    async def exits(request: Request) -> dict[str, Any]:
+        demo: DemoState = request.app.state.demo
+        async with demo.sessions() as session:
+            return {
+                "employees": await current_employees(session, demo.history_tenant_id),
+                "recorded": await recorded_exits(session, demo.history_tenant_id),
+            }
+
+    @app.get("/demo/history")
+    async def exited_people(request: Request) -> dict[str, Any]:
+        """Everyone who left, for the analytics tab. No names, no ids."""
+        demo: DemoState = request.app.state.demo
+        async with demo.sessions() as session:
+            return {"people": await history(session, demo.history_tenant_id)}
+
+    @app.post("/demo/exits", status_code=204)
+    async def add_exit(request: Request, form: ExitForm) -> None:
+        demo: DemoState = request.app.state.demo
+        async with demo.sessions() as session:
+            await record_exit(session, demo.history_tenant_id, form, today=date.today())
+            await session.commit()
+
+    @app.delete("/demo/exits/{employee_id}", status_code=204)
+    async def remove_exit(request: Request, employee_id: uuid.UUID) -> None:
+        demo: DemoState = request.app.state.demo
+        async with demo.sessions() as session:
+            await undo_exit(session, demo.history_tenant_id, employee_id)
+            await session.commit()
+
     return app
 
 
@@ -344,13 +417,18 @@ def settings_from_compose(values: dict[str, str | None]) -> dict[str, str]:
     return found
 
 
+def demo_settings() -> dict[str, str]:
+    """The environment, completed from the env file of the Compose stack."""
+    return {**settings_from_compose(dotenv_values(COMPOSE_ENV)), **{k: v for k, v in os.environ.items() if v}}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--api-url", default=os.getenv("API_URL", "http://localhost:8000"))
     args = parser.parse_args()
 
-    settings = {**settings_from_compose(dotenv_values(COMPOSE_ENV)), **{k: v for k, v in os.environ.items() if v}}
+    settings = demo_settings()
     missing = [name for name in ("DATABASE_URL", "AUTH_JWT_SECRET") if not settings.get(name)]
     if missing:
         parser.error(f"{' and '.join(missing)} not set: export them or fill in {COMPOSE_ENV}")

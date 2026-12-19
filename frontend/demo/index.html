@@ -36,7 +36,11 @@
     padding: 1.1rem 2rem;
   }
   .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
-  .history { color: var(--ink-soft); }
+  .history { margin-left: auto; color: var(--ink-soft); }
+  .tabs { display: flex; gap: 1.5rem; }
+  .tabs button { padding: .2rem 0; color: var(--ink-soft); background: none; border-radius: 0; border-bottom: 3px solid transparent; }
+  .tabs button:hover { color: var(--ink); background: none; }
+  .tabs [aria-current=page] { color: var(--ink); border-color: var(--stay); }
 
   main {
     display: grid; grid-template-columns: 19rem minmax(0, 1fr); align-items: start;
@@ -120,6 +124,12 @@
   .roles li { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; }
   .roles li span:last-child { color: var(--ink-soft); white-space: nowrap; }
   .not-kept { margin-top: 1.1rem; }
+  .fresh { margin-left: .4rem; font-size: .8125rem; font-weight: 700; color: var(--stay); }
+  .exits { margin-top: 1rem; }
+  .exits li { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: .9rem 0; border-top: 1px solid var(--line); }
+  .exits p:first-child { font-weight: 600; }
+  .quiet { flex: none; padding: .45rem .8rem; color: var(--ink); background: none; border: 1px solid #9aa4bd; }
+  .quiet:hover { background: var(--page); }
   .caveat { max-width: 76ch; margin-top: 1.75rem; padding-top: 1.1rem; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: .9375rem; }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -146,10 +156,14 @@
 <body>
 <header class="bar-top">
   <p class="brand">HitNquit</p>
+  <nav class="tabs" aria-label="Розділи">
+    <button type="button" data-view="candidate" aria-current="page">Кандидат</button>
+    <button type="button" data-view="exits">Звільнення</button>
+  </nav>
   <p class="history" id="history"></p>
 </header>
 
-<main>
+<main id="view-candidate">
   <form id="form">
     <div>
       <label class="field-name" for="vacancy">Вакансія</label>
@@ -196,6 +210,41 @@
   </section>
 </main>
 
+<main id="view-exits" hidden>
+  <form id="exit-form">
+    <div>
+      <label class="field-name" for="exit-job">Посада</label>
+      <select id="exit-job"></select>
+    </div>
+    <div>
+      <label class="field-name" for="exit-person">Працівник</label>
+      <select id="exit-person" required></select>
+    </div>
+    <div>
+      <label class="field-name" for="exit-reason">Основна причина</label>
+      <select id="exit-reason" required></select>
+    </div>
+    <div>
+      <label class="field-name" for="exit-second">Друга причина</label>
+      <select id="exit-second"></select>
+    </div>
+    <div>
+      <label class="field-name" for="exit-retention">Що могло б утримати</label>
+      <select id="exit-retention"></select>
+    </div>
+    <button id="exit-submit">Записати звільнення</button>
+  </form>
+
+  <section class="sheet" aria-live="polite">
+    <h1 id="exit-headline">Чому людина йде?</h1>
+    <p class="lead" id="exit-lead">Запишіть причину, коли працівник звільняється. Його досвід одразу врахується в прогнозах для наступних кандидатів. На прогноз впливають стаж і основна причина, інші відповіді зберігаються для аналізу.</p>
+    <div class="profile" id="exits-box" hidden>
+      <h2>Записані звільнення</h2>
+      <ul class="exits" id="exits-list"></ul>
+    </div>
+  </section>
+</main>
+
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -232,10 +281,23 @@ const ERRORS = {
   PAYLOAD_TOO_LARGE: ["Файл завеликий", "Виберіть файл до 5 МБ."],
   VALIDATION_ERROR: ["Файл не прийнято", "Він порожній або не вибраний. Виберіть PDF або DOCX."],
   API_UNAVAILABLE: ["Немає зв'язку з API", "Перевірте, що стек запущено: docker compose ps."],
+  EXIT_NOT_POSSIBLE: ["Це звільнення вже записано", "Список оновлено. Виберіть іншого працівника."],
   TIMEOUT: ["Обробка триває надто довго", "Перевірте, що worker працює: docker compose logs worker."],
 };
 const EDUCATION = { secondary: "Середня освіта", vocational: "Професійна освіта", bachelor: "Бакалавр", master: "Магістр", doctorate: "Докторський ступінь", other: "Освіта" };
-let exited = 0;
+const REASONS = {
+  compensation: "Оплата праці", career_growth: "Немає кар'єрного росту", management: "Стосунки з керівництвом",
+  work_environment: "Атмосфера в колективі", work_life_balance: "Перевантаження", job_fit: "Робота не підійшла",
+  relocation: "Переїзд", career_change: "Зміна професії", personal: "Особисті обставини", retirement: "Вихід на пенсію",
+  end_of_contract: "Завершення контракту", redundancy: "Скорочення", dismissal_performance: "Звільнення через результати",
+  dismissal_conduct: "Звільнення через порушення", other: "Інше",
+};
+const RETENTION = {
+  pay: "Вища оплата", growth: "Можливість росту", flexibility: "Гнучкий графік", workload: "Менше навантаження",
+  manager: "Інший керівник", team: "Інша команда", nothing: "Ніщо",
+};
+const reasonName = (code) => REASONS[code] || code;
+let exited = 0, inventedReasons = false;
 
 function showStages(done, { failed = false, seconds } = {}) {
   $("stages").hidden = false;
@@ -277,10 +339,12 @@ function drawChart(people, predicted) {
     item.tabIndex = 0;
     const who = el("div", "who");
     const text = el("div", "who-text");
-    text.append(el("span", "", person.job_title || "Посада невідома"));
+    const job = el("span", "", person.job_title || "Посада невідома");
+    if (person.through_form) job.append(el("span", "fresh", "Нове"));
+    text.append(job);
     // Department and exit reason are visible without hovering: the audience sees who the candidate resembles.
     const department = person.department !== person.job_title ? person.department : null;
-    const sub = [department, person.exit_reason ? `причина: ${person.exit_reason}` : anyReason ? "причину не записано" : ""]
+    const sub = [department, person.exit_reason ? `причина: ${reasonName(person.exit_reason)}` : anyReason ? "причину не записано" : ""]
       .filter(Boolean).join(" · ");
     if (sub) text.append(el("span", "sub", sub));
     who.append(text, el("span", "similarity", decimal(person.similarity, 2)));
@@ -295,7 +359,7 @@ function drawChart(people, predicted) {
       person.experience && `Досвід до найму: ${person.experience.replace(/ years?$/, " р.")}`,
       person.education && `Освіта: ${person.education}`,
       `Пропрацював(-ла): ${longTenure(person.tenure_months)}`,
-      `Причина звільнення: ${person.exit_reason || "не записана"}`,
+      `Причина звільнення: ${person.exit_reason ? reasonName(person.exit_reason) : "не записана"}`,
     ].filter(Boolean);
     const show = () => {
       tip.replaceChildren(...details.map((line) => el("div", "", line)));
@@ -339,7 +403,7 @@ function drawWhy(summary, prediction) {
     ? `Протягом першого року ${plural(early, "пішла", "пішли", "пішли")} ${early} ${plural(early, "людина", "людини", "людей")} з ${count}, тому ризик раннього звільнення ${risk} %.`
     : `Ніхто з них не пішов протягом першого року, тому ризик раннього звільнення ${risk} %.`);
   lines.push(reasons.length
-    ? `Чому вони звільнялися: ${reasons.map(({ reason, count: n }) => `${reason} (${n})`).join(", ")}.`
+    ? `Чому вони звільнялися: ${reasons.map(({ reason, count: n }) => `${reasonName(reason)} (${n})`).join(", ")}.`
     : "Причини їхнього звільнення в історії не записані, тому причину для кандидата система не вгадує.");
   const list = el("ul");
   list.append(...lines.map((line) => el("li", "", line)));
@@ -354,7 +418,7 @@ function drawFacts(prediction, people) {
       early ? `${early} з ${people.length} схожих людей ${plural(early, "пішла", "пішли", "пішли")} за 12 місяців або раніше. Схожіші важать більше.`
         : `Ніхто з ${people.length} схожих людей не пішов так рано.`],
     ["Узгодженість даних", `${decimal(prediction.confidence, 2)} з 1`, "Наскільки близькі до кандидата п'ять найсхожіших людей і чи однакова в них історія. Це не ймовірність."],
-    ["Імовірна причина", reason || "Немає даних", reason ? "Найчастіша причина серед п'яти найсхожіших людей." : "В імпортованій історії причини звільнення не записані."],
+    ["Імовірна причина", reason ? reasonName(reason) : "Немає даних", reason ? `Найвагоміша серед п'яти найсхожіших людей.${inventedReasons ? " Причини в імпортованій історії вигадані для демонстрації." : ""}` : "В імпортованій історії причини звільнення не записані."],
   ];
   $("facts").replaceChildren(...facts.map(([name, value, why]) => {
     const box = el("div");
@@ -427,7 +491,7 @@ function fail(code, stage) {
 async function ask(url, options) {
   let response;
   try { response = await fetch(url, options); } catch { throw Object.assign(new Error(), { code: "API_UNAVAILABLE" }); }
-  const body = await response.json().catch(() => ({}));
+  const body = response.status === 204 ? null : await response.json().catch(() => ({}));
   if (!response.ok) throw Object.assign(new Error(), { code: body.error?.code || `HTTP ${response.status}` });
   return body;
 }
@@ -474,11 +538,98 @@ $("form").addEventListener("submit", async (event) => {
   }
 });
 
+async function readSetup() {
+  const setup = await ask("/demo/setup");
+  exited = setup.exited;
+  inventedReasons = setup.invented_reasons;
+  $("history").textContent = `В історії компанії ${exited} ${plural(exited, "людина, яка звільнилася", "людини, які звільнилися", "людей, які звільнилися")}`;
+  return setup;
+}
+
+/* Exits */
+let staff = [];
+const fill = (id, names, empty) => $(id).replaceChildren(
+  Object.assign(new Option(empty, ""), { selected: true }), ...Object.entries(names).map(([code, name]) => new Option(name, code)));
+
+function listPeople() {
+  $("exit-person").replaceChildren(...staff.filter((person) => person.job_title === $("exit-job").value)
+    .map((person) => new Option(`№ ${person.number}, стаж ${shortTenure(person.tenure_months)}`, person.id)));
+}
+
+async function readExits() {
+  const { employees, recorded } = await ask("/demo/exits");
+  const job = $("exit-job").value;
+  staff = employees;
+  const jobs = [...new Set(staff.map((person) => person.job_title))];
+  $("exit-job").replaceChildren(...jobs.map((name) => new Option(name, name)));
+  if (jobs.includes(job)) $("exit-job").value = job;
+  listPeople();
+  $("exits-box").hidden = !recorded.length;
+  $("exits-list").replaceChildren(...recorded.map((exit) => {
+    const item = el("li"), text = el("div"), undo = el("button", "quiet", "Скасувати");
+    const answers = [`Причина: ${reasonName(exit.reason)}`, exit.second_reason && `друга: ${reasonName(exit.second_reason)}`,
+      exit.retention && `могло б утримати: ${RETENTION[exit.retention]}`].filter(Boolean);
+    text.append(el("p", "", `${exit.job_title}, № ${exit.number}, стаж ${shortTenure(exit.tenure_months)}`), el("p", "hint", answers.join("; ")));
+    undo.type = "button";
+    undo.setAttribute("aria-label", `Скасувати звільнення № ${exit.number}`);
+    undo.addEventListener("click", () => changeExits(undo, `/demo/exits/${exit.id}`, { method: "DELETE" }, "Звільнення скасовано",
+      () => `Працівник № ${exit.number} знову в штаті. Попередні прогнози не змінюються.`));
+    item.append(text, undo);
+    return item;
+  }));
+}
+
+async function changeExits(button, url, options, headline, lead) {
+  button.disabled = true;
+  let message;
+  try {
+    await ask(url, options);
+    message = [headline, lead];
+  } catch (error) {
+    message = ERRORS[error.code] || ["Не вдалося зберегти", `Код помилки: ${error.code}.`];
+  }
+  try {
+    await Promise.all([readSetup(), readExits()]);
+  } catch (error) {
+    message = ERRORS[error.code] || ERRORS.API_UNAVAILABLE;
+  }
+  $("exit-headline").textContent = message[0];
+  $("exit-lead").textContent = typeof message[1] === "function" ? message[1]() : message[1];
+  button.disabled = false;
+}
+
+$("exit-job").addEventListener("change", listPeople);
+$("exit-reason").addEventListener("change", () => {
+  for (const option of $("exit-second").options) option.disabled = option.value !== "" && option.value === $("exit-reason").value;
+  if ($("exit-second").selectedOptions[0]?.disabled) $("exit-second").value = "";
+});
+$("exit-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const answers = { employee_id: $("exit-person").value, reason: $("exit-reason").value,
+    second_reason: $("exit-second").value || null, retention: $("exit-retention").value || null };
+  await changeExits($("exit-submit"), "/demo/exits",
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(answers) },
+    "Звільнення записано", () => `Тепер в історії ${exited} ${plural(exited, "людина", "людини", "людей")}. Оцініть кандидата ще раз: якщо ця людина серед десяти найсхожіших, вона з'явиться на графіку з позначкою «Нове».`);
+  for (const id of ["exit-reason", "exit-second", "exit-retention"]) $(id).value = "";
+});
+
+for (const tab of document.querySelectorAll("[data-view]")) {
+  tab.addEventListener("click", () => {
+    for (const other of document.querySelectorAll("[data-view]")) {
+      const chosen = other === tab;
+      $(`view-${other.dataset.view}`).hidden = !chosen;
+      if (chosen) other.setAttribute("aria-current", "page"); else other.removeAttribute("aria-current");
+    }
+  });
+}
+
 (async () => {
   try {
-    const setup = await ask("/demo/setup");
-    exited = setup.exited;
-    $("history").textContent = `В історії компанії ${exited} ${plural(exited, "людина, яка звільнилася", "людини, які звільнилися", "людей, які звільнилися")}`;
+    const setup = await readSetup();
+    fill("exit-reason", REASONS, "Виберіть причину");
+    fill("exit-second", REASONS, "Не вказано");
+    fill("exit-retention", RETENTION, "Не вказано");
+    await readExits();
     $("vacancy").replaceChildren(...setup.vacancies.map(({ id, title, department }) =>
       new Option(title === department ? title : `${title}, ${department}`, id)));
     setup.samples.forEach(({ file, label, vacancy_id }, index) => {
