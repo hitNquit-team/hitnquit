@@ -52,7 +52,8 @@ curl.exe http://localhost:8000/health
 | [`backend/benchmarks`](backend/benchmarks) | Вимірювання векторного пошуку |
 | [`infra/docker`](infra/docker/README.md) | Dockerfile і Docker Compose |
 | [`docs`](docs) | Архітектура, контракти, інструкції, результати |
-| [`frontend/demo`](frontend/demo/index.html) | Сторінка для демонстрації (`python -m scripts.demo_ui`); решта `frontend` — заготовка каталогів |
+| [`frontend`](frontend/README.md) | HR-інтерфейс на React + TypeScript + Vite: кандидат, порівняння, аналітика, звільнення. `npm install && npm run build`, далі `python -m scripts.demo_ui` віддає його на http://localhost:8080 |
+| [`frontend/demo`](frontend/demo/index.html) | Попередня сторінка в одному файлі; без збірки React відкривається замість нього, а також завжди на `/classic` |
 
 ## Документація
 

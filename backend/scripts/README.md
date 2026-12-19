@@ -132,6 +132,16 @@ The page has no sign-in and acts as an HR manager of the demo organisation, so
 the server listens on 127.0.0.1 only. It signs the access tokens itself; the
 key never reaches the browser.
 
+The tab "Звільнення" is an exit form (`demo_exits.py`): pick a current
+employee, the main reason, optionally a second one and what could have kept
+the person. The employee becomes `exited` and counts in the very next
+prediction. Only the main reason and the tenure influence it. Answers are
+codes, never free text; an exit entered here can be undone on the same tab.
+
+The datasets hold no exit reasons. `python -m scripts.demo_exit_reasons` adds
+invented ones to a local database, `--remove` deletes them; the page says that
+they are invented. Never measure Model 2 on a database that contains them.
+
 # Run a test prediction
 
 Start PostgreSQL and the API stack from the repository root:

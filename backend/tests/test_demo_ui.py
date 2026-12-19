@@ -1,6 +1,8 @@
 """The demo page server: what it serves without a stack and what it refuses."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from fastapi import HTTPException
 from httpx import ASGITransport, AsyncClient
@@ -18,28 +20,46 @@ from scripts.demo_ui import (
 SECRET = "demo-ui-test-key-that-must-not-reach-the-browser"
 
 
-def client(host: str = "localhost") -> AsyncClient:
+NOT_BUILT = Path("/nonexistent-build")
+
+
+def client(host: str = "localhost", app_dir: Path = NOT_BUILT) -> AsyncClient:
     # The transport does not run the lifespan, so nothing connects to a database.
     app = create_app(
         database_url="postgresql://unused@localhost/unused",
         secret=SECRET,
         api_url="http://localhost:1",
         history_tenant="unused",
+        app_dir=app_dir,
     )
     return AsyncClient(transport=ASGITransport(app=app), base_url=f"http://{host}")
 
 
-async def get(path: str, host: str = "localhost"):
-    async with client(host) as http:
+async def get(path: str, host: str = "localhost", app_dir: Path = NOT_BUILT):
+    async with client(host, app_dir) as http:
         return await http.get(path)
 
 
+@pytest.mark.parametrize("path", ["/", "/classic"])
 @pytest.mark.asyncio
-async def test_page_is_served_without_the_signing_key() -> None:
-    response = await get("/")
+async def test_page_is_served_without_the_signing_key(path: str) -> None:
+    response = await get(path)
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/html")
+    assert "HitNquit" in response.text
     assert SECRET not in response.text
+
+
+@pytest.mark.asyncio
+async def test_built_app_replaces_the_single_file_page(tmp_path: Path) -> None:
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text('<!DOCTYPE html><div id="root"></div>')
+    (tmp_path / "assets" / "index-abc.js").write_text("console.log(1)")
+
+    assert '<div id="root">' in (await get("/", app_dir=tmp_path)).text
+    assert '<div id="root">' not in (await get("/classic", app_dir=tmp_path)).text
+    assert (await get("/assets/index-abc.js", app_dir=tmp_path)).text == "console.log(1)"
+    assert (await get("/assets/../index.html", app_dir=tmp_path)).status_code == 404
 
 
 @pytest.mark.asyncio
